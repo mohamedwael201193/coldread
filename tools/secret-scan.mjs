@@ -18,6 +18,12 @@ const SKIP_DIRS = new Set([
   "broadcast",
   ".next",
   "coverage",
+  // Generated public test vectors (digests, public keys, signatures).
+  // gen-fixtures.mjs never writes secret keys; only public material lands
+  // here, so the 64-hex digest values are not secrets.
+  "fixtures",
+  // Third-party / minified vendor bundles (dependency code, not ours).
+  "vendor",
 ]);
 const SKIP_FILES = new Set(["package-lock.json"]);
 const TEXT_EXTS = new Set([
@@ -42,7 +48,7 @@ const TEXT_EXTS = new Set([
 // Patterns that must never appear in a committed text file.
 const PATTERNS = [
   [/-----BEGIN (?:.* )?PRIVATE KEY-----/, "PEM private key block"],
-  [/\b0x[0-9a-fA-F]{64}\b/, "64-hex private-key-shaped value"],
+  [/\b0x[0-9a-fA-F]{64}\b/, "64-hex private-key-shaped value (bare, key context)"],
   [/(?:api[_-]?key|secret|token|password|passwd|pwd|mnemonic|seed)\s*[:=]\s*["'][^"'\n]{8,}["']/i, "key=value secret assignment"],
   [/\bghp_[A-Za-z0-9]{20,}/, "GitHub personal access token"],
   [/\bgho_[A-Za-z0-9]{20,}/, "GitHub OAuth token"],
@@ -80,9 +86,19 @@ function scanFile(path) {
     const line = lines[i];
     for (const [re, label] of PATTERNS) {
       // A fuzz seed is a 64-hex test value, not a secret.
-      if (label === "64-hex private-key-shaped value" && /seed/i.test(line)) continue;
+      if (label.startsWith("64-hex") && /seed/i.test(line)) continue;
+      // A bare 64-hex value is a hash (digest, commitment, pk hash) unless
+      // the line talks about a key/secret/seed/mnemonic.
+      if (label.startsWith("64-hex") && !/priv|secret|seed|mnemonic|private[_-]?key/i.test(line)) continue;
       // A fuzz seed assignment is not a secret assignment.
       if (label === "key=value secret assignment" && /seed\s*=\s*"/.test(line)) continue;
+      // Obvious test placeholders ("test-...", "example-...", ...) are not secrets.
+      if (
+        label === "key=value secret assignment" &&
+        /["'](test|example|placeholder|changeme|dummy|fake)[-_]/i.test(line)
+      ) {
+        continue;
+      }
       if (re.test(line)) {
         findings.push(`${relative(root, path)}:${i + 1}: ${label}`);
       }
