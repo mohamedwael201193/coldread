@@ -1,0 +1,27 @@
+name: Refill relayer and funder
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    env:
+      COLDREAD_REST: https://api-testnet.qore.host
+      COLDREAD_RPC: https://rpc-testnet.qore.host
+      RELAYER_QOR1: ${{ vars.RELAYER_QOR1 }}
+      FUNDER_QOR1: ${{ vars.FUNDER_QOR1 }}
+      REFILL_SECRET: ${{ secrets.REFILL_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: api
+      - run: node scripts/refill.mjs
+        working-directory: api

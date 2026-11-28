@@ -1,0 +1,47 @@
+name: Watch
+on:
+  schedule:
+    - cron: "7 6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      COLDREAD_ADDRESS: ${{ vars.COLDREAD_ADDRESS }}
+      COLDREAD_DEPLOY_BLOCK: ${{ vars.COLDREAD_DEPLOY_BLOCK }}
+      COLDREAD_API_URL: ${{ vars.COLDREAD_API_URL }}
+      STATUS_HMAC: ${{ secrets.STATUS_HMAC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: tools
+      - name: Health + quick reverify
+        id: check
+        run: |
+          HEALTH=$(curl -fsS "$COLDREAD_API_URL/api/health")
+          echo "$HEALTH" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const h=JSON.parse(d);require('fs').writeFileSync('health.json',d);console.log('windowLive='+!!(h.relayer&&h.relayer.window&&h.relayer.window.live))})"
+          node tools/reverify.mjs --quick | tee reverify.txt
+          echo "reverify_failed=$([ $(grep -c '^FAIL' reverify.txt) -gt 0 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+        working-directory: .
+      - name: Post status to /api/status (HMAC)
+        run: |
+          node -e "
+            const fs=require('fs');
+            const h=JSON.parse(fs.readFileSync('health.json','utf8'));
+            const rev=fs.readFileSync('reverify.txt','utf8');
+            const m=rev.match(/(\d+) passed, (\d+) failed/);
+            const body={windowLive:!!(h.relayer&&h.relayer.window&&h.relayer.window.live),relayerBalanceUqor:String(h.relayer?.balanceUqor??'0'),funderBalanceUqor:String(h.funder?.balanceUqor??'0'),lastBlock:String(h.lastBlock??'0'),reverify:{passed:Number(m?m[1]:0),failed:Number(m?m[2]:0)}};
+            const text=JSON.stringify(body);
+            const sig=require('crypto').createHmac('sha256',process.env.STATUS_HMAC).update(text).digest('hex');
+            fetch(process.env.COLDREAD_API_URL+'/api/status',{method:'POST',headers:{'Content-Type':'application/json','x-coldread-hmac':sig},body:text}).then(r=>{if(!r.ok)throw new Error('status POST '+r.status);console.log('status posted')});
+          "
+      - name: Fail the run if reverify failed
+        if: steps.check.outputs.reverify_failed == '1'
+        run: exit 1

@@ -1,0 +1,41 @@
+name: Renew relayer window
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force renewal even if the window looks live"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    env:
+      COLDREAD_ADDRESS: ${{ vars.COLDREAD_ADDRESS }}
+      COLDREAD_EVM_RPC: https://evm-testnet.qore.host
+      COLDREAD_REST: https://api-testnet.qore.host
+      COLDREAD_RPC: https://rpc-testnet.qore.host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: api
+      - name: Write relayer secret file
+        run: |
+          mkdir -p "$HOME/.secrets/coldread"
+          printf '%s' '${{ secrets.RELAYER_SECRET_JSON }}' > "$HOME/.secrets/coldread/relayer.json"
+          chmod 600 "$HOME/.secrets/coldread/relayer.json"
+      - name: Renew window
+        run: node scripts/renew-window.mjs ${{ inputs.force == true && '--force' || '' }}
+        working-directory: api
+      - name: Verify /api/health shows a live window
+        run: |
+          sleep 5
+          curl -fsS "${{ vars.COLDREAD_API_URL }}/api/health" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const h=JSON.parse(d);if(!h.relayer||!h.relayer.window||!h.relayer.window.live){console.error('window not live after renewal',d);process.exit(1)}console.log('window live, remainingBlocks='+h.relayer.window.remainingBlocks)})"
