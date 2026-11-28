@@ -1,0 +1,99 @@
+// App shell: one active chrome per breakpoint (SKILL.md §7). Desktop /
+// tablet: collapsible sidebar with sliding active pill. Mobile: slim top
+// header + fixed 5-slot bottom tab bar. Never both in the DOM, so every
+// data-testid appears once.
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { SNAPSHOT } from '../lib/ledger';
+
+export const TABS = [
+  { to: '/jobs', label: 'Jobs', testid: 'tab-jobs' },
+  { to: '/me', label: 'My applications', testid: 'tab-me' },
+  { to: '/reviewer', label: 'Reviewer', testid: 'tab-reviewer' },
+  { to: '/employer', label: 'Employer', testid: 'tab-employer' },
+  { to: '/judges', label: 'Judges', testid: 'tab-judges' },
+] as const;
+
+function useBreakpoint() {
+  const [bp, setBp] = useState<'mobile' | 'tablet' | 'desktop'>(() =>
+    typeof window === 'undefined' ? 'desktop' : window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop',
+  );
+  useEffect(() => {
+    const on = () => setBp(window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop');
+    addEventListener('resize', on);
+    return () => removeEventListener('resize', on);
+  }, []);
+  return bp;
+}
+
+export function AppShell() {
+  const bp = useBreakpoint();
+  const loc = useLocation();
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('cr-sidebar') === 'collapsed'; } catch { return false; }
+  });
+  const toggle = () => {
+    setCollapsed((c) => {
+      try { localStorage.setItem('cr-sidebar', c ? 'open' : 'collapsed'); } catch { /* ignore */ }
+      return !c;
+    });
+  };
+  const isMobile = bp === 'mobile';
+  return (
+    <div className={`cr-shell ${isMobile ? 'is-mobile' : 'is-desktop'}`}>
+      {!isMobile && (
+        <aside className={`cr-side ${collapsed ? 'is-collapsed' : ''}`} data-testid="sidebar">
+          <Link to="/" className="cr-side__brand">
+            <span className="cr-mark" aria-hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="6" width="20" height="13" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M2 7l10 7 10-7" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+            </span>
+            {!collapsed && <span>Coldread</span>}
+          </Link>
+          <nav aria-label="App">
+            {TABS.map((t) => (
+              <NavLink key={t.to} to={t.to} data-testid={t.testid} className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId="cr-side-pill" className="cr-side__pill" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
+                    <span className="cr-side__label">{t.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+            <span className="cr-side__sep" aria-hidden />
+            <NavLink to="/proof/lab-1" data-testid="tab-proof" className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
+              <span className="cr-side__label">Proof</span>
+            </NavLink>
+            <NavLink to="/lab" data-testid="tab-lab" className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
+              <span className="cr-side__label">Lab</span>
+            </NavLink>
+          </nav>
+          <button className="cr-side__collapse" onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? '»' : '«'}
+          </button>
+          <div className="cr-side__status">
+            <span><i className="cr-dot" />Diana 9800 · live</span>
+            <span className="cr-mono">block {SNAPSHOT.chain.latestBlock?.toLocaleString('en-US') ?? '—'}</span>
+          </div>
+        </aside>
+      )}
+      {isMobile && (
+        <>
+          <header className="cr-mtop" data-testid="mobile-top">
+            <Link to="/" className="cr-mtop__brand">Coldread</Link>
+            <span className="cr-mtop__net"><i className="cr-dot" />Diana</span>
+          </header>
+          <nav className="cr-tabbar" aria-label="App" data-testid="tabbar">
+            {TABS.map((t) => (
+              <NavLink key={t.to} to={t.to} data-testid={t.testid} className={({ isActive }) => `cr-tab${isActive ? ' is-active' : ''}`} aria-current={loc.pathname === t.to ? 'page' : undefined}>
+                {t.label}
+              </NavLink>
+            ))}
+          </nav>
+        </>
+      )}
+      <main className="cr-main" id="main"><Outlet /></main>
+    </div>
+  );
+}
