@@ -58,6 +58,7 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 .cr-tag--recorded { border-color: var(--cr-line-2); background: var(--cr-fill); }
 .cr-tag--illustration { border-style: dashed; background: transparent; }
 .cr-tag--snapshot { border-color: var(--cr-line-2); background: var(--cr-fill); }
+.cr-tag--declared { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
 .cr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cr-live); display: inline-block; animation: cr-pulse 2s infinite; }
 @keyframes cr-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 

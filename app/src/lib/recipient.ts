@@ -8,7 +8,7 @@ import { EthNativeSigner, buildRegisterPqcKeyMsg, getNetwork, signProofOfPossess
 import { evmWindowStatus } from '@qorechain/evm';
 import { mldsa } from '@qorechain/pqc';
 import { StargateClient } from '@cosmjs/stargate';
-import { decodeFunctionResult, encodeFunctionData, keccak256, parseAbi, type Address, type Hex } from 'viem';
+import { keccak256, type Address, type Hex } from 'viem';
 import { COSMOS_CHAIN_ID, COSMOS_REST, COSMOS_RPC } from './config';
 import { keyStatus as chainKeyStatus } from './chain';
 import { pqMessage } from './digests';

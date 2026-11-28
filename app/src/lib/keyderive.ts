@@ -51,7 +51,7 @@ export function hmacSha256(key: Uint8Array, msg: Uint8Array): Uint8Array {
 export function hkdfSha256(ikm: Uint8Array, salt: Uint8Array, info: Uint8Array, length: number): Uint8Array {
   const prk = hmacSha256(salt, ikm);
   const out = new Uint8Array(length);
-  let t = new Uint8Array(0);
+  let t: Uint8Array = new Uint8Array(0);
   let done = 0;
   for (let counter = 1; done < length; counter++) {
     t = hmacSha256(prk, cat(t, info, Uint8Array.of(counter)));
@@ -92,7 +92,10 @@ export const masterToWords = (master: Uint8Array) => entropyToMnemonic(Buffer.fr
 export function wordsToMaster(words: string): Uint8Array {
   const w = words.trim().split(/\s+/).join(' ');
   if (!validateMnemonic(w)) throw new Error('Those are not valid recovery words.');
-  return new Uint8Array(Buffer.from(mnemonicToEntropy(w), 'hex'));
+  const bytes = Buffer.from(mnemonicToEntropy(w), 'hex');
+  const out = new Uint8Array(bytes.length);
+  out.set(bytes);
+  return out;
 }
 
 export const masterToHex = (master: Uint8Array) => toHex(master);

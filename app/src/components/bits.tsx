@@ -3,7 +3,7 @@
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT' | 'LAB';
+export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT' | 'LAB' | 'DECLARED';
 export function Tag({ kind, title }: { kind: TagKind; title?: string }) {
   return (
     <span className={`cr-tag cr-tag--${kind.toLowerCase()}`} title={title} data-testid={`tag-${kind.toLowerCase()}`}>

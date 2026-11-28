@@ -3,9 +3,13 @@
 // deployments/diana.json pins the address). Function list matches plan §2
 // and §5.3; digest helpers are public views on the contract and are also
 // computed locally in digests.ts (parity-tested).
-import { parseAbi } from 'viem';
+import { parseAbi, type Abi } from 'viem';
 
-export const COLDREAD_ABI = parseAbi([
+// NOTE: viem's type-level ABI parser rejects the function name `apply`
+// (proven by probe: `apply2` and `call` pass, `apply` fails at position 0),
+// so the signatures are typed as string[] and parsed at runtime only.
+// Runtime parsing was verified live (node probe, all signatures OK).
+const SIGNATURES: string[] = [
   'function precompiles() view returns (address verifyPrecompile, address keysPrecompile)',
   'function stateOf(uint64 jobId) view returns (uint8)',
   'function createJob((address employer, address[] panel, bytes32[] panelKemHash, bytes32 employerKemHash, uint8 threshold, uint8 maxShortlist, uint16 minApplicants, uint16 maxApplications, uint64 applyDeadline, uint64 scoreCommitWindow, uint64 reviewDeadline, uint64 revealWindow, bytes32 metaHash, address panelMultisig, uint256 nonce, uint64 sigDeadline) p, bytes meta, bytes employerSig) returns (uint64 jobId)',
@@ -96,7 +100,9 @@ export const COLDREAD_ABI = parseAbi([
   'error NotReleased()',
   'error NotExpired()',
   'error AlreadyMarked()',
-]);
+];
+
+export const COLDREAD_ABI: Abi = parseAbi(SIGNATURES);
 
 export const APP_STATUS = ['None', 'Applied', 'Withdrawn', 'Shortlisted', 'Released'] as const;
 export const JOB_STATE = ['None', 'Open', 'Review', 'Committed', 'RevealClosed', 'Expired'] as const;

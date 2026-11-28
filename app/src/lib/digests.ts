@@ -202,7 +202,7 @@ export const digestAck = (o: {
 
 /** keccak256(abi.encode(jobId, applicant)) — the application id. */
 export const appIdOf = (jobId: bigint, applicant: Address): Hex =>
-  keccak256(encodeAbiParameters(['uint64', 'address'], [jobId, applicant]));
+  keccak256(encodeAbiParameters(['uint64', 'address'] as never, [jobId, applicant] as never));
 
 /** keccak256(abi.encodePacked("coldread/kcommit/v1", appId, K)) — raw concatenation, no padding. */
 export const kCommitOf = (appId: Hex, K: Uint8Array): Hex =>
@@ -210,4 +210,4 @@ export const kCommitOf = (appId: Hex, K: Uint8Array): Hex =>
 
 /** keccak256(abi.encode(scoresHash[0..n-1])) — zero for a member who did not reveal. */
 export const scoresRootOf = (hashes: Hex[]): Hex =>
-  keccak256(encodeAbiParameters(['bytes32[]'], [hashes]));
+  keccak256(encodeAbiParameters(['bytes32[]'] as never, [hashes] as never));

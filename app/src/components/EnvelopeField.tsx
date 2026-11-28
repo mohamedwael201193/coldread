@@ -19,8 +19,9 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
   scatterRef.current = scatter;
 
   useEffect(() => {
-    const cv = ref.current;
-    if (!cv) return;
+    const cvEl = ref.current;
+    if (!cvEl) return;
+    const cv: HTMLCanvasElement = cvEl;
     const ctx = cv.getContext('2d')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch = matchMedia('(pointer: coarse)').matches;
@@ -138,9 +139,10 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       if (touch && now - last < 33) return;
       last = now;
       const t = Math.min(1, (now - st.start) / 1100);
-      if (st.settled && t >= 1 && scatterRef.current === 0 && st.hover < 0) {
+      const settled = st.settled;
+      if (settled && t >= 1 && scatterRef.current === 0 && st.hover < 0) {
         ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(st.settled, 0, 0, W, H);
+        ctx.drawImage(settled, 0, 0, W, H);
         return;
       }
       draw(now);

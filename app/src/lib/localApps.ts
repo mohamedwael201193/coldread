@@ -41,7 +41,7 @@ export function updateLocalApp(appId: Hex, patch: Partial<LocalApp>): void {
 }
 
 export function deleteLocalApp(appId: Hex): void {
-  localStorage.setItem(KEY, JSON.stringify(listLocalApps().filter((a) => a.appId !== app.appId)));
+  localStorage.setItem(KEY, JSON.stringify(listLocalApps().filter((a) => a.appId !== appId)));
 }
 
 export const vaultKeyFor = (appId: Hex) => `cr.app.${appId}.master`;

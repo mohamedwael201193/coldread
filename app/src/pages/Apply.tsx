@@ -11,7 +11,8 @@
 // They never enter a request body, URL, log or localStorage.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { keccak256, privateKeyToAccount, type Hex } from 'viem';
+import { keccak256, type Hex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 import { LAB_JOB } from '../lib/ledger';
 import { keyMaterial, masterToWords, newMaster } from '../lib/keyderive';
 import { appIdOf, digestApply, kCommitOf } from '../lib/digests';

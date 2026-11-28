@@ -62,44 +62,45 @@ export async function latestBlock(): Promise<bigint> {
 }
 
 /** Read a job + panel + score status. Throws when the contract is not deployed yet. */
+export type JobView = readonly [
+  Address, Hex, Hex,
+  number, number, number, number, number,
+  bigint, bigint, bigint, bigint,
+  Hex, Address,
+  bigint, number, number, number, number, number,
+  boolean, bigint, bigint, bigint, Hex, boolean,
+];
+export type AppView = readonly [
+  Address, bigint, Hex, Hex, Hex, bigint, bigint, number, Hex, bigint, bigint,
+];
+
+async function read<T>(functionName: string, args: unknown[]): Promise<T> {
+  const address = COLDREAD_ADDRESS as Address;
+  return pub.readContract({ address, abi: COLDREAD_ABI, functionName, args }) as Promise<T>;
+}
+
 export async function readJob(jobId: bigint) {
   if (!deployed) throw new Error('Contract not deployed yet.');
-  const address = COLDREAD_ADDRESS as Address;
   const [job, panel, scores] = await Promise.all([
-    pub.readContract({ address, abi: COLDREAD_ABI, functionName: 'getJob', args: [jobId] }),
-    pub.readContract({ address, abi: COLDREAD_ABI, functionName: 'panelOf', args: [jobId] }),
-    pub.readContract({ address, abi: COLDREAD_ABI, functionName: 'scoreStatus', args: [jobId] }),
+    read<JobView>('getJob', [jobId]),
+    read<readonly [readonly Address[], readonly Hex[], readonly Hex[]]>('panelOf', [jobId]),
+    read<readonly [readonly Hex[], readonly Hex[]]>('scoreStatus', [jobId]),
   ]);
-  const state = await pub.readContract({ address, abi: COLDREAD_ABI, functionName: 'stateOf', args: [jobId] });
+  const state = await read<number>('stateOf', [jobId]);
   return { job, panel, scores, state };
 }
 
 export async function readApp(appId: Hex) {
   if (!deployed) throw new Error('Contract not deployed yet.');
-  const app = await pub.readContract({
-    address: COLDREAD_ADDRESS as Address,
-    abi: COLDREAD_ABI,
-    functionName: 'getApp',
-    args: [appId],
-  });
-  const [neverRevealable, reason] = await pub.readContract({
-    address: COLDREAD_ADDRESS as Address,
-    abi: COLDREAD_ABI,
-    functionName: 'neverRevealable',
-    args: [appId],
-  });
-  const ordering = await pub.readContract({
-    address: COLDREAD_ADDRESS as Address,
-    abi: COLDREAD_ABI,
-    functionName: 'orderingProof',
-    args: [appId],
-  });
+  const app = await read<AppView>('getApp', [appId]);
+  const [neverRevealable, reason] = await read<readonly [boolean, number]>('neverRevealable', [appId]);
+  const ordering = await read<readonly [bigint, bigint, bigint, boolean]>('orderingProof', [appId]);
   return { app, neverRevealable, reason, ordering };
 }
 
 export async function nextJobId(): Promise<bigint> {
   if (!deployed) return 0n;
-  return pub.readContract({ address: COLDREAD_ADDRESS as Address, abi: COLDREAD_ABI, functionName: 'nextJobId' });
+  return read<bigint>('nextJobId', []);
 }
 
 export const chainIdOk = async () => (await pub.getChainId()) === CHAIN_ID;
