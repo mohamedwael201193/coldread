@@ -9,3 +9,10 @@ dist/
 broadcast/
 probes/out/*.secret*
 .DS_Store
+.secrets-lab/
+# Generated funder-signer bundle (6.7 MB minified deps) — built by
+# `npm run build` (api/scripts/bundle-signer.mjs) at deploy/CI time.
+# It is NOT committed: the repo's own secret scanner flags the 64-hex
+# constants inside the minified dependencies (48 hits), and the pre-push
+# hook (G11) must stay green. The .d.mts type declaration IS committed.
+api/src/vendor/funder-signer.mjs
