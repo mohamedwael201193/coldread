@@ -7,10 +7,10 @@
 // open, real score-doc hashing, real ML-DSA signatures over the Coldread
 // digests, labelled LAB. LIVE mode uses the reviewer's own mnemonic, real
 // card verification and /api/tx.
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { keccak256, sha256, type Hex } from 'viem';
 import { LAB_JOB } from '../lib/ledger';
-import { listLabEnvelopes } from '../lib/localApps';
+import { listLabEnvelopes, type LabEnvelope } from '../lib/localApps';
 import { openSkills, sealKeysFromMnemonic } from '../lib/seal';
 import { digestScoreCommit, digestShortlist, scoreCommitHash, scoresRootOf } from '../lib/digests';
 import { bytesToHex } from '../lib/identity';
@@ -41,10 +41,10 @@ export function Reviewer() {
   const [shortlistSigs, setShortlistSigs] = useState<{ idx: number; sig: Hex }[]>([]);
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
-  const envelopes = useMemo(() => listLabEnvelopes(), [loaded]);
+  const [envelopes, setEnvelopes] = useState<LabEnvelope[]>([]);
   const jobId = 1n;
 
-  const loadDemo = () => { setLoaded(true); setMsg(`Loaded LAB demo reviewer ${memberIdx + 1} of 3 (public test keys).`); };
+  const loadDemo = () => { setEnvelopes(listLabEnvelopes()); setLoaded(true); setMsg(`Loaded LAB demo reviewer ${memberIdx + 1} of 3 (public test keys).`); };
 
   const decryptAll = () => {
     setError('');
