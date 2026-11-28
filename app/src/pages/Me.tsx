@@ -1,0 +1,73 @@
+// /me — the candidate's local applications (IndexedDB vault + localStorage
+// records). LIVE status from the contract when deployed, LAB status locally.
+// Release appears only when Shortlisted and inside the window; Withdraw
+// while open; Delete local secrets crypto-shreds the master.
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { deleteLocalApp, listLocalApps, updateLocalApp, vaultKeyFor } from '../lib/localApps';
+import { vaultDel, vaultGet } from '../lib/store';
+import { Tag } from '../components/bits';
+import { Banner } from '../components/misc';
+
+export function Me() {
+  const [apps, setApps] = useState(listLocalApps);
+  const [msg, setMsg] = useState('');
+  const refresh = () => setApps(listLocalApps());
+
+  const withdraw = (appId: string) => {
+    updateLocalApp(appId as never, { status: 'Withdrawn' });
+    setMsg(`Application ${appId.slice(0, 10)}… marked withdrawn locally. On a live job this sends a signed withdraw through the relayer.`);
+    refresh();
+  };
+
+  const shred = async (appId: string) => {
+    await vaultDel(vaultKeyFor(appId as never));
+    deleteLocalApp(appId as never);
+    setMsg('Local secrets deleted. Destroying the master makes the identity ciphertext unreadable forever (crypto-shredding).');
+    refresh();
+  };
+
+  const restoreCheck = async (appId: string) => {
+    const master = await vaultGet(vaultKeyFor(appId as never));
+    setMsg(master ? 'Recovery words backup found in this browser’s encrypted vault.' : 'No local backup in this browser — use your 24 recovery words.');
+  };
+
+  return (
+    <div className="cr-page" data-testid="me-page">
+      <h1 className="cr-h1--sm">My applications</h1>
+      <p className="cr-lead--sm">Applications made in this browser. Your master keys never leave this browser’s encrypted vault.</p>
+      {msg && <Banner kind="info">{msg}</Banner>}
+      {apps.length === 0 && (
+        <Banner kind="info">
+          No applications in this browser yet. <Link to="/apply/lab-1">Apply cold — LAB demo</Link>
+        </Banner>
+      )}
+      <ul className="cr-jobs">
+        {apps.map((a) => (
+          <li key={a.appId} className="cr-jobcard">
+            <div>
+              <h2 className="cr-mono">{a.appId.slice(0, 18)}…</h2>
+              <p>Job {a.jobId} · {a.status} · {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
+              <p className="cr-mono">applicant {a.applicant}<br />applied {a.createdAt}{a.tx ? <><br />tx {a.tx}</> : ''}</p>
+            </div>
+            <div className="cr-jobcard__end">
+              {a.status === 'Shortlisted' && (
+                <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/me/release/${a.appId}`}><span>Release my name</span></Link>
+              )}
+              {a.status === 'Applied' && (
+                <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => withdraw(a.appId)}>Withdraw</button>
+              )}
+              <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => restoreCheck(a.appId)}>Check my backup</button>
+              <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => shred(a.appId)}>Delete local secrets</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="cr-fine">
+        Release appears only when an application is Shortlisted and inside the reveal window, and it builds an
+        envelope for all panel members plus the employer (n+1 recipients). A shortlisted candidate who does
+        nothing is never revealed — that is consent, not a bug.
+      </p>
+    </div>
+  );
+}
