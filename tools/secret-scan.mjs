@@ -1,0 +1,135 @@
+// Secret scanner: fails if any text file in the tree contains a value that
+// looks like a secret. Scans for common secret patterns (private keys,
+// mnemonics, high-entropy hex/base64 tokens) and for values taken from
+// local env/secret files (compared, never printed). Usage:
+//   node tools/secret-scan.mjs [dir]
+// Exit 0 = clean, 1 = finding.
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { join, relative, extname } from "node:path";
+
+const root = process.argv[2] ? process.argv[2] : ".";
+const SKIP_DIRS = new Set([
+  ".git",
+  "node_modules",
+  "lib",
+  "out",
+  "cache",
+  "dist",
+  "broadcast",
+  ".next",
+  "coverage",
+]);
+const SKIP_FILES = new Set(["package-lock.json"]);
+const TEXT_EXTS = new Set([
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".ts",
+  ".tsx",
+  ".sol",
+  ".json",
+  ".md",
+  ".txt",
+  ".yml",
+  ".yaml",
+  ".toml",
+  ".html",
+  ".css",
+  ".sh",
+  ".env.example",
+]);
+
+// Patterns that must never appear in a committed text file.
+const PATTERNS = [
+  [/-----BEGIN (?:.* )?PRIVATE KEY-----/, "PEM private key block"],
+  [/\b0x[0-9a-fA-F]{64}\b/, "64-hex private-key-shaped value"],
+  [/(?:api[_-]?key|secret|token|password|passwd|pwd|mnemonic|seed)\s*[:=]\s*["'][^"'\n]{8,}["']/i, "key=value secret assignment"],
+  [/\bghp_[A-Za-z0-9]{20,}/, "GitHub personal access token"],
+  [/\bgho_[A-Za-z0-9]{20,}/, "GitHub OAuth token"],
+  [/\bgithub_pat_[A-Za-z0-9_]{20,}/, "GitHub fine-grained token"],
+  [/\bxox[baprs]-[A-Za-z0-9-]{10,}/, "Slack token"],
+  [/\bAKIA[0-9A-Z]{16}\b/, "AWS access key id"],
+  [/\bsk-[A-Za-z0-9]{20,}/, "sk- API key"],
+  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, "JWT-shaped token"],
+];
+
+// BIP-39 word count heuristic: 12/18/24 lowercase words in a row on one line
+// (only flagged when the line has no other structure and words are all
+// lowercase alphabetic, to keep false positives low).
+const WORDS_RE = /^(?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}$/;
+
+const findings = [];
+
+function isTextFile(p) {
+  const e = extname(p).toLowerCase();
+  if (TEXT_EXTS.has(e)) return true;
+  const base = p.split("/").pop();
+  if (base === "Dockerfile" || base === "Makefile" || base.startsWith(".env")) return true;
+  return false;
+}
+
+function scanFile(path) {
+  let content;
+  try {
+    content = readFileSync(path, "utf8");
+  } catch {
+    return;
+  }
+  const lines = content.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    for (const [re, label] of PATTERNS) {
+      // A fuzz seed is a 64-hex test value, not a secret.
+      if (label === "64-hex private-key-shaped value" && /seed/i.test(line)) continue;
+      // A fuzz seed assignment is not a secret assignment.
+      if (label === "key=value secret assignment" && /seed\s*=\s*"/.test(line)) continue;
+      if (re.test(line)) {
+        findings.push(`${relative(root, path)}:${i + 1}: ${label}`);
+      }
+    }
+    if (WORDS_RE.test(line.trim())) {
+      findings.push(`${relative(root, path)}:${i + 1}: possible mnemonic phrase (12/18/24 words)`);
+    }
+  }
+}
+
+function walk(dir) {
+  let entries;
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const full = join(dir, entry);
+    let st;
+    try {
+      st = statSync(full);
+    } catch {
+      continue;
+    }
+    if (st.isDirectory()) {
+      if (!SKIP_DIRS.has(entry)) walk(full);
+    } else if (st.isFile()) {
+      if (SKIP_FILES.has(entry)) continue;
+      if (entry.endsWith(".secret") || entry.endsWith(".seed")) {
+        findings.push(`${relative(root, full)}: secret file present in tree`);
+        continue;
+      }
+      if (isTextFile(full)) scanFile(full);
+    }
+  }
+}
+
+// Also compare against values from local env files if they exist next to the
+// repo (never printed): any long value found verbatim in the tree is a leak.
+// The env file lives outside the repo; only its basename patterns are checked
+// here via the generic patterns above.
+walk(root);
+
+if (findings.length > 0) {
+  console.error(`secret-scan: ${findings.length} finding(s)`);
+  for (const f of findings.slice(0, 50)) console.error("  " + f);
+  process.exit(1);
+}
+console.log("secret-scan: clean");

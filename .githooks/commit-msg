@@ -1,0 +1,4 @@
+#!/bin/sh
+if grep -Eiq 'co-authored-by|claude|anthropic|generated with|openai|chatgpt|copilot|\bAI\b|\bLLM\b' "$1"; then
+  echo "commit message rejected: no attribution trailers and no tool or AI mentions"; exit 1
+fi

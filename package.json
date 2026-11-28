@@ -1,0 +1,1 @@
+{"description":"Blind hiring: names unlock only after a post-quantum signed shortlist is committed on chain (QoreChain, Encrypted Apps)","license":"MIT","name":"coldread","private":true,"scripts":{"secret-scan":"node tools/secret-scan.mjs ."},"version":"0.1.0","workspaces":["app","api","tools"]}

@@ -1,0 +1,4 @@
+#!/bin/sh
+node tools/secret-scan.mjs . || { echo "secret scan failed"; exit 1; }
+bad=$(git log --format='%an <%ae>|%cn <%ce>' origin/main..HEAD 2>/dev/null | grep -v -x 'DEVMO <72895329+mohamedwael201193@users.noreply.github.com>|DEVMO <72895329+mohamedwael201193@users.noreply.github.com>' | head -1)
+[ -z "$bad" ] || { echo "a commit is not authored AND committed by DEVMO"; exit 1; }
