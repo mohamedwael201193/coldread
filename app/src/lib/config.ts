@@ -1,0 +1,46 @@
+import { defineChain } from 'viem';
+
+const env = import.meta.env;
+export const API_BASE: string = env.VITE_API_BASE || 'https://coldread-api.vercel.app';
+export const EVM_RPC: string = env.VITE_EVM_RPC || 'https://evm-testnet.qore.host';
+// CometBFT RPC and Cosmos REST go through the API's key-less CORS proxy (those hosts send no CORS headers).
+export const COSMOS_RPC = `${API_BASE}/rpc`;
+export const COSMOS_REST = `${API_BASE}/rest`;
+// Set by Builder 1 at deploy time (contracts/deployments/diana.json). Empty until then:
+// the app runs in LAB/snapshot mode and says so on every screen.
+export const COLDREAD_ADDRESS = (env.VITE_COLDREAD_ADDRESS || '') as `0x${string}` | '';
+export const CHAIN_ID = 9800;
+export const COSMOS_CHAIN_ID = 'qorechain-diana';
+export const EXPLORER = 'https://explore.qore.network';
+export const FAUCET_URL = 'https://dashboard.qorechain.io/faucet';
+export const SOURCE_URL = 'https://github.com/mohamedwael201193/coldread';
+export const TESTNET_BADGE = 'Testnet — Diana, no monetary value';
+
+export const isEvmHash = (hash: string) => /^0x[0-9a-fA-F]{64}$/.test(hash);
+export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : `${EXPLORER}/tx/${hash}`);
+export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}`;
+
+export const dianaChain = defineChain({
+  id: CHAIN_ID,
+  name: 'QoreChain Diana Testnet',
+  nativeCurrency: { name: 'QOR', symbol: 'QOR', decimals: 18 },
+  rpcUrls: { default: { http: [EVM_RPC] } },
+  blockExplorers: { default: { name: 'Qore Explorer', url: EXPLORER } },
+  testnet: true,
+});
+
+// Protocol limits (Coldread.sol constants, RECORDED from the shipped contract).
+export const LIMITS = {
+  maxMetaBytes: 8 * 1024,
+  maxSkillsEnvBytes: 16 * 1024,
+  maxSkillsPlainBytes: 6_144,
+  minIdCtBytes: 64,
+  maxIdCtBytes: 10 * 1024,
+  maxIdPlainBytes: 8_192,
+  maxReleaseEnvBytes: 14 * 1024,
+  maxScoresDocBytes: 32 * 1024,
+  minPanel: 3,
+  maxPanel: 5,
+  maxShortlistCeiling: 10,
+  maxApplicationsCeiling: 250,
+} as const;
