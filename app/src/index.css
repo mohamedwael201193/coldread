@@ -89,7 +89,16 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cr-accent); outline-offset: 2px; }
 
 /* Rise */
-.cr-rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* D1: the mask's bottom padding is the descender room for the masked word.
+ * 0.08em was sized for Inter caps (no descenders); both hero fonts run on
+ * negative half-leading here (line-height 1.02 vs Inter 1.21em /
+ * Instrument Serif 1.30em natural ascent+descent), so any metric surprise
+ * — a fallback serif during the font-block period — ate the margin. 0.20em
+ * clears the measured worst case (Instrument Serif italic ink to 0.01em
+ * below baseline; fallback serif descenders to ~0.25em) with room to spare.
+ * The matching negative margin keeps the line box height unchanged, so
+ * this is not a layout change — only a larger clipping window. */
+.cr-rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.2em; margin-bottom: -0.2em; }
 /* R2-02: mobile-only forced line break inside a Rise headline (see
  * Landing.tsx breakAfter). display:none on desktop; display:block at
  * <=900px, where the empty block box breaks the line and adds no height. */
@@ -138,7 +147,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 /* Display type: grotesque poster, not the editorial serif. The muted word
  * ("cold.") is Instrument Serif italic in wax-on-ink — the one serif
  * accent in the hero. */
-.cr-display { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(54px, 8.2vw, 116px); line-height: 0.94; letter-spacing: -0.02em; text-transform: uppercase; color: var(--cr-inv-ink); }
+.cr-display { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(54px, 8.2vw, 116px); line-height: 1.02; letter-spacing: -0.02em; text-transform: uppercase; color: var(--cr-inv-ink); }
 .cr-display .cr-muted { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--cr-accent-on-ink); }
 .cr-hero[data-dark] .cr-kicker { color: var(--cr-accent-on-ink); }
 .cr-hero[data-dark] .cr-hero__deck { color: var(--cr-inv-ink); }
@@ -159,7 +168,10 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 @media (max-height: 900px) and (min-width: 901px) {
   .cr-hero { padding: 76px 0 16px; }
   .cr-envelope { max-width: 300px; margin-inline: auto; }
-  .cr-hero__under .cr-mono { white-space: nowrap; }
+  /* D4: the under-line must NOT be forced onto one line here — the old
+   * `white-space: nowrap` on the whole line made it overflow narrow
+   * panels instead of wrapping. The segments carry their own nowrap now
+   * (see Landing.tsx), so the line wraps only at a " · " separator. */
   /* v3 display type is 116px max — at 842px tall the CTAs and the docket
    * ran below the fold. Shrink the display and tighten the hero stack so
    * the first screen holds headline + CTAs + docket. */
@@ -227,7 +239,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-status { margin-top: 24px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: var(--cr-ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--cr-line); border-radius: 10px; background: var(--cr-surface); }
 .cr-hero__cap { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .cr-hero__cap p { font-size: 14px; color: var(--cr-muted); line-height: 1.5; }
-.cr-hero__under { margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--cr-line-2); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--cr-surface); }
+.cr-hero__under { margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--cr-line-2); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; row-gap: 4px; gap: 12px; background: var(--cr-surface); }
 
 /* Recorded state — a two-column docket (v3): the verdict on the left, the
  * provenance and the CTA on the right. Not a stat band, not a lead-in. */

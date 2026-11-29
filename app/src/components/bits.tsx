@@ -35,9 +35,29 @@ export function Count({ to, className, format = (n: number) => Math.round(n).toL
 /** Word-by-word masked headline rise; full phrase stays in aria-label.
  * breakAfter (R2-02, mobile): insert a line break after the Nth main word.
  * The break is display:none on desktop and display:block at <=900px, so it
- * only changes the mobile layout — where it is load-bearing (see below). */
-export function Rise({ text, as = 'h2', className, delay = 0, muted, breakAfter }: {
+ * only changes the mobile layout — where it is load-bearing (see below).
+ *
+ * D1 (J2 round 4): the hero headline clipped intermittently at 1920px —
+ * 5 of 8 loads, worst hiding "cold." almost entirely (only red
+ * letter-tops visible). Measured root cause (2026-11-29, fontTools on the
+ * shipped woff2 files): the glyph ink does NOT statically overflow the
+ * mask — Instrument Serif italic "cold." reaches only 0.01em below the
+ * baseline, and the mask gives ~0.20em clearance at 116px. The observed
+ * states are exactly the rise animation's mid-flight / un-started states:
+ * every word starts at y:105% inside an overflow:hidden mask, and
+ * legibility depended entirely on a one-shot framer-motion whileInView
+ * animation completing. Any variance in the IntersectionObserver trigger,
+ * rAF scheduling (backgrounded / cloud tab) or capture timing leaves
+ * words partly or wholly hidden — and with no fallback, a missed trigger
+ * hides the headline forever. `immediate` (hero only) renders the final
+ * state at first paint: initial "show", no whileInView gating, so no JS
+ * timing can ever hide the headline. Contributing fragility, also fixed:
+ * line-height 0.94 is tighter than both fonts' natural ascent+descent
+ * (Inter 1.21em, Instrument Serif 1.30em), so the masks ran on negative
+ * half-leading with only 0.08em of bottom padding — see index.css. */
+export function Rise({ text, as = 'h2', className, delay = 0, muted, breakAfter, immediate }: {
   text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; muted?: string; breakAfter?: number;
+  immediate?: boolean;
 }) {
   const still = useReducedMotion();
   const TagEl = motion[as];
@@ -67,8 +87,9 @@ export function Rise({ text, as = 'h2', className, delay = 0, muted, breakAfter 
   return (
     <TagEl
       className={className}
-      initial={still ? 'show' : 'hide'}
-      whileInView="show"
+      initial={still || immediate ? 'show' : 'hide'}
+      animate={immediate ? 'show' : undefined}
+      whileInView={immediate ? undefined : 'show'}
       viewport={{ once: true, amount: 0.4 }}
       aria-label={muted ? `${text} ${muted}` : text}
     >
