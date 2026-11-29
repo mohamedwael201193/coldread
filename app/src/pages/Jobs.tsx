@@ -2,14 +2,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { fetchJobs } from '../lib/api';
+import { deployed } from '../lib/chain';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, Skeleton } from '../components/misc';
 
 export function Jobs() {
+  // No live jobs can exist before the contract is deployed, so do not even
+  // ask the API until then: a failed fetch logs a browser network error on
+  // every page load, and the snapshot is the correct source meanwhile.
   const q = useQuery({
     queryKey: ['jobs'],
     queryFn: fetchJobs,
+    enabled: deployed,
     retry: 1,
     staleTime: 60_000,
   });
