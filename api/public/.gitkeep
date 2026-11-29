@@ -1,0 +1,4 @@
+Functions-only project: the build (bundle-signer) produces no static
+output, so this directory exists only to satisfy Vercel's output
+directory requirement (STATIC_BUILD_NO_OUT_DIR). No static files are
+served from here; all routes are Serverless Functions under api/.
