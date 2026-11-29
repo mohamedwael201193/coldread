@@ -16,3 +16,4 @@ probes/out/*.secret*
 # constants inside the minified dependencies (48 hits), and the pre-push
 # hook (G11) must stay green. The .d.mts type declaration IS committed.
 api/src/vendor/funder-signer.mjs
+.vercel
