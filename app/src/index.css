@@ -13,8 +13,8 @@
   --cr-ink: #1B1815;
   --cr-muted: #6E675E;
   --cr-ink-2: #3A352F;
-  --cr-accent: #9E2B1E;
-  --cr-accent-hover: #7E2115;
+  --cr-accent: #8A2418;
+  --cr-accent-hover: #6E1B10;
   --cr-accent-on-ink: #C04532;
   --cr-wax: #9E2B1E;
   --cr-inv-bg: #1B1815;
@@ -394,8 +394,8 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-field { display: block; margin: 16px 0; font-weight: 600; font-size: 15px; }
 .cr-field input, .cr-field textarea, .cr-field select { display: block; width: 100%; margin-top: 8px; font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid var(--cr-line-2); border-radius: 10px; background: #fff; font-size: 16px; }
 .cr-field textarea { resize: vertical; min-height: 96px; }
-.cr-check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 15px; line-height: 1.5; }
-.cr-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--cr-accent); flex: none; }
+.cr-check { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0; min-height: 44px; padding: 10px 0; font-size: 15px; line-height: 1.5; cursor: pointer; }
+.cr-check input { width: 24px; height: 24px; margin-top: 0; cursor: pointer; accent-color: var(--cr-accent); flex: none; }
 .cr-consent { margin: 16px 0; display: grid; gap: 10px; }
 .cr-consent li { line-height: 1.6; color: var(--cr-ink-2); }
 .cr-words { columns: 4; column-gap: 24px; list-style: none; margin: 16px 0; background: var(--cr-fill); border-radius: 12px; padding: 20px; }
