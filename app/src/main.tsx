@@ -14,6 +14,14 @@ import '@fontsource/instrument-serif/400-italic.css';
 import './fonts.css';
 import './index.css';
 import { App } from './App';
+import { primeLiveBlock } from './lib/liveBlock';
+
+// Round 5, Fix 4: start the live Diana read BEFORE first paint — the bare
+// RPC fetch is in flight while React mounts, so the live block can land
+// with (or just after) first paint instead of ~10–15 s later behind the
+// viem chunk import. Fire-and-forget: failure just leaves the honestly
+// labelled snapshot in place until the hook's retry.
+void primeLiveBlock();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

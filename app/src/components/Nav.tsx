@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-export function Nav({ links, appHref }: { links: readonly [string, string][]; appHref: string }) {
+export function Nav({ links, appHref, live = false }: { links: readonly [string, string][]; appHref: string; live?: boolean }) {
   const [open, setOpen] = useState(false);
   // Section anchors scroll programmatically and keep the URL untouched
   // (a plain href="#story" would also scroll, but Lenis owns wheel
@@ -35,7 +35,11 @@ export function Nav({ links, appHref }: { links: readonly [string, string][]; ap
           ))}
         </nav>
         <div className="cr-nav__end">
-          <span className="cr-nav__net"><i className="cr-dot" />Diana testnet</span>
+          {/* Round 5, Fix 6: the green dot reads as "live" — it renders
+            only once the live read has actually landed (live prop, from
+            the page's useLiveBlock). While the value is the recorded
+            snapshot there is no dot at all. */}
+          <span className="cr-nav__net" data-testid="topnav-net" title={live ? 'Diana testnet · live block' : 'Diana testnet · recorded snapshot'}>{live ? <i className="cr-dot" /> : null}Diana testnet</span>
           <Link className="cr-btn cr-btn--primary cr-btn--sm" to={appHref}><span>Open the app</span></Link>
           <button className="cr-nav__menu" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
             <i /><i />

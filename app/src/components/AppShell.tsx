@@ -71,9 +71,14 @@ export function AppShell() {
             recorded 2026-11-29 05:33 UTC" and wrapped with "UTC" orphaned
             alone on its own line in the 224px sidebar. Short form here —
             the full timestamp lives in the title, and the footer carries
-            the full label too. */}
+            the full label too.
+            Round 5, Fix 4: the visible state line now carries the
+            snapshot TIME ("snapshot 08:11 UTC"), and the block line
+            carries the "· snapshot" qualifier itself — at first paint
+            the sidebar must not show a bare block number that reads as
+            current. */}
           <div className="cr-side__status">
-            <span>Diana 9800 · {blk.live ? 'live' : 'snapshot'}</span>
+            <span>Diana 9800 · {blk.live ? 'live' : `snapshot ${SNAPSHOT.capturedAt.slice(11, 16)} UTC`}</span>
             <span
               className="cr-mono"
               title={
@@ -82,7 +87,7 @@ export function AppShell() {
                   : `Recorded snapshot ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')} UTC`
               }
             >
-              {`block ${blk.block.toLocaleString('en-US')}${blk.live ? ' · live' : ''}`}
+              {`block ${blk.block.toLocaleString('en-US')}${blk.live ? ' · live' : ' · snapshot'}`}
             </span>
           </div>
         </aside>

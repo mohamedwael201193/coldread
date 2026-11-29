@@ -36,8 +36,21 @@
 // API fallback both answer from the browser. The snapshot stays only as
 // the honestly-labelled fallback, refreshed at deploy time (see
 // src/data/snapshot.json) so the clamp window stays minutes, not hours.
+//
+// Round 5, Fix 4 (parent re-test 2026-11-29 10:59–11:04 EET): first paint
+// was still the 08:11 UTC snapshot (~2,070 blocks behind) everywhere, and
+// the live value only arrived after ~10–15 s — because the first read
+// still went through the 706 kB viem chunk import. Fix: the first read is
+// now a bare fetch POST of eth_blockNumber straight to the RPC — one
+// round-trip, no chunk, no viem — and primeLiveBlock() is called from
+// main.tsx before createRoot, so the read is already in flight before
+// first paint. viem + the API fallback remain for later reads. The
+// snapshot is still rendered instantly meanwhile, but now every surface
+// labels it visibly with its time ("snapshot · recorded 08:11 UTC"),
+// never as a current value.
 import { useEffect, useRef, useState } from 'react';
 import { fetchHealth } from './api';
+import { EVM_RPC } from './config';
 import { displayBlock, SNAPSHOT } from './ledger';
 
 export interface LiveBlock {
@@ -52,8 +65,52 @@ export interface LiveBlock {
 // re-showing the snapshot until its own first read lands. D3.
 let sharedLive: number | null = null;
 let sharedViaApi = false;
+// In-flight fast read, shared so concurrent mounts / prime + hook never
+// fire duplicate RPC calls. Reset on failure so the next poll retries.
+let priming: Promise<number | null> | null = null;
 
 const RETRY_MS = 5_000;
+
+/** Bare eth_blockNumber POST — the fast path. No viem, no 706 kB chunk:
+// the RPC answers CORS-enabled POSTs directly, so one round-trip is all
+// the first read needs. Returns null on any failure (caller falls back). */
+async function readBlockDirect(): Promise<number | null> {
+  try {
+    const res = await fetch(EVM_RPC, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { result?: unknown };
+    if (typeof j.result !== 'string') return null;
+    const b = Number.parseInt(j.result, 16);
+    return Number.isFinite(b) ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Start the live read immediately — call from main.tsx before first paint
+ * so the fetch is in flight (or already answered) when the first hook
+ * mounts. Idempotent: a live value or an in-flight read is reused, never
+ * re-fired. A failed prime leaves nothing behind; the hook retries.
+ */
+export function primeLiveBlock(): Promise<number | null> {
+  if (sharedLive !== null) return Promise.resolve(sharedLive);
+  if (!priming) {
+    priming = readBlockDirect().then((b) => {
+      if (b !== null) {
+        sharedLive = b;
+        sharedViaApi = false;
+      }
+      priming = null;
+      return b;
+    });
+  }
+  return priming;
+}
 
 export function useLiveBlock(pollMs = 30_000): LiveBlock {
   const [live, setLive] = useState<number | null>(() => sharedLive);
@@ -77,6 +134,13 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
       setViaApi(api);
     };
     const read = async () => {
+      // Fast path first: the bare RPC fetch (primed pre-paint by main.tsx).
+      // Only if it fails do we pay for the viem chunk, then the API.
+      const direct = await primeLiveBlock();
+      if (direct !== null) {
+        noteLive(direct, false);
+        return;
+      }
       try {
         // The chain reader is viem (the 706 kB qore chunk): dynamic-import
         // it so the boot bundle — and every tab switch — never touches

@@ -58,13 +58,15 @@ export function Landing() {
   const [motionPaused, setMotionPaused] = useState(false);
   const [coarse] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
   // Polled live block (lib/liveBlock): advances every 30s from the Diana
-  // RPC, API-health fallback; the snapshot is shown, honestly labelled,
-  // only while neither answers. displayBlock never lets it go backwards.
+  // RPC, API-health fallback; the snapshot is shown, honestly labelled
+  // with its time, only while neither answers. displayBlock never lets it
+  // go backwards. The live read is primed pre-paint in main.tsx, so the
+  // snapshot window is one fetch, not the old ~10–15 s viem import.
   const shown = useLiveBlock();
 
   return (
     <div className="cr-landing" id="top">
-      <Nav links={[['How it works', '#story'], ['Proof', '#proof'], ['For judges', '/judges']]} appHref="/jobs" />
+      <Nav links={[['How it works', '#story'], ['Proof', '#proof'], ['For judges', '/judges']]} appHref="/jobs" live={shown.live} />
 
       <section className="cr-hero" data-testid="hero" data-dark>
         <div className="cr-wrap cr-hero__grid">
@@ -130,7 +132,10 @@ export function Landing() {
             {shown.live ? (
               <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <Tag kind="LIVE" /></>
             ) : (
-              <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <span className="cr-nowrap">(snapshot {SNAPSHOT.capturedAt.slice(0, 10)})</span> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></>
+              // Round 5, Fix 4: the first-paint snapshot carries its TIME
+              // visibly, not just the date — a bare block number with a
+              // date-only tag still read as current at first paint.
+              <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <span className="cr-nowrap">(snapshot · recorded {SNAPSHOT.capturedAt.slice(11, 16)} UTC)</span> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></>
             )}
           </p>
         </div>
@@ -222,7 +227,10 @@ export function Landing() {
 [LAB] digest parity: local == contract views (pending deploy)
 $ curl https://evm-testnet.qore.host -d '{"method":"eth_blockNumber"}'
 {"result":"0xa736ca"}  # block 10,958,538 · 2026-11-29`}</pre>
-          <p className="cr-stage__note"><Tag kind="RECORDED" /> The block number above was read live from Diana on 2026-11-29 (block 10,958,538, 08:11 UTC) — the same read as the recorded snapshot. The reverify lines are the LAB run — no chain data invented.</p>
+          {/* Round 5, Fix 5: the old note dressed the ~50-minute-old
+            snapshot as a live read ("was read live from Diana"). It is a
+            recorded snapshot — say so, with its block, date and time. */}
+          <p className="cr-stage__note"><Tag kind="RECORDED" /> The block number above is the recorded snapshot from Diana (block {(SNAPSHOT.chain.latestBlock ?? 0).toLocaleString('en-US')}, read {SNAPSHOT.capturedAt.slice(0, 10)} {SNAPSHOT.capturedAt.slice(11, 16)} UTC) — not a live read. The reverify lines are the LAB run — no chain data invented.</p>
           <Link className="cr-btn cr-btn--light" to="/jobs"><span>Open the app</span></Link>
         </div>
       </section>
