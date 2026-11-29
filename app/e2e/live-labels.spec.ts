@@ -68,7 +68,9 @@ test.describe('Diana block labelling (D3)', () => {
     if (await side.isVisible()) {
       const sideText = (await side.innerText()).replace(/\s+/g, ' ');
       expect(num(sideText.match(/block ([\d,]+)/)?.[1] ?? null)).toBe(foot.block);
-      expect(sideText.includes('live')).toBe(foot.live);
+      // innerText returns the Tag's text upper-cased by CSS, so compare
+      // case-insensitively (same for the /status row states below).
+      expect(sideText.toLowerCase().includes('live')).toBe(foot.live);
     }
     const mtop = page.locator('.cr-mtop__net');
     if (await mtop.isVisible()) {
@@ -84,7 +86,11 @@ test.describe('Diana block labelling (D3)', () => {
     const foot = await footerBar(page);
     const hero = (await page.getByTestId('hero-status').innerText()).replace(/\s+/g, ' ');
     expect(num(hero.match(/Diana block ([\d,]+)/)?.[1] ?? null)).toBe(foot.block);
-    expect(hero.toLowerCase().includes('live')).toBe(foot.live);
+    // The hero docket literally says "0 live jobs", so a substring check for
+    // "live" is always true — use the LIVE tag itself as the live signal.
+    expect(await page.getByTestId('hero-status').locator('[data-testid="tag-live"]').count()).toBe(
+      foot.live ? 1 : 0,
+    );
     // Mechanism curl example: the same real read as the snapshot, dated
     // today — never yesterday's block next to today's snapshot.
     const stageLog = await page.getByTestId('stage-log').innerText();
@@ -111,23 +117,23 @@ test.describe('/status intro agrees with its rows (D5)', () => {
     const dianaState = await rowState('Diana RPC');
     if (intro.includes('were read just now')) {
       expect(intro).toContain('relayer API and Diana RPC');
-      expect(apiState).toContain('Live');
-      expect(dianaState).toContain('Live');
+      expect(apiState.toLowerCase()).toContain('live');
+      expect(dianaState.toLowerCase()).toContain('live');
     } else if (intro.includes('relayer API row below was read just now')) {
-      expect(apiState).toContain('Live');
-      expect(dianaState).toContain('Recorded snapshot');
+      expect(apiState.toLowerCase()).toContain('live');
+      expect(dianaState.toLowerCase()).toContain('recorded snapshot');
       expect(intro).toContain(SNAP_TS);
     } else if (intro.includes('Diana RPC row below was read just now')) {
-      expect(dianaState).toContain('Live');
-      expect(apiState).toContain('Recorded snapshot');
+      expect(dianaState.toLowerCase()).toContain('live');
+      expect(apiState.toLowerCase()).toContain('recorded snapshot');
       expect(intro).toContain(SNAP_TS);
     } else {
       // All-snapshot branch (deterministic in this VM): intro carries the
       // snapshot timestamp and no row in the table is LIVE.
       expect(intro).toContain(`recorded snapshot from ${SNAP_TS}`);
       expect(await table.locator('[data-testid="tag-live"]').count()).toBe(0);
-      expect(apiState).toContain('Recorded snapshot');
-      expect(dianaState).toContain('Recorded snapshot');
+      expect(apiState.toLowerCase()).toContain('recorded snapshot');
+      expect(dianaState.toLowerCase()).toContain('recorded snapshot');
     }
     expectClean(c);
   });
