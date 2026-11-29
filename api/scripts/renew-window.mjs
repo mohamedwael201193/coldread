@@ -7,7 +7,8 @@
 // file — never in Vercel env, never printed.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { TxClient, directSignerFromPrivateKey, openEvmWindowMsg, fetchEvmWindow, evmWindowCost, generatePqcKeypair, ensurePqcRegistered } from "@qorechain/sdk";
+import { TxClient, directSignerFromPrivateKey, openEvmWindowMsg, fetchEvmWindow, generatePqcKeypair, ensurePqcRegistered } from "@qorechain/sdk";
+import { evmWindowCost } from "@qorechain/evm";
 import { hexToBytes } from "viem";
 import { COMET_RPC, CONTRACT, EVM_RPC, REST_URL, SECRET_DIR, log, sleep } from "./common.mjs";
 
@@ -34,7 +35,7 @@ async function main() {
   const relayerQor1 = account.address;
   const pqcKeypair = generatePqcKeypair(hexToBytes(pqcSeed));
   const tx = await TxClient.connect({ rpcEndpoint: COMET_RPC, signer, pqcKeypair, rest: REST_URL });
-  await ensurePqcRegistered(tx, { pqcKeypair });
+  await ensurePqcRegistered(tx, { pqcKeypair, rest: REST_URL });
 
   const current = await fetchEvmWindow({ rest: REST_URL, address: relayerQor1 }).catch(() => null);
   const live = current && current.found && BigInt(current.remainingBlocks ?? "0") > 0n && BigInt(current.remainingTxs ?? "0") > 0n;
@@ -57,7 +58,7 @@ async function main() {
     maxValue: maxValue.toString(),
     allowedTargets: [CONTRACT],
   });
-  const res = await tx.signAndBroadcast([msg], { fee: "auto" });
+  const res = await tx.signAndBroadcast([msg], "auto");
   const hash = res.transactionHash;
   log("renew-window", { status: "opened", txHash: hash });
   await sleep(10_000); // wait 10s after renewal before relaying

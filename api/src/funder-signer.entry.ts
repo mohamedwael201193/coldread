@@ -46,7 +46,7 @@ export function createFunderSigner(opts: FunderSignerOpts) {
       const tx = await connect();
       // First native tx of a new account must be the PoP registration;
       // ensurePqcRegistered is a no-op once registered.
-      await ensurePqcRegistered(tx, { pqcKeypair: pqcKeypair! });
+      await ensurePqcRegistered(tx, { pqcKeypair: pqcKeypair!, rest: opts.restUrl });
       const res = await tx.bankSend(to, [{ denom: "uqor", amount: amountUqor.toString() }], { fee: "auto" });
       const hash = (res as { transactionHash?: string }).transactionHash;
       if (!hash) throw new Error("bankSend returned no transactionHash");

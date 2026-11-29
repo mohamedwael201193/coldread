@@ -7,12 +7,13 @@ import { ApiError, errorBody } from "./errors.js";
 
 export function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
-  const allowed = config.corsOrigin;
+  const allowedList = config.corsOrigin.split(",").map((o) => o.trim()).filter(Boolean);
+  const allowed = allowedList.includes(origin) ? origin : "";
   const headers: Record<string, string> = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
   };
-  if (allowed && origin === allowed) {
+  if (allowed) {
     headers["Access-Control-Allow-Origin"] = allowed;
     headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
