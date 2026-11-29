@@ -300,6 +300,13 @@ contract Base is Test {
         cold.ackRelease(_appId(jobId, appIdx), uint8(signerIdx), ok, T0 + 30000, _bytes(string.concat(base, ".ackSig")));
     }
 
+    /// @dev Create job 1, apply `count` times, warp into Review (just past the apply deadline).
+    function _job1Review(uint256 count) internal returns (uint64 jobId) {
+        jobId = _createJob(1);
+        _applyMany(1, count);
+        vm.warp(APPLY_END + 1);
+    }
+
     /// @dev Drive a job to the committed state using the "j1_full" fixture (job 1).
     function _job1Committed() internal returns (uint64 jobId) {
         jobId = _createJob(1);
