@@ -1,8 +1,9 @@
 // App shell: one active chrome per breakpoint (SKILL.md §7). Desktop /
-// tablet: collapsible sidebar with sliding active pill. Mobile: slim top
-// header + fixed 5-slot bottom tab bar. Never both in the DOM, so every
-// data-testid appears once.
-import { motion } from 'framer-motion';
+// tablet: collapsible sidebar with a CSS active pill (no framer-motion
+// layoutId spring — the spring re-measured the sidebar and kept animating
+// ~635ms after every tab switch, which is the tail users felt as a slow
+// switch). Mobile: slim top header + fixed 5-slot bottom tab bar. Never
+// both in the DOM, so every data-testid appears once.
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Footer } from './Footer';
@@ -58,12 +59,7 @@ export function AppShell() {
           <nav aria-label="App">
             {TABS.map((t) => (
               <NavLink key={t.to} to={t.to} data-testid={t.testid} className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
-                {({ isActive }) => (
-                  <>
-                    {isActive && <motion.span layoutId="cr-side-pill" className="cr-side__pill" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />}
-                    <span className="cr-side__label">{t.label}</span>
-                  </>
-                )}
+                <span className="cr-side__label">{t.label}</span>
               </NavLink>
             ))}
             <span className="cr-side__sep" aria-hidden />
