@@ -13,7 +13,7 @@ import { Judges } from './pages/Judges';
 import { Lab } from './pages/Lab';
 import { Landing } from './pages/Landing';
 import { Me } from './pages/Me';
-import { Proof } from './pages/Proof';
+import { Proof, ProofIndex } from './pages/Proof';
 import { Reviewer } from './pages/Reviewer';
 
 const qc = new QueryClient();
@@ -48,6 +48,7 @@ export function App() {
               <Route path="/apply/:id" element={<Apply />} />
               <Route path="/me" element={<Me />} />
               <Route path="/reviewer" element={<Reviewer />} />
+              <Route path="/proof" element={<ProofIndex />} />
               <Route path="/proof/:id" element={<Proof />} />
               <Route path="/judges" element={<Judges />} />
               <Route path="/lab" element={<Lab />} />

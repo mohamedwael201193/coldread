@@ -2,10 +2,45 @@
 // released list, never-revealed table, ordering proof, independence panel,
 // verification box, honesty box. LIVE from the contract when deployed;
 // the LAB page shows the demo job honestly with LAB tags and no invented rows.
-import { useParams } from 'react-router-dom';
+// Proof index (/proof): the real list of proofs. The bare route used to
+// fall through to the landing page (no /proof route existed, only
+// /proof/:id) — a judge opening /proof saw the landing, not proof.
+import { Link, useParams } from 'react-router-dom';
 import { LAB_JOB, SNAPSHOT } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
+
+export function ProofIndex() {
+  return (
+    <div className="cr-page" data-testid="proof-index">
+      <BackLink to="/jobs">Jobs</BackLink>
+      <h1 className="cr-h1--sm">Proof</h1>
+      <p className="cr-lead--sm">
+        Every claim has a hash behind it — or says so. Each proof page carries a timeline with block
+        numbers, the shortlist, the releases and the never-revealed table.
+      </p>
+      <ul className="cr-jobs" data-testid="proof-list">
+        <li className="cr-jobcard">
+          <div>
+            <h2><Link to="/proof/lab-1">{LAB_JOB.title}</Link></h2>
+            <p className="cr-mono">LAB · Open · panel {LAB_JOB.k} of {LAB_JOB.n} · cap {LAB_JOB.maxShortlist}</p>
+            <p>The shape of a live proof page, on the LAB demo job: timeline, never-revealed table,
+              independence signals and the verify box. No job exists on chain yet, so the rows are
+              the shape, not a live record.</p>
+          </div>
+          <div className="cr-jobcard__end">
+            <Tag kind="LAB" />
+            <Link className="cr-btn cr-btn--primary cr-btn--sm" to="/proof/lab-1"><span>Read the proof</span></Link>
+          </div>
+        </li>
+      </ul>
+      <Banner kind="info">
+        No live proof exists yet — the contract is not deployed. Live proofs appear here the moment
+        a job is created on chain. Recorded snapshot {SNAPSHOT.capturedAt}.
+      </Banner>
+    </div>
+  );
+}
 
 export function Proof() {
   const { id } = useParams();
