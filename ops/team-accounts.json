@@ -1,1 +1,100 @@
-{"accounts":[],"note":"Team-controlled addresses. Every lab account created is listed here. Lab data is labelled LAB; lab accounts are never counted as outside users."}
+{
+  "accounts": [
+    {
+      "role": "deployer",
+      "label": "LAB",
+      "evm": "0x7f48770e8f81a0bA0dd9337DdA52762905fB51a7",
+      "qor1": "qor10ay8wr50sxst5rwexd7a55nk9yzlk5d86nd9lz"
+    },
+    {
+      "role": "lab-panel-1",
+      "label": "LAB",
+      "evm": "0x274f03F0b466c99E3ea58e2d84701cDf56C19F2d",
+      "qor1": "qor1ya8s8u95vmyeu0493ckcguqumatvr8edf5788a"
+    },
+    {
+      "role": "lab-panel-2",
+      "label": "LAB",
+      "evm": "0x26c0f46A7E405504321e62BA9C781d35E77b066e",
+      "qor1": "qor1ymq0g6n7gp2sgvs7v2afc7qaxhnhkpnwxde0u0"
+    },
+    {
+      "role": "lab-panel-3",
+      "label": "LAB",
+      "evm": "0xb5c59bE3C08a468F1E74cF18EC1D8542E6BcE7c2",
+      "qor1": "qor1khzehc7q3frg78n5euvwc8v9gtntee7zatp93a"
+    },
+    {
+      "role": "lab-applicant-1",
+      "label": "LAB",
+      "evm": "0xbc061c9F861fc0316c669d22E9D56253c547d3F7",
+      "qor1": "qor1hsrpe8uxrlqrzmrxn53wn4tz20z505lhssunqp"
+    },
+    {
+      "role": "lab-applicant-2",
+      "label": "LAB",
+      "evm": "0xaaeEB6483A3e1b946E07ae322d22892658eDdB26",
+      "qor1": "qor14thtvjp68cdegms84cez6g5fyevwmkexzct7r8"
+    },
+    {
+      "role": "lab-applicant-3",
+      "label": "LAB",
+      "evm": "0x45CA31A2FF43f49f0FF82A3BC2AA89b8471d9eEB",
+      "qor1": "qor1gh9rrghlg06f7rlc9gau925fhpr3m8htnhck5k"
+    },
+    {
+      "role": "lab-applicant-4",
+      "label": "LAB",
+      "evm": "0x14a223376F330190E37e8F4d765047Aa98227ab6",
+      "qor1": "qor1zj3zxdm0xvqepcm73axhv5z842vzy74kzjzz4t"
+    },
+    {
+      "role": "lab-applicant-5",
+      "label": "LAB",
+      "evm": "0xA2B5fCd704F437A30b6c08f2836C0dc901d66364",
+      "qor1": "qor1526le4cy7sm6xzmvpregxmqdeyqavcmyejl0pk"
+    },
+    {
+      "role": "lab-applicant-6",
+      "label": "LAB",
+      "evm": "0xe5E9843cC5B08911F684E6d355eca893237DC32B",
+      "qor1": "qor1uh5cg0x9kzy3ra5yumf4tm9gjv3hmset6kgwfx"
+    },
+    {
+      "role": "lab-applicant-7",
+      "label": "LAB",
+      "evm": "0x6efC781BAAC313492036cB3cf9502B1eF1b8796D",
+      "qor1": "qor1dm78sxa2cvf5jgpkev70j5ptrmcms7tdgzvnw0"
+    },
+    {
+      "role": "lab-applicant-8",
+      "label": "LAB",
+      "evm": "0x0C2c367893412Ad8bAdb3a84e72113218a5ACd14",
+      "qor1": "qor1pskrv7yngy4d3wkm82zwwggnyx994ng5mmnp5f"
+    },
+    {
+      "role": "lab-applicant-9",
+      "label": "LAB",
+      "evm": "0x4e393bF53508E47F1956983727643A834F084344",
+      "qor1": "qor1fcunhaf4prj87x2knqmjwep6sd8sss6y84g62e"
+    },
+    {
+      "role": "lab-applicant-10",
+      "label": "LAB",
+      "evm": "0x3533480D5D1f937BC63020917Ab36739b14D68e0",
+      "qor1": "qor1x5e5sr2ar7fhh33syzgh4vm88xc5668qxcugww"
+    },
+    {
+      "role": "lab-applicant-11",
+      "label": "LAB",
+      "evm": "0xC5DdB50095584cE9Df8b050608CC0D470a8Be5D3",
+      "qor1": "qor1chwm2qy4tpxwnhutq5rq3nqdgu9ghewnme3q2z"
+    },
+    {
+      "role": "lab-applicant-12",
+      "label": "LAB",
+      "evm": "0x1D748e9E6bc941c3e18D79DFFC4B23AbCAd8DE96",
+      "qor1": "qor1r46ga8nte9qu8cvd080lcjer409d3h5kmry476"
+    }
+  ]
+}

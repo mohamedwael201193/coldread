@@ -6,6 +6,9 @@
 //   node script/ffi/mldsa.mjs keygen <seed32hex>            -> abi.encode(bytes publicKey)
 //   node script/ffi/mldsa.mjs sign   <seed32hex> <msghex>   -> abi.encode(bytes signature)
 //   node script/ffi/mldsa.mjs verify <pkhex> <sighex> <msghex> -> abi.encode(bool valid)
+//   node script/ffi/mldsa.mjs pqmsg  <digest32hex>          -> abi.encode(bytes pqMessage)
+//     pqMessage is exactly `qorechain-msg-v1|qorechain-diana|0x<digest-hex>`
+//     (the bytes PqcLib.pqMessage builds and the contract verifies).
 //
 // sign: signs with @qorechain/pqc and refuses to print a signature that
 // @qorechain/qoresign does not accept. verify: true only if BOTH
@@ -15,7 +18,7 @@
 // so a library bug can never pass silently.
 // Output is a 0x hex string, which forge decodes to bytes/bool.
 import { mldsa } from '@qorechain/pqc';
-import { pqVerify } from '@qorechain/qoresign';
+import { pqVerify, messagePqSignBytes } from '@qorechain/qoresign';
 
 const unhex = (h) => {
   const s = h.startsWith('0x') ? h.slice(2) : h;
@@ -41,6 +44,10 @@ if (cmd === 'keygen') {
   const sig = mldsa.sign(kp.secretKey, msg);
   if (!pqVerify(kp.publicKey, msg, sig)) { process.stderr.write('qoresign rejected a fresh signature\n'); process.exit(2); }
   process.stdout.write(encBytes(sig));
+} else if (cmd === 'pqmsg') {
+  const digest = unhex(a);
+  if (digest.length !== 32) throw new Error('digest must be 32 bytes');
+  process.stdout.write(encBytes(messagePqSignBytes('qorechain-diana', '0x' + Buffer.from(digest).toString('hex'))));
 } else if (cmd === 'verify') {
   const pk = unhex(a); const sig = unhex(b); const msg = unhex(c ?? '0x');
   const v1 = safe(() => mldsa.verify(pk, msg, sig));
