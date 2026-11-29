@@ -5,7 +5,7 @@ import { fetchJobs } from '../lib/api';
 import { deployed } from '../lib/chain';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { Tag } from '../components/bits';
-import { Banner, Skeleton } from '../components/misc';
+import { Banner } from '../components/misc';
 
 export function Jobs() {
   // No live jobs can exist before the contract is deployed, so do not even
@@ -57,13 +57,16 @@ export function Jobs() {
           The jobs API did not answer — showing the recorded snapshot from {SNAPSHOT.capturedAt}. {snapshotLabel(SNAPSHOT)}
         </Banner>
       )}
-      {q.isFetching && !q.data && <Skeleton className="cr-skeleton--card" />}
+      {/* No skeleton here, ever: the snapshot list below renders instantly
+          on mount, and live data swaps in silently when it arrives. A
+          loading card above real content is a loading state on navigation,
+          and navigation must be instant (standing UX rule 2026-11-29). */}
       <ul className="cr-jobs" data-testid="jobs-list">
         {jobs.map((j) => (
           <li key={j.jobId} className="cr-jobcard">
             <div>
               <h2><Link to={`/job/${j.jobId}`}>{j.title}</Link></h2>
-              <p className="cr-mono">{j.label} · {j.state} · panel {j.k} of {j.n} · cap {j.maxShortlist}</p>
+              <p className="cr-mono">{j.label} · {j.state} · {`panel: ${j.k} of ${j.n}`} · cap {j.maxShortlist}</p>
               <p>{j.applicationCount} applications · {j.activeCount} active · fee: {j.fee}</p>
             </div>
             <div className="cr-jobcard__end">

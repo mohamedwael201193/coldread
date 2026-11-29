@@ -35,7 +35,7 @@ export function Lab() {
   return (
     <div className="cr-page" data-testid="lab-page">
       <h1 className="cr-h1--sm">Attack lab</h1>
-      <p className="cr-lead--sm">We attacked it on chain. Every attempt was refused — with the revert, the tx and the block.</p>
+      <p className="cr-lead--sm">Attack lab — 22 planned attacks. Each row states the revert the contract must return and its status. No row claims a mined transaction: the LAB job is pending, so every attack is planned, not run.</p>
       <Banner kind="info">
         The lab runs on LAB jobs with shortened timings once the contract is deployed. The table below is the
         plan of record: each attack, the revert the contract must return, and its status. No row claims a

@@ -6,16 +6,16 @@ import { expect, test } from '@playwright/test';
 import { collectErrors, expectClean, shot } from './helpers';
 
 const ROUTES: [string, string][] = [
-  ['/#/', 'hero'],
-  ['/#/jobs', 'jobs-page'],
-  ['/#/job/lab-1', 'job-page'],
-  ['/#/employer', 'employer-page'],
-  ['/#/apply/lab-1', 'apply-page'],
-  ['/#/me', 'me-page'],
-  ['/#/reviewer', 'reviewer-page'],
-  ['/#/proof/lab-1', 'proof-page'],
-  ['/#/judges', 'judges-page'],
-  ['/#/lab', 'lab-page'],
+  ['/', 'hero'],
+  ['/jobs', 'jobs-page'],
+  ['/job/lab-1', 'job-page'],
+  ['/employer', 'employer-page'],
+  ['/apply/lab-1', 'apply-page'],
+  ['/me', 'me-page'],
+  ['/reviewer', 'reviewer-page'],
+  ['/proof/lab-1', 'proof-page'],
+  ['/judges', 'judges-page'],
+  ['/lab', 'lab-page'],
 ];
 
 test.describe('routes load clean', () => {
@@ -31,7 +31,7 @@ test.describe('routes load clean', () => {
 
   test('landing screenshot at this viewport', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await expect(page.getByTestId('hero')).toBeVisible();
     await page.waitForTimeout(1500);
     await shot(page, 'landing');
@@ -40,10 +40,10 @@ test.describe('routes load clean', () => {
 
   test('jobs + reviewer screenshots', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/jobs');
+    await page.goto('/jobs');
     await expect(page.getByTestId('jobs-list')).toBeVisible();
     await shot(page, 'jobs');
-    await page.goto('/#/reviewer');
+    await page.goto('/reviewer');
     await expect(page.getByTestId('reviewer-key')).toBeVisible();
     await shot(page, 'reviewer');
     expectClean(c);
@@ -51,7 +51,7 @@ test.describe('routes load clean', () => {
 
   test('proof page shows the LAB state honestly', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/proof/lab-1');
+    await page.goto('/proof/lab-1');
     await expect(page.getByTestId('proof-page')).toBeVisible();
     await expect(page.getByText(/Contract not deployed yet|LAB/i).first()).toBeVisible();
     expectClean(c);
@@ -62,7 +62,7 @@ test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('landing loads with reduced motion and no errors', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await expect(page.getByTestId('hero')).toBeVisible();
     await expect(page.getByTestId('live-strip')).toBeVisible();
     expectClean(c);
@@ -74,7 +74,7 @@ test.describe('mobile scroll under 4x CPU throttle', () => {
     test.skip(browserName !== 'chromium', 'CDP CPU throttling is Chromium-only');
     test.skip(!test.info().project.name.includes('390'), 'mobile viewport only');
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await expect(page.getByTestId('hero')).toBeVisible();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

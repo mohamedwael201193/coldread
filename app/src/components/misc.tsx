@@ -22,10 +22,6 @@ export function Banner({ kind, children }: { kind: 'info' | 'warn' | 'error'; ch
   );
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={`cr-skeleton ${className ?? ''}`} aria-hidden />;
-}
-
 export function ByteCounter({ used, max }: { used: number; max: number }) {
   const over = used > max;
   return (

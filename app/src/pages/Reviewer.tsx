@@ -8,6 +8,7 @@
 // digests, labelled LAB. LIVE mode uses the reviewer's own mnemonic, real
 // card verification and /api/tx.
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { keccak256, sha256, type Hex } from 'viem';
 import { LAB_JOB } from '../lib/ledger';
 import { listLabEnvelopes, type LabEnvelope } from '../lib/localApps';
@@ -177,7 +178,7 @@ export function Reviewer() {
         <>
           <section className="cr-card" data-testid="reviewer-apps">
             <h2>2 · Applications — skills only</h2>
-            {envelopes.length === 0 && <p>No LAB applications yet. <a href="/apply/lab-1">Apply cold — LAB demo</a>, then come back.</p>}
+            {envelopes.length === 0 && <p>No LAB applications yet. <Link to="/apply/lab-1">Apply cold — LAB demo</Link>, then come back.</p>}
             <button className="cr-btn cr-btn--primary" onClick={decryptAll} disabled={envelopes.length === 0}><span>Decrypt skills envelopes</span></button>
             <ul className="cr-jobs">
               {envelopes.map((e) => (
@@ -234,6 +235,14 @@ export function Reviewer() {
             <h2>4 · Shortlist — sign and commit</h2>
             <p>Default rule: rank by sum of revealed scores of non-recused members, ties by lower appId, take the top {job.maxShortlist}. Deviation is allowed and shown.</p>
             <button className="cr-btn cr-btn--primary" onClick={signShortlist}><span>Build and sign the shortlist</span></button>
+            {/* The release inbox lives inside this section, ABOVE the results:
+                the signed results are the last element on the page, so when
+                they mount nothing below them shifts (CLS < 0.1 — F-09). */}
+            <div className="cr-inbox" data-testid="reviewer-inbox">
+              <h3>Release inbox</h3>
+              <p>No releases yet. After the commit, shortlisted candidates release their keys here; you open the envelope, check keccak256(“coldread/kcommit/v1”, appId, K) == kCommit, and post an ack (ok / not ok).</p>
+              <Tag kind="LAB" />
+            </div>
             {shortlistSigs.length > 0 && (
               <div>
                 <p>Signatures collected: {shortlistSigs.length} of 3 (k = 2). {deployed ? 'Ready to commit on chain.' : 'Commit on chain is disabled until the contract is deployed — the signed payload is ready and shown below.'}</p>
@@ -242,12 +251,6 @@ export function Reviewer() {
                 {!deployed && <p className="cr-fine">Disabled with a plain reason: the contract is not deployed yet.</p>}
               </div>
             )}
-          </section>
-
-          <section className="cr-card" data-testid="reviewer-inbox">
-            <h2>5 · Release inbox</h2>
-            <p>No releases yet. After the commit, shortlisted candidates release their keys here; you open the envelope, check keccak256(“coldread/kcommit/v1”, appId, K) == kCommit, and post an ack (ok / not ok).</p>
-            <Tag kind="LAB" />
           </section>
         </>
       )}

@@ -1,20 +1,25 @@
-// Morphing pill navbar (pattern from patterns.md, own code).
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+// Fixed pill navbar — always the pill, from first paint. The earlier morphing
+// bar (framer-motion `layout` + spring toggling a full-width bar into a
+// centered pill) was broken live: framer-motion writes its own inline
+// transform, overriding the CSS translateX(-50%) centering, so the pill
+// settled shifted right with its CTA cut off the viewport at both 1440 and
+// 390. No scroll state, no layout animation: the pill is the nav identity.
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export function Nav({ links, appHref }: { links: readonly [string, string][]; appHref: string }) {
-  const { scrollY } = useScroll();
-  const [pill, setPill] = useState(false);
   const [open, setOpen] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (y) => setPill(y > 40));
+  // Section anchors cannot use plain href="#…" in a HashRouter app: the hash
+  // IS the route, so "#story" would change the route (and ScrollToTop would
+  // send the page to the top) instead of scrolling to the section. Scroll
+  // programmatically and keep the URL untouched.
+  const scrollToId = (href: string) => {
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  };
   return (
     <>
-      <motion.header
-        className={`cr-nav ${pill ? 'is-pill' : ''}`}
-        layout
-        transition={{ type: 'spring', stiffness: 300, damping: 34 }}
-      >
+      <header className="cr-nav">
         <Link to="/" className="cr-nav__brand" aria-label="Coldread home">
           <span className="cr-mark" aria-hidden>
             <svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="6" width="20" height="13" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M2 7l10 7 10-7" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
@@ -23,7 +28,11 @@ export function Nav({ links, appHref }: { links: readonly [string, string][]; ap
         </Link>
         <nav className="cr-nav__links" aria-label="Sections">
           {links.map(([label, href]) => (
-            <a key={href} href={href}>{label}</a>
+            href.startsWith('/') ? (
+              <Link key={href} to={href}>{label}</Link>
+            ) : (
+              <a key={href} href={href} onClick={(e) => { e.preventDefault(); scrollToId(href); }}>{label}</a>
+            )
           ))}
         </nav>
         <div className="cr-nav__end">
@@ -33,28 +42,39 @@ export function Nav({ links, appHref }: { links: readonly [string, string][]; ap
             <i /><i />
           </button>
         </div>
-      </motion.header>
+      </header>
       <AnimatePresence>
         {open && (
           <motion.div
             className="cr-sheet"
-            initial={{ clipPath: 'circle(0% at 92% 4%)' }}
-            animate={{ clipPath: 'circle(150% at 92% 4%)' }}
-            exit={{ clipPath: 'circle(0% at 92% 4%)' }}
-            transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
             <button className="cr-sheet__close" onClick={() => setOpen(false)}>Close</button>
             {links.map(([label, href], i) => (
-              <motion.a
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                initial={{ y: 40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.15 + i * 0.06 }}
-              >
-                {label}
-              </motion.a>
+              href.startsWith('/') ? (
+                <motion.span
+                  key={href}
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.05 + i * 0.04 }}
+                >
+                  <Link to={href} onClick={() => setOpen(false)}>{label}</Link>
+                </motion.span>
+              ) : (
+                <motion.a
+                  key={href}
+                  href={href}
+                  onClick={(e) => { e.preventDefault(); setOpen(false); scrollToId(href); }}
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.05 + i * 0.04 }}
+                >
+                  {label}
+                </motion.a>
+              )
             ))}
             <Link className="cr-btn cr-btn--light" to={appHref} onClick={() => setOpen(false)}><span>Open the app</span></Link>
           </motion.div>

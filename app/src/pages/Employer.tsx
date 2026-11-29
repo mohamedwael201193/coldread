@@ -71,7 +71,7 @@ export function Employer() {
       const meta = {
         v: 1, label: 'LAB', title, description: job.description,
         employer: { handle: job.employer.handle, statement: '' },
-        fee: { amount: feeAmount || '—', currency: 'LAB demo — no fee set by the owner yet', payer: 'employer', status: 'LAB demo' },
+        fee: { amount: feeAmount || '—', currency: '—', payer: 'employer', status: feeAmount ? 'LAB demo' : 'No fee set by the owner yet — LAB demo' },
         rubric: job.rubric, skillsSchema: job.skillsSchema,
         identityFields: job.identityFields, identityWhy: job.identityWhy,
         retention: { reviewersDeleteSkillsAfter: job.retention },

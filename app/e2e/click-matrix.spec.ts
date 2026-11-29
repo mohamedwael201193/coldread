@@ -15,7 +15,7 @@ const Q2 = 'ffmpeg\nDaVinci Resolve\nAudacity';
 
 /** Drive the LAB apply from consent to the form step. Returns the 24 words. */
 async function applyToForm(page: Page): Promise<string[]> {
-  await page.goto('/#/apply/lab-1');
+  await page.goto('/apply/lab-1');
   for (const label of ['I am 18 or older.', 'One application per person for this job.', 'I read what is public and who sees what.']) {
     await page.getByLabel(label).check();
   }
@@ -54,7 +54,7 @@ test.describe('shell', () => {
   test('desktop sidebar: all tabs navigate, active pill moves, collapse persists', async ({ page }) => {
     test.skip(!isDesktop(), 'desktop shell only');
     const c = collectErrors(page);
-    await page.goto('/#/jobs');
+    await page.goto('/jobs');
     await expect(page.getByTestId('sidebar')).toBeVisible();
     for (const [testid, route] of [
       ['tab-jobs', '/jobs'], ['tab-me', '/me'], ['tab-reviewer', '/reviewer'],
@@ -62,7 +62,7 @@ test.describe('shell', () => {
       ['tab-proof', '/proof/lab-1'], ['tab-lab', '/lab'],
     ] as const) {
       await page.getByTestId(testid).click();
-      await expect(page).toHaveURL(new RegExp(`#${route.replace('/', '\\/')}$`));
+      await expect(page).toHaveURL(new RegExp(`${route.replace('/', '\\/')}$`));
       await expect(page.getByTestId(testid)).toHaveClass(/is-active/);
     }
     await page.getByTestId('tab-jobs').click();
@@ -72,24 +72,27 @@ test.describe('shell', () => {
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect(page.getByTestId('sidebar')).not.toHaveClass(/is-collapsed/);
     await page.getByTestId('sidebar').locator('a.cr-side__brand').click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByTestId('hero')).toBeVisible();
     expectClean(c);
   });
 
-  test('mobile tab bar: all five tabs navigate, no sidebar in the DOM', async ({ page }) => {
+  test('mobile tab bar: all seven tabs navigate, no sidebar in the DOM', async ({ page }) => {
     test.skip(!isMobile(), 'mobile shell only');
     const c = collectErrors(page);
-    await page.goto('/#/jobs');
+    await page.goto('/jobs');
     await expect(page.getByTestId('tabbar')).toBeVisible();
     await expect(page.getByTestId('sidebar')).toHaveCount(0);
     await expect(page.getByTestId('mobile-top')).toBeVisible();
+    // F-12: "My applications" shortens to "My apps" on the tab bar.
+    await expect(page.getByTestId('tab-me')).toHaveText('My apps');
     for (const [testid, route] of [
       ['tab-jobs', '/jobs'], ['tab-me', '/me'], ['tab-reviewer', '/reviewer'],
       ['tab-employer', '/employer'], ['tab-judges', '/judges'],
+      ['tab-proof', '/proof/lab-1'], ['tab-lab', '/lab'],
     ] as const) {
       await page.getByTestId(testid).click();
-      await expect(page).toHaveURL(new RegExp(`#${route.replace('/', '\\/')}$`));
+      await expect(page).toHaveURL(new RegExp(`${route.replace('/', '\\/')}$`));
       await expect(page.getByTestId(testid)).toHaveClass(/is-active/);
     }
     await page.getByTestId('mobile-top').locator('a').first().click();
@@ -101,32 +104,48 @@ test.describe('shell', () => {
 test.describe('landing', () => {
   test('every CTA navigates to the right route', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await expect(page.getByTestId('hero')).toBeVisible();
     await page.getByRole('link', { name: /Browse open jobs/ }).click();
-    await expect(page).toHaveURL(/#\/jobs$/);
-    await page.goto('/#/');
-    await page.getByRole('link', { name: /Try the LAB apply flow/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
-    await page.goto('/#/');
+    await expect(page).toHaveURL(/\/jobs$/);
+    await page.goto('/');
+    await page.getByRole('link', { name: /Apply cold — LAB demo/ }).first().click();
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
+    await page.goto('/');
     await page.getByRole('link', { name: /Read the proof page/ }).click();
-    await expect(page).toHaveURL(/#\/proof\/lab-1$/);
-    await page.goto('/#/');
-    await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
+    await expect(page).toHaveURL(/\/proof\/lab-1$/);
+    await page.goto('/');
+    await page.locator('.cr-final__card a', { hasText: 'Apply cold' }).click();
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
 
   test('nav anchors scroll, footer links navigate, external links point out', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/');
-    await page.locator('.cr-nav__links a', { hasText: 'How it works' }).click();
-    expect(await page.evaluate(() => location.hash)).toBe('#story');
-    await page.locator('.cr-nav__links a', { hasText: 'Proof' }).click();
-    expect(await page.evaluate(() => location.hash)).toBe('#proof');
+    await page.goto('/');
+    // Anchors scroll programmatically (a plain href="#story" would only set
+    // the hash instead of scrolling). The URL must stay on the landing route
+    // and the section must come into view.
+    // On mobile the desktop nav links are hidden — the same anchors live in
+    // the menu sheet (clicking a hidden desktop link would hang the test
+    // on the actionability wait until the 120s timeout).
+    const anchor = async (text: string) => {
+      if (isMobile()) {
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await page.locator('.cr-sheet a', { hasText: text }).click();
+      } else {
+        await page.locator('.cr-nav__links a', { hasText: text }).click();
+      }
+    };
+    await anchor('How it works');
+    await expect(page.locator('#story')).toBeInViewport();
+    await expect(page).toHaveURL(/\/$/);
+    await anchor('Proof');
+    await expect(page.locator('#proof')).toBeInViewport();
+    await expect(page).toHaveURL(/\/$/);
     await page.locator('footer a', { hasText: 'For judges' }).click();
-    await expect(page).toHaveURL(/#\/judges$/);
-    await page.goto('/#/');
+    await expect(page).toHaveURL(/\/judges$/);
+    await page.goto('/');
     const src = page.locator('footer a', { hasText: 'Source' });
     await expect(src).toHaveAttribute('href', 'https://github.com/mohamedwael201193/coldread');
     const fest = page.locator('footer a', { hasText: 'Build Before Q-Day' });
@@ -137,13 +156,13 @@ test.describe('landing', () => {
   test('mobile menu opens, navigates, and closes', async ({ page }) => {
     test.skip(!isMobile(), 'mobile menu only');
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.locator('.cr-sheet')).toBeVisible();
     await page.locator('.cr-sheet a', { hasText: 'For judges' }).click();
-    await expect(page).toHaveURL(/#\/judges$/);
+    await expect(page).toHaveURL(/\/judges$/);
     await expect(page.locator('.cr-sheet')).toHaveCount(0);
-    await page.goto('/#/');
+    await page.goto('/');
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('.cr-sheet')).toHaveCount(0);
@@ -152,12 +171,67 @@ test.describe('landing', () => {
 
   test('copy spot-check: hero and strip read exactly as written', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/');
+    await page.goto('/');
     await expect(page.locator('h1').first()).toHaveText('Judge the work cold.');
     await expect(page.getByText('Names unlock only after the shortlist is signed on chain.').first()).toBeVisible();
-    await expect(page.getByTestId('live-strip')).toContainText('Diana block 10,973,698');
+    // The block number lives in the hero status bar now (v2), not the strip.
+    await expect(page.getByTestId('hero-status')).toContainText('Diana block 10,973,698');
+    await expect(page.getByTestId('hero-status')).toContainText('LAB demo — contract deploying');
     await expect(page.getByTestId('live-strip')).toContainText('snapshot');
     await shot(page, 'click-landing-hero');
+    expectClean(c);
+  });
+
+  test('hero v3: specimen panel, flow diagram, pause control, bg image', async ({ page }) => {
+    const c = collectErrors(page);
+    await page.goto('/');
+    // The photo ground is a generated, text-free image, self-hosted.
+    const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.cr-hero')!).backgroundImage);
+    expect(bg).toContain('hero-bg.webp');
+    // The specimen panel holds the real artefact + the flow diagram.
+    const panel = page.getByTestId('hero-specimen');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByText('Sealed, scored, signed')).toBeVisible();
+    await expect(page.getByTestId('envelope-field')).toBeVisible();
+    const flow = page.getByTestId('flow-diagram');
+    await expect(flow).toBeVisible();
+    for (const label of ['Apply', 'Commit', 'Reveal', 'Sign', 'Release']) {
+      await expect(flow.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expect(panel.getByText(/ML-DSA-87 · 4,627 bytes/)).toBeVisible();
+    // The loop runs on desktop and pauses from its own control. Under 640px
+    // the diagram holds still by design (no loop, no pause control) — the
+    // pause assertions only apply where the loop runs.
+    const vw = page.viewportSize()?.width ?? 0;
+    if (vw >= 640) {
+      // The envelope breathes on its own 8s cycle: two canvas snapshots
+      // taken apart must differ, and pausing must freeze the frame.
+      const snap = () => page.evaluate(() => (document.querySelector('.cr-envelope canvas') as HTMLCanvasElement).toDataURL());
+      await page.waitForTimeout(1500);
+      const a = await snap();
+      await page.waitForTimeout(2500);
+      const b = await snap();
+      expect(a).not.toBe(b);
+      const pause = page.getByRole('button', { name: 'Pause motion' });
+      await expect(pause).toBeVisible();
+      await pause.click();
+      await expect(page.getByRole('button', { name: 'Resume motion' })).toBeVisible();
+      const c1 = await snap();
+      await page.waitForTimeout(1500);
+      const c2 = await snap();
+      expect(c1).toBe(c2);
+      const playState = await page.evaluate(() => {
+        const el = document.querySelector('.cr-flow__pulse') as HTMLElement;
+        return getComputedStyle(el).animationPlayState;
+      });
+      expect(playState).toBe('paused');
+      await page.getByRole('button', { name: 'Resume motion' }).click();
+      await expect(page.getByRole('button', { name: 'Pause motion' })).toBeVisible();
+    } else {
+      // Still in the DOM but hidden by design (display: none under 640px).
+      await expect(page.getByRole('button', { name: 'Pause motion' })).toBeHidden();
+    }
+    await shot(page, 'click-hero-specimen');
     expectClean(c);
   });
 });
@@ -165,35 +239,35 @@ test.describe('landing', () => {
 test.describe('jobs + job detail', () => {
   test('StartHere links and job card navigate', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/jobs');
+    await page.goto('/jobs');
     await page.getByRole('link', { name: /Apply cold — LAB/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
-    await page.goto('/#/jobs');
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
+    await page.goto('/jobs');
     await page.getByRole('link', { name: /Read the proof/ }).click();
-    await expect(page).toHaveURL(/#\/proof\/lab-1$/);
-    await page.goto('/#/jobs');
+    await expect(page).toHaveURL(/\/proof\/lab-1$/);
+    await page.goto('/jobs');
     await page.getByRole('link', { name: /Check the judges page|For judges/ }).click();
-    await expect(page).toHaveURL(/#\/judges$/);
-    await page.goto('/#/jobs');
+    await expect(page).toHaveURL(/\/judges$/);
+    await page.goto('/jobs');
     await page.locator('[data-testid="jobs-list"] a').first().click();
-    await expect(page).toHaveURL(/#\/job\/lab-1$/);
+    await expect(page).toHaveURL(/\/job\/lab-1$/);
     await expect(page.getByTestId('job-page')).toBeVisible();
     expectClean(c);
   });
 
   test('job detail: Apply cold, back link, unknown job state', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/job/lab-1');
+    await page.goto('/job/lab-1');
     await expect(page.locator('h1')).toContainText('LAB demo job');
     await page.getByRole('link', { name: /Apply cold/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
-    await page.goto('/#/job/lab-1');
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
+    await page.goto('/job/lab-1');
     await page.getByRole('link', { name: 'Jobs' }).first().click();
-    await expect(page).toHaveURL(/#\/jobs$/);
-    await page.goto('/#/job/7');
+    await expect(page).toHaveURL(/\/jobs$/);
+    await page.goto('/job/7');
     await expect(page.locator('h1')).toContainText('Job 7 not found here yet');
     await page.getByRole('link', { name: /Open the LAB demo job/ }).click();
-    await expect(page).toHaveURL(/#\/job\/lab-1$/);
+    await expect(page).toHaveURL(/\/job\/lab-1$/);
     expectClean(c);
   });
 });
@@ -203,7 +277,7 @@ test.describe('apply states', () => {
   test.setTimeout(300_000);
   test('consent gates the key button until all three boxes are checked', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/apply/lab-1');
+    await page.goto('/apply/lab-1');
     const btn = page.getByRole('button', { name: 'Make my throwaway key' });
     await expect(btn).toBeDisabled();
     await page.getByLabel('I am 18 or older.').check();
@@ -217,7 +291,7 @@ test.describe('apply states', () => {
 
   test('wrong quiz word errors and stays; right words advance', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/apply/lab-1');
+    await page.goto('/apply/lab-1');
     for (const label of ['I am 18 or older.', 'One application per person for this job.', 'I read what is public and who sees what.']) {
       await page.getByLabel(label).check();
     }
@@ -301,7 +375,7 @@ test.describe('apply states', () => {
 
   test('non-LAB apply shows the live-jobs banner', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/apply/7');
+    await page.goto('/apply/7');
     await expect(page.locator('h1')).toContainText('Apply — job 7');
     await expect(page.getByText('Live jobs open once the contract is deployed.')).toBeVisible();
     expectClean(c);
@@ -313,18 +387,18 @@ test.describe('reviewer states', () => {
   test.setTimeout(300_000);
   test('empty state: no LAB applications yet, with a working link to apply', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/reviewer');
+    await page.goto('/reviewer');
     await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
     await expect(page.getByText('No LAB applications yet.')).toBeVisible();
     await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
 
   test('shortlist with fewer than 2 reveals is refused with a plain reason', async ({ page }) => {
     const c = collectErrors(page);
     await applyToReceipt(page);
-    await page.goto('/#/reviewer');
+    await page.goto('/reviewer');
     await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
     await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
     await expect(page.getByText(Q1.slice(0, 40))).toBeVisible();
@@ -342,7 +416,7 @@ test.describe('reviewer states', () => {
   test('recuse checkbox toggles and uncommitted reveal is disabled, not clickable', async ({ page }) => {
     const c = collectErrors(page);
     await applyToReceipt(page);
-    await page.goto('/#/reviewer');
+    await page.goto('/reviewer');
     await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
     await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
     const recuse = page.getByLabel('Recuse from this application');
@@ -362,7 +436,7 @@ test.describe('reviewer states', () => {
 test.describe('employer', () => {
   test('checker gates the build button; build + cancel leaves no payload; approve shows it', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/employer');
+    await page.goto('/employer');
     const build = page.getByRole('button', { name: 'Build job payload' });
     await expect(build).toBeDisabled();
     await expect(page.getByText('Disabled with a plain reason: run the panel setup checker first')).toBeVisible();
@@ -390,7 +464,7 @@ test.describe('employer', () => {
 
   test('release inbox is empty with a plain LAB label', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/employer');
+    await page.goto('/employer');
     await expect(page.getByTestId('release-inbox')).toContainText('No releases yet.');
     expectClean(c);
   });
@@ -399,41 +473,42 @@ test.describe('employer', () => {
 test.describe('proof, judges, lab, me', () => {
   test('proof page: timeline, never-revealed table, verify and honesty boxes', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/proof/lab-1');
+    await page.goto('/proof/lab-1');
     await expect(page.locator('h1')).toContainText('Proof — LAB demo job');
-    await expect(page.getByText('Contract not deployed yet')).toBeVisible();
-    await expect(page.getByTestId('proof-page')).toContainText('never revealed');
+    await expect(page.getByText('No job exists on chain yet')).toBeVisible();
+    // toContainText is case-sensitive; the heading is capitalised.
+    await expect(page.getByTestId('proof-page')).toContainText('Never revealed');
     await shot(page, 'click-proof');
     expectClean(c);
   });
 
   test('judges page: tables render and the lab link navigates', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/judges');
+    await page.goto('/judges');
     await expect(page.locator('h1')).toContainText('For judges');
     await expect(page.getByTestId('requirements-table')).toBeVisible();
     await expect(page.getByTestId('claims-table')).toBeVisible();
     await page.getByRole('link', { name: 'attack lab' }).click();
-    await expect(page).toHaveURL(/#\/lab$/);
+    await expect(page).toHaveURL(/\/lab$/);
     expectClean(c);
   });
 
   test('lab page: 22 attack rows and the proof link navigates', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/lab');
+    await page.goto('/lab');
     await expect(page.locator('h1')).toContainText('Attack lab');
     await expect(page.locator('[data-testid="lab-table"] tbody tr')).toHaveCount(22);
     await page.getByRole('link', { name: 'proof page' }).click();
-    await expect(page).toHaveURL(/#\/proof\/lab-1$/);
+    await expect(page).toHaveURL(/\/proof\/lab-1$/);
     expectClean(c);
   });
 
   test('me empty state: no applications yet, with a working link to apply', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/#/me');
+    await page.goto('/me');
     await expect(page.getByText('No applications in this browser yet.')).toBeVisible();
     await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
-    await expect(page).toHaveURL(/#\/apply\/lab-1$/);
+    await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
 });
@@ -444,7 +519,7 @@ test.describe('screenshots for the user to judge', () => {
     const c = collectErrors(page);
     const routes = ['/', '/jobs', '/job/lab-1', '/employer', '/apply/lab-1', '/me', '/reviewer', '/proof/lab-1', '/judges', '/lab'];
     for (const r of routes) {
-      await page.goto(`/#${r}`);
+      await page.goto(r);
       await page.waitForTimeout(800);
       const name = `click-page-${r === '/' ? 'landing' : r.replace(/\//g, '-').replace(/^-/, '')}`;
       await page.screenshot({ path: `../evidence/screenshots/${test.info().project.name}-${name}.png`, fullPage: true });

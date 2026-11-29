@@ -8,11 +8,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { SNAPSHOT } from '../lib/ledger';
 
 export const TABS = [
-  { to: '/jobs', label: 'Jobs', testid: 'tab-jobs' },
-  { to: '/me', label: 'My applications', testid: 'tab-me' },
-  { to: '/reviewer', label: 'Reviewer', testid: 'tab-reviewer' },
-  { to: '/employer', label: 'Employer', testid: 'tab-employer' },
-  { to: '/judges', label: 'Judges', testid: 'tab-judges' },
+  { to: '/jobs', label: 'Jobs', mobileLabel: 'Jobs', testid: 'tab-jobs' },
+  { to: '/me', label: 'My applications', mobileLabel: 'My apps', testid: 'tab-me' },
+  { to: '/reviewer', label: 'Reviewer', mobileLabel: 'Reviewer', testid: 'tab-reviewer' },
+  { to: '/employer', label: 'Employer', mobileLabel: 'Employer', testid: 'tab-employer' },
+  { to: '/judges', label: 'Judges', mobileLabel: 'Judges', testid: 'tab-judges' },
+  { to: '/proof/lab-1', label: 'Proof', mobileLabel: 'Proof', testid: 'tab-proof' },
+  { to: '/lab', label: 'Lab', mobileLabel: 'Lab', testid: 'tab-lab' },
 ] as const;
 
 function useBreakpoint() {
@@ -62,19 +64,13 @@ export function AppShell() {
               </NavLink>
             ))}
             <span className="cr-side__sep" aria-hidden />
-            <NavLink to="/proof/lab-1" data-testid="tab-proof" className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
-              <span className="cr-side__label">Proof</span>
-            </NavLink>
-            <NavLink to="/lab" data-testid="tab-lab" className={({ isActive }) => `cr-side__link${isActive ? ' is-active' : ''}`}>
-              <span className="cr-side__label">Lab</span>
-            </NavLink>
           </nav>
           <button className="cr-side__collapse" onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? '»' : '«'}
           </button>
           <div className="cr-side__status">
-            <span><i className="cr-dot" />Diana 9800 · live</span>
-            <span className="cr-mono">block {SNAPSHOT.chain.latestBlock?.toLocaleString('en-US') ?? '—'}</span>
+            <span>Diana 9800 · snapshot</span>
+            <span className="cr-mono">{`block ${SNAPSHOT.chain.latestBlock?.toLocaleString('en-US') ?? '—'} · ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')}`}</span>
           </div>
         </aside>
       )}
@@ -87,7 +83,7 @@ export function AppShell() {
           <nav className="cr-tabbar" aria-label="App" data-testid="tabbar">
             {TABS.map((t) => (
               <NavLink key={t.to} to={t.to} data-testid={t.testid} className={({ isActive }) => `cr-tab${isActive ? ' is-active' : ''}`} aria-current={loc.pathname === t.to ? 'page' : undefined}>
-                {t.label}
+                {t.mobileLabel}
               </NavLink>
             ))}
           </nav>

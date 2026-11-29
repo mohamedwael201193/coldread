@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { keccak256, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { LAB_JOB } from '../lib/ledger';
+import { LAB_JOB, feeLine } from '../lib/ledger';
 import { keyMaterial, masterToWords, newMaster } from '../lib/keyderive';
 import { appIdOf, digestApply, kCommitOf } from '../lib/digests';
 import { decryptIdentity, encryptIdentity, bytesToHex } from '../lib/identity';
@@ -218,7 +218,7 @@ export function Apply() {
             <li><strong>Who sees your identity:</strong> nobody, unless you are shortlisted AND you choose to release. Released keys go to the panel and the employer so they can flag a wrong key.</li>
             <li><strong>What the chain cannot see:</strong> the content of your work or identity, off-chain pressure, or who the reviewers really are.</li>
             <li><strong>Your backup:</strong> 24 recovery words. Lose them and your application can never be released — nobody can recover it for you.</li>
-            <li><strong>Fee:</strong> {job.fee.amount} {job.fee.currency} — {job.fee.status}</li>
+            <li><strong>Fee:</strong> {feeLine(job.fee)}</li>
           </ul>
           <label className="cr-check"><input type="checkbox" checked={consent.adult} onChange={(e) => setConsent({ ...consent, adult: e.target.checked })} /> I am 18 or older.</label>
           <label className="cr-check"><input type="checkbox" checked={consent.oneApp} onChange={(e) => setConsent({ ...consent, oneApp: e.target.checked })} /> One application per person for this job.</label>

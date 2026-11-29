@@ -1,10 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { useEffect } from 'react';
-import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { AppShell } from './components/AppShell';
-import { Cursor } from './components/bits';
 import { SignReviewHost } from './components/SignReviewHost';
 import { Apply } from './pages/Apply';
 import { Employer } from './pages/Employer';
@@ -37,9 +36,8 @@ export function App() {
   return (
     <QueryClientProvider client={qc}>
       <MotionConfig reducedMotion="user">
-        <HashRouter>
+        <BrowserRouter>
           <ScrollToTop />
-          <Cursor />
           <SignReviewHost />
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -57,7 +55,7 @@ export function App() {
             </Route>
             <Route path="*" element={<Landing />} />
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </MotionConfig>
     </QueryClientProvider>
   );

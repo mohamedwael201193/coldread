@@ -1,7 +1,7 @@
 // Public job page: description, rubric, fee wording exactly as in meta.fee,
 // panel with registration and independence signals, deadlines, state, Apply button.
 import { Link, useParams } from 'react-router-dom';
-import { LAB_JOB, SNAPSHOT } from '../lib/ledger';
+import { LAB_JOB, SNAPSHOT, feeLine } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
 
@@ -44,7 +44,7 @@ export function JobDetail() {
           <h2>Who you are (Part 2 — locked until you release)</h2>
           <p>Fields: {j.identityFields.join(', ')}. {j.identityWhy}</p>
           <h2>Fee</h2>
-          <p>{j.fee.amount} {j.fee.currency} · payer: {j.fee.payer} · {j.fee.status}</p>
+          <p>Fee: {feeLine(j.fee)} · payer: {j.fee.payer}</p>
         </section>
         <aside>
           <h2>Panel</h2>

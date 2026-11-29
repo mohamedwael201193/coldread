@@ -19,7 +19,7 @@ let collected: Collected;
 
 /** Full LAB apply in this test's own context. Returns the application id. */
 async function doApply(page: Page): Promise<string> {
-  await page.goto('/#/apply/lab-1');
+  await page.goto('/apply/lab-1');
   await expect(page.getByTestId('apply-consent')).toBeVisible();
   for (const label of ['I am 18 or older.', 'One application per person for this job.', 'I read what is public and who sees what.']) {
     await page.getByLabel(label).check();
@@ -88,7 +88,7 @@ test.describe.serial('LAB chain', () => {
 
   test('reviewer: two members commit, reveal, then sign the shortlist', async ({ page }) => {
     await doApply(page);
-    await page.goto('/#/reviewer');
+    await page.goto('/reviewer');
     await expect(page.getByTestId('reviewer-key')).toBeVisible();
 
     for (const member of [0, 1]) {
@@ -119,11 +119,11 @@ test.describe.serial('LAB chain', () => {
 
   test('my applications: receipt listed, backup found, release gated, withdraw + shred', async ({ page }) => {
     const appId = await doApply(page);
-    await page.goto('/#/me');
+    await page.goto('/me');
     await expect(page.getByTestId('me-page')).toBeVisible();
     const card = page.locator('.cr-jobcard', { hasText: appId.slice(0, 18) });
     await expect(card).toBeVisible();
-    await expect(card.getByText('Applied')).toBeVisible();
+    await expect(card.getByText(/Job lab-1 · Applied ·/)).toBeVisible();
     // Release is honestly gated: no release link until Shortlisted.
     await expect(card.getByRole('link', { name: 'Release my name' })).toHaveCount(0);
     await expect(page.getByText(/Release appears only when an application is Shortlisted/)).toBeVisible();
@@ -146,9 +146,11 @@ test.describe.serial('LAB chain', () => {
     expect(words.length).toBe(24);
     expect(requests.length, 'the chain made network requests').toBeGreaterThan(0);
     const bad: string[] = [];
+    // Whole-word matching: a substring check false-positives ("act" is a
+    // recovery word and also sits inside "react-*.js" chunk URLs).
     for (const r of requests) {
       for (const w of words) {
-        if (r.toLowerCase().includes(w)) bad.push(`word ${w} in request: ${r.slice(0, 120)}`);
+        if (new RegExp(`\\b${w}\\b`, 'i').test(r)) bad.push(`word ${w} in request: ${r.slice(0, 120)}`);
       }
     }
     expect(bad).toEqual([]);
@@ -159,12 +161,12 @@ test.describe.serial('LAB chain', () => {
       expect(allowed.has(h), `unexpected request host: ${h}`).toBe(true);
     }
     // localStorage holds public records only — no recovery word anywhere.
-    await page.goto('/#/me');
+    await page.goto('/me');
     const ls = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
     expect(Object.keys(ls).sort()).toEqual(['cr.lab-envelopes.v1', 'cr.my-applications.v1']);
     for (const [k, v] of Object.entries(ls)) {
       for (const w of words) {
-        expect(String(v).toLowerCase(), `${k} contains word ${w}`).not.toContain(w);
+        expect(String(v).toLowerCase(), `${k} contains word ${w}`).not.toMatch(new RegExp(`\\b${w}\\b`));
       }
     }
   });

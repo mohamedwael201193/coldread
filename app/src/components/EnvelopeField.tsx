@@ -2,21 +2,28 @@
 // ML-DSA-87 signature (src/data/heroSignature.json — RECORDED, generated
 // by scripts/gen-hero-fixture.mjs) are packed as cells inside an envelope
 // shape: rectangular body + triangular flap + a wax seal at the flap point.
-// Hover inspects an exact byte hex; scroll (`scatter` 0..1) lifts the flap
-// and disperses the cells radially, revealing the shortlist line beneath.
-// Settles to a cached offscreen bitmap when idle; DPR capped; off-screen
-// paused; reduced motion renders the settled frame immediately.
+// Cells fly in once on load (the hero entrance, 1.1s), then the envelope
+// breathes: its bytes drift out and settle on a slow 8s time-driven cycle
+// (parent Round 2: the envelope must move — it was static in every
+// screenshot). Hover/tap inspects an exact byte hex and freezes the
+// breathing while a byte is inspected, so the grid stays put. Byte value
+// maps to a wax/ink duotone (ink at 0, wax red at 255) — no green anywhere
+// (v2 palette). Nothing here is scroll-linked (taste-skill: nothing moves
+// because the page scrolled). The loop is paused by the shared `paused`
+// prop (one Pause motion control for the envelope and the flow diagram),
+// holds one still frame under 640px and under reduced motion, and pauses
+// off-screen. DPR capped.
 import { useEffect, useRef } from 'react';
 
-export function EnvelopeField({ bytes, scatter, onInspect }: {
+export function EnvelopeField({ bytes, onInspect, paused }: {
   bytes: Uint8Array;
-  scatter: number;
   onInspect?: (index: number, hex: string) => void;
+  paused?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef({ hover: -1, start: 0, settled: null as HTMLCanvasElement | null });
-  const scatterRef = useRef(scatter);
-  scatterRef.current = scatter;
+  const pausedRef = useRef(paused ?? false);
+  pausedRef.current = paused ?? false;
+  const stateRef = useRef({ hover: -1, start: 0, breathMs: 0, prev: 0 });
 
   useEffect(() => {
     const cvEl = ref.current;
@@ -24,16 +31,20 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
     const cv: HTMLCanvasElement = cvEl;
     const ctx = cv.getContext('2d')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = matchMedia('(max-width: 639px)').matches;
+    const calm = still || small;
     const touch = matchMedia('(pointer: coarse)').matches;
     const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
     let W = 0, H = 0, raf = 0, visible = true, last = 0;
     const st = stateRef.current;
     st.start = performance.now();
 
-    // Envelope geometry in a 640x520 viewBox, scaled to the canvas.
+    // Envelope geometry in a 640x520 viewBox, scaled to the canvas. The body
+    // fills the frame (y 40..480, 40px margins): the v2 body (y 150..450)
+    // left the envelope small in a tall empty frame.
     const VB = { w: 640, h: 520 };
-    const body = { x: 70, y: 150, w: 500, h: 300 };
-    const flapTip = { x: 320, y: 330 };
+    const body = { x: 70, y: 40, w: 500, h: 440 };
+    const flapTip = { x: 320, y: 320 };
     const cell = 8;
     const gap = 2;
     const step = cell + gap;
@@ -47,17 +58,21 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       const c = i % cols, r = Math.floor(i / cols);
       const x = body.x + c * step + cell / 2;
       const y = body.y + r * step + cell / 2;
-      // Flap: triangle (70,150)-(570,150)-(320,330): a point is in the flap
+      // Flap: triangle (70,40)-(570,40)-(320,320): a point is in the flap
       // when it is above the two sloping edges.
-      const leftEdge = 150 + ((x - 70) / 250) * 180;
-      const rightEdge = 150 + ((570 - x) / 250) * 180;
+      const leftEdge = 40 + ((x - 70) / 250) * 280;
+      const rightEdge = 40 + ((570 - x) / 250) * 280;
       const flap = y < Math.min(leftEdge, rightEdge);
       cells.push({ x, y, flap, dx: x - cx, dy: y - cy });
     }
     const shade = (b: number) => {
-      // Byte value -> green depth. Flap cells are ink; body cells green.
-      const g = 90 + Math.floor((b / 255) * 95);
-      return g;
+      // Byte value -> wax/ink duotone: ink #1B1815 at 0, wax red #9E2B1E at 255.
+      const t = b / 255;
+      return {
+        r: Math.round(27 + (158 - 27) * t),
+        g: Math.round(24 + (43 - 24) * t),
+        b: Math.round(21 + (30 - 21) * t),
+      };
     };
 
     const resize = () => {
@@ -68,7 +83,6 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr);
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      st.settled = null;
       // Paint the settled frame on every resize (including mount): the
       // canvas only animates while visible, so below the fold — the whole
       // hero art on a 390px screen — it stayed blank until scrolled into
@@ -81,8 +95,12 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
     function draw(now: number) {
       const s = Math.min(W / VB.w, H / VB.h);
       const ox = (W - VB.w * s) / 2, oy = (H - VB.h * s) / 2;
-      const t = still ? 1 : Math.min(1, (now - st.start) / 1100);
-      const sc = scatterRef.current;
+      const t = calm ? 1 : Math.min(1, (now - st.start) / 1100);
+      // Breathing: a slow 8s cycle, 0 -> 0.45 -> 0 (smooth at both ends).
+      // Frozen while a byte is inspected (hover) or the motion is paused,
+      // so the grid never drifts under the pointer.
+      const breath = calm ? 0 : (st.breathMs / 8000) % 1;
+      const sc = 0.45 * (0.5 - 0.5 * Math.cos(breath * Math.PI * 2));
       const hover = st.hover;
       ctx.clearRect(0, 0, W, H);
       // Envelope outline (hairline).
@@ -97,16 +115,27 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       ctx.lineTo(flapTip.x, flapTip.y);
       ctx.lineTo(body.x + body.w, body.y);
       ctx.stroke();
-      // Wax seal at the flap point (signal red = locked).
-      ctx.fillStyle = '#B42318';
+      // Wax seal at the flap point (wax red = locked).
+      ctx.fillStyle = '#9E2B1E';
       ctx.beginPath();
       ctx.arc(flapTip.x, flapTip.y + 4, 17, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#F6F5F3';
-      ctx.font = '700 13px "Funnel Sans", sans-serif';
+      ctx.fillStyle = '#F7F3EA';
+      ctx.font = '700 13px "Inter", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('CR', flapTip.x, flapTip.y + 5);
+      // Concentric seal rings (the mechanism as art — reference 2/6: the
+      // commit radiates from the seal like ripples/target rings). Drawn
+      // before the cells, so the bytes sit on top; very faint, so they read
+      // as atmosphere, not as a second diagram.
+      ctx.strokeStyle = 'rgba(27,24,21,0.07)';
+      ctx.lineWidth = 1.5;
+      for (const r of [80, 140, 200]) {
+        ctx.beginPath();
+        ctx.arc(flapTip.x, flapTip.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       // Cells.
       for (let i = 0; i < cells.length; i++) {
         const c = cells[i];
@@ -114,27 +143,22 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
         const fly = easeOutQuart(t);
         const fx = c.x + (c.dx * 0.9 + (c.flap ? -40 : 40)) * (1 - fly);
         const fy = c.y + (c.dy * 0.9 - 60) * (1 - fly);
+        // The breathing disperses the cells from the envelope centre and
+        // lifts them slightly — the flap's cells drift out and settle back.
         const sx = fx + c.dx * sc * 1.15;
         const sy = fy + c.dy * sc * 1.15 - sc * 30;
         const a = 0.25 + fly * 0.75;
-        const g = shade(b);
+        const c3 = shade(b);
         const hot = i === hover;
         if (c.flap) {
-          ctx.fillStyle = hot ? `rgba(180,35,24,${a})` : `rgba(24,24,27,${(0.55 + (b / 255) * 0.35) * a})`;
+          ctx.fillStyle = hot ? `rgba(192,69,50,${a})` : `rgba(27,24,21,${(0.55 + (b / 255) * 0.35) * a})`;
         } else {
-          ctx.fillStyle = hot ? `rgba(16,185,129,${a})` : `rgba(11,107,${g},${(0.45 + (b / 255) * 0.5) * a})`;
+          ctx.fillStyle = hot ? `rgba(192,69,50,${a})` : `rgba(${c3.r},${c3.g},${c3.b},${(0.45 + (b / 255) * 0.5) * a})`;
         }
         const sz = cell * (hot ? 1.5 : 1);
         ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz);
       }
       ctx.restore();
-      // Cache the settled frame once intro is done and nothing is active.
-      if (!still && t >= 1 && sc === 0 && hover < 0 && !st.settled) {
-        const off = document.createElement('canvas');
-        off.width = cv.width; off.height = cv.height;
-        off.getContext('2d')!.drawImage(cv, 0, 0);
-        st.settled = off;
-      }
     }
 
     const loop = (now: number) => {
@@ -142,13 +166,11 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       if (!visible || document.hidden) return;
       if (touch && now - last < 33) return;
       last = now;
-      const t = Math.min(1, (now - st.start) / 1100);
-      const settled = st.settled;
-      if (settled && t >= 1 && scatterRef.current === 0 && st.hover < 0) {
-        ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(settled, 0, 0, W, H);
-        return;
-      }
+      // Advance the breathing clock only once the entrance is done, and
+      // freeze it while a byte is inspected or the motion is paused.
+      const dt = Math.min(100, now - (st.prev || now));
+      st.prev = now;
+      if ((now - st.start) >= 1100 && st.hover < 0 && !pausedRef.current) st.breathMs += dt;
       draw(now);
     };
 
@@ -165,11 +187,10 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       const next = bestD < 14 ? best : -1;
       if (next !== st.hover) {
         st.hover = next;
-        st.settled = null;
         if (next >= 0 && onInspect) onInspect(next, bytes[next].toString(16).padStart(2, '0'));
       }
     };
-    const leave = () => { st.hover = -1; st.settled = null; };
+    const leave = () => { st.hover = -1; };
 
     const parent = cv.parentElement;
     const ro = parent ? new ResizeObserver(resize) : null;
@@ -177,12 +198,10 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
     resize();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(cv);
-    if (!still) {
+    if (!calm) {
       raf = requestAnimationFrame(loop);
       cv.addEventListener('pointermove', move, { passive: true });
       cv.addEventListener('pointerleave', leave);
-    } else {
-      addEventListener('scroll', () => draw(0), { passive: true });
     }
     return () => {
       cancelAnimationFrame(raf); ro?.disconnect(); io.disconnect();
