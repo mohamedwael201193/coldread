@@ -10,8 +10,8 @@ without a source: live facts carry a date and a command/output reference.
 |---|---|---|---|
 | PR-01 | Repo + identity | DONE | `mohamedwael201193/coldread`, main, all commits DEVMO |
 | PR-02 | Diana endpoints live | DONE 2026-11-29 | `eth_chainId` = `0x2648` (9800) on `https://evm-testnet.qore.host`; Cosmos REST network `qorechain-diana`; block `0xa6f5e8` advancing |
-| PR-03 | Precompile gas (0x0a01/0x0a02) | PENDING | Needs a funded account (see PR-12); live reads in `test-live` + `docs/PRECOMPILE_CONFORMANCE.md` |
-| PR-04 | Precompile conformance | PENDING | `test-live/LiveDiana.t.sol` not yet run (needs no funding — eth_call only; run next) |
+| PR-03 | Precompile gas (0x0a01/0x0a02) | PENDING | Needs real txs (eth_call gas is not the on-chain price); measure after deploy |
+| PR-04 | Precompile conformance | DONE 2026-11-29 | `test-live` 5/5 green on Diana (real eth_call via FFI bridge; a fork cannot test the custom precompiles — revm reads them as empty accounts); `docs/PRECOMPILE_CONFORMANCE.md`, blocks 0xa6f98c–0xa6f9b5 |
 | PR-05 | Gas caps (apply / reveal 32 KB / commitShortlist k sigs) | PENDING | Measure on Diana after deploy; forge gas report locally first |
 | PR-06 | Block gas limit headroom | PENDING | Mock key registration alone is ~34M gas of SSTOREs in tests; real-chain limit measured after deploy |
 | PR-07 | QoreSeal | PENDING | Client-side; attack A16 is a script log + screenshot |
@@ -78,6 +78,16 @@ hybrid-signed Cosmos tx (`openEvmWindowMsg`, maxValue covers gas for
 `maxTxs` txs). `contracts/script/deploy.mjs` does registration → window →
 deploy → runtime-match check → LAB job (employer = deployer, panel = 3 lab
 accounts, each funded 0.5 QOR + PQ-registered first) in that order.
+
+**Deploy `--check` dry run (2026-11-29, before any funding):**
+`node contracts/script/deploy.mjs --check` — Coldread runtime **17,244 B**
+(limit 24,576) OK, runtime keccak
+`0x9ddba8e0c5cc8ae3c8e5d260c858100f93a4f5833766c9628b7a2f5142153135`,
+bytecode 17,270 B; deployment: **NOT DEPLOYED YET** (no address in
+`contracts/deployments/diana.json`). Note: the Phase 2 build measured 17,224 B;
+this build measures 17,244 B (20 bytes; cause not established — both well
+under the limit, and `--check` compares the on-chain code against the artifact
+built at deploy time, so the delta does not affect MATCH).
 
 ## Deviations from the plan (recorded)
 
