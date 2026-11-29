@@ -6,6 +6,8 @@ import {
   createPublicClient,
   http,
   decodeErrorResult,
+  encodeFunctionData,
+  parseAbi,
   type Address,
   type Hex,
   type PublicClient,
@@ -32,6 +34,22 @@ export interface KeyStatus {
 
 const PQC_KEY_STATUS = "0x0000000000000000000000000000000000000a02" as Address;
 
+// The precompile is a function, not raw storage: calldata MUST start with
+// the 4-byte selector of pqcKeyStatus(address) (0x850dfe51). A bare 32-byte
+// address was rejected by the chain with "unknown method selector"
+// (reviewer-kit status). Same ABI as app/src/lib/chain.ts.
+// Return layout (bool, uint8, bytes, bool): word0 registered (byte 31),
+// word1 algorithmId (byte 63), word2 bytes offset 0x80 (byte 95), word3
+// possessionProven (byte 127), word4 key length (bytes 152..159 = 2592),
+// key bytes at 160..2752. @qorechain/evm's IQORE_PQC_ABI declares only the
+// first three outputs, so decode manually against this layout.
+const KS_ABI = parseAbi(["function pqcKeyStatus(address) view returns (bool, uint8, bytes, bool)"]);
+
+/** ABI-encoded eth_call calldata for pqcKeyStatus(address). */
+export function encodeKeyStatusCall(address: Address): Hex {
+  return encodeFunctionData({ abi: KS_ABI, functionName: "pqcKeyStatus", args: [address] });
+}
+
 /** Strict decode of pqcKeyStatus return data. Fail closed: anything malformed
  * returns {registered:false,...} with possessionProven false — callers treat
  * that as "key not usable", never as "accept". */
@@ -41,13 +59,14 @@ export function decodeKeyStatus(data: Hex): KeyStatus {
   try {
     if (bytes.length === 160) return notRegistered; // unregistered layout
     if (bytes.length !== 2752) return notRegistered;
-    const offset = bytes.readBigUInt64BE(24);
+    const offset = bytes.readBigUInt64BE(88);
     if (offset !== 0x80n) return notRegistered;
-    const registered = bytes.readUInt8(32) !== 0;
+    const registered = bytes.readUInt8(31) !== 0;
     const algorithmId = Number(bytes.readBigUInt64BE(56));
-    const possessionProven = bytes.readUInt8(64) !== 0;
-    const keyLen = Number(bytes.readBigUInt64BE(96));
+    const possessionProven = bytes.readUInt8(127) !== 0;
+    const keyLen = Number(bytes.readBigUInt64BE(152));
     if (keyLen !== 2592) return notRegistered;
+    if (!registered) return notRegistered;
     const key = `0x${bytes.subarray(160, 160 + 2592).toString("hex")}` as Hex;
     return { registered, algorithmId, key, possessionProven };
   } catch {
@@ -58,7 +77,7 @@ export function decodeKeyStatus(data: Hex): KeyStatus {
 export async function keyStatus(client: PublicClient, address: Address): Promise<KeyStatus> {
   const data = (await client.call({
     to: PQC_KEY_STATUS,
-    data: `0x${address.slice(2).padStart(64, "0")}` as Hex,
+    data: encodeKeyStatusCall(address),
   })) as { data?: Hex };
   if (!data.data) return { registered: false, algorithmId: 0, key: null, possessionProven: false };
   return decodeKeyStatus(data.data);

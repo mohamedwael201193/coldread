@@ -1,6 +1,6 @@
 // Shared chain helpers for the CLI tools (Node ESM, viem-based).
 // Mirrors api/src/chain.ts decode logic; tools must not import TS sources.
-import { createPublicClient, http, decodeErrorResult } from "viem";
+import { createPublicClient, http, decodeErrorResult, encodeFunctionData, parseAbi } from "viem";
 import { COLDREAD_ABI } from "./abi.mjs";
 
 export const EVM_RPC = process.env.COLDREAD_EVM_RPC ?? "https://evm-testnet.qore.host";
@@ -40,18 +40,32 @@ export async function fetchWithBackoff(url, opts = {}, tries = 5) {
   throw new Error(`fetch ${url} rate-limited after ${tries} tries`);
 }
 
+// The precompile is a function, not raw storage: calldata MUST start with
+// the 4-byte selector of pqcKeyStatus(address) (0x850dfe51). A bare 32-byte
+// address was rejected by the chain with "unknown method selector"
+// (reviewer-kit status). Return layout (bool, uint8, bytes, bool): word0
+// registered (byte 31), word1 algorithmId (byte 63), word2 bytes offset
+// 0x80 (byte 95), word3 possessionProven (byte 127), word4 key length
+// (bytes 152..159 = 2592), key bytes at 160..2752. Mirrors api/src/chain.ts.
+const KS_ABI = parseAbi(["function pqcKeyStatus(address) view returns (bool, uint8, bytes, bool)"]);
+
+export function encodeKeyStatusCall(address) {
+  return encodeFunctionData({ abi: KS_ABI, functionName: "pqcKeyStatus", args: [address] });
+}
+
 export function decodeKeyStatus(data) {
   const bytes = Buffer.from(data.slice(2), "hex");
   const notRegistered = { registered: false, algorithmId: 0, key: null, possessionProven: false };
   try {
     if (bytes.length === 160) return notRegistered;
     if (bytes.length !== 2752) return notRegistered;
-    if (bytes.readBigUInt64BE(24) !== 0x80n) return notRegistered;
-    const registered = bytes.readUInt8(32) !== 0;
+    if (bytes.readBigUInt64BE(88) !== 0x80n) return notRegistered;
+    const registered = bytes.readUInt8(31) !== 0;
     const algorithmId = Number(bytes.readBigUInt64BE(56));
-    const possessionProven = bytes.readUInt8(64) !== 0;
-    const keyLen = Number(bytes.readBigUInt64BE(96));
+    const possessionProven = bytes.readUInt8(127) !== 0;
+    const keyLen = Number(bytes.readBigUInt64BE(152));
     if (keyLen !== 2592) return notRegistered;
+    if (!registered) return notRegistered;
     return { registered, algorithmId, key: `0x${bytes.subarray(160, 160 + 2592).toString("hex")}`, possessionProven };
   } catch {
     return notRegistered;
@@ -61,7 +75,7 @@ export function decodeKeyStatus(data) {
 const PQC_KEY_STATUS = "0x0000000000000000000000000000000000000a02";
 
 export async function keyStatus(c, address) {
-  const { data } = await c.call({ to: PQC_KEY_STATUS, data: `0x${address.slice(2).padStart(64, "0")}` });
+  const { data } = await c.call({ to: PQC_KEY_STATUS, data: encodeKeyStatusCall(address) });
   if (!data) return { registered: false, algorithmId: 0, key: null, possessionProven: false };
   return decodeKeyStatus(data);
 }
