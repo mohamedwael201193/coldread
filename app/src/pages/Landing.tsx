@@ -5,11 +5,11 @@
 // pinned story, green panel) — the parent rejected it live; every copied form
 // is deleted here. Sections follow SKILL.md §3, restyled to IDENTITY_BRIEF v2.
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import heroSignature from '../data/heroSignature.json';
-import { latestBlock } from '../lib/chain';
-import { displayBlock, SNAPSHOT, snapshotLabel } from '../lib/ledger';
+import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
+import { useLiveBlock } from '../lib/liveBlock';
 import { Rise, SvgCheck, Tag } from '../components/bits';
 import { EnvelopeField } from '../components/EnvelopeField';
 import { FlowDiagram } from '../components/FlowDiagram';
@@ -51,18 +51,11 @@ const STEPS: { n: string; title: string; body: string; art: [string, string][] }
 export function Landing() {
   const [byte, setByte] = useState<{ i: number; hex: string } | null>(null);
   const [motionPaused, setMotionPaused] = useState(false);
-  const [liveBlock, setLiveBlock] = useState<number | null>(null);
   const [coarse] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
-  useEffect(() => {
-    let alive = true;
-    latestBlock()
-      .then((b) => { if (alive) setLiveBlock(Number(b)); })
-      .catch(() => { /* snapshot fallback below — the page never blanks */ });
-    return () => { alive = false; };
-  }, []);
-  // A live block below the snapshot is a stale node, never a rewind —
-  // displayBlock clamps it to the snapshot (see lib/ledger.ts).
-  const shown = displayBlock(liveBlock, SNAPSHOT.chain.latestBlock ?? 0);
+  // Polled live block (lib/liveBlock): advances every 30s from the Diana
+  // RPC, API-health fallback; the snapshot is shown, honestly labelled,
+  // only while neither answers. displayBlock never lets it go backwards.
+  const shown = useLiveBlock();
 
   return (
     <div className="cr-landing" id="top">
@@ -286,7 +279,11 @@ $ node tools/reverify.mjs --job <id>
         </div>
         <div className="cr-wrap cr-footer__bar">
           <span>© 2026 Coldread · Blind hiring on QoreChain</span>
-          <span>Diana testnet · chain 9800 · snapshot block 10,973,698</span>
+          {shown.live ? (
+            <span>Diana testnet · chain 9800 · block {shown.block.toLocaleString('en-US')} · live</span>
+          ) : (
+            <span>Diana testnet · chain 9800 · snapshot block {(SNAPSHOT.chain.latestBlock ?? 0).toLocaleString('en-US')} · recorded {SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')} UTC</span>
+          )}
         </div>
       </footer>
     </div>

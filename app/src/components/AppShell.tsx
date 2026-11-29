@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { SNAPSHOT } from '../lib/ledger';
+import { useLiveBlock } from '../lib/liveBlock';
 
 export const TABS = [
   { to: '/jobs', label: 'Jobs', mobileLabel: 'Jobs', testid: 'tab-jobs' },
@@ -32,6 +33,7 @@ function useBreakpoint() {
 export function AppShell() {
   const bp = useBreakpoint();
   const loc = useLocation();
+  const blk = useLiveBlock();
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem('cr-sidebar') === 'collapsed'; } catch { return false; }
   });
@@ -69,8 +71,12 @@ export function AppShell() {
             {collapsed ? '»' : '«'}
           </button>
           <div className="cr-side__status">
-            <span>Diana 9800 · snapshot</span>
-            <span className="cr-mono">{`block ${SNAPSHOT.chain.latestBlock?.toLocaleString('en-US') ?? '—'} · ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')}`}</span>
+            <span>Diana 9800 · {blk.live ? 'live' : 'snapshot'}</span>
+            <span className="cr-mono">
+              {blk.live
+                ? `block ${blk.block.toLocaleString('en-US')} · live`
+                : `block ${blk.block.toLocaleString('en-US')} · recorded ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')} UTC`}
+            </span>
           </div>
         </aside>
       )}

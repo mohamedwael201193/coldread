@@ -9,6 +9,8 @@ import { API_BASE } from './config';
 
 export const HealthSchema = z.object({
   ok: z.boolean().optional(),
+  rpcOk: z.boolean().optional(),
+  lastBlock: z.string().optional(),
   window: z.object({ live: z.boolean() }).passthrough().optional(),
   contract: z.string().optional(),
   relayerBalance: z.string().optional(),
