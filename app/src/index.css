@@ -379,12 +379,9 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-tab { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 11px; color: var(--cr-muted); text-decoration: none; text-align: center; padding: 4px 2px; }
 .cr-tab.is-active { color: var(--cr-accent); font-weight: 600; }
 .cr-main { flex: 1; min-width: 0; padding: 32px var(--cr-gut) 64px; max-width: 1100px; display: flex; flex-direction: column; }
-/* R6-3: short pages (404, /proof, /jobs) stretched <main> to fill the
- * viewport while the content sat at the top, leaving one big empty cream
- * slab between the last content and the footer (~420px on 404 at 1920px).
- * The page block takes auto block margins, so the slack splits evenly
- * above/below the content instead. Long pages are untouched: with no free
- * space the auto margins collapse to 0. */
+/* R6-3 / UI pass 1: short pages (404, /proof, /jobs) used to centre the
+ * content, which left a cream gap above it. Page titles now sit at the top
+ * (margin-block 0) and the footer follows below the content. */
 .cr-main > .cr-page { margin-block: 0; }
 
 /* Pages — one card system (ban 3): radius 12px, hairline border, paper surface. */
