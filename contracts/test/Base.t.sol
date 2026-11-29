@@ -322,13 +322,9 @@ contract Base is Test {
         vm.warp(APPLY_END + 1);
     }
 
-    /// @dev Drive a job to the committed state using the "j1_full" fixture (job 1).
-    ///      Rolls blocks between stages: Foundry does NOT auto-increment
-    ///      block.number between calls, so without explicit rolls the commit
-    ///      and the release would land in the same block and release() would
-    ///      revert BeforeCommit. Applied at 100, committed at 200, releases
-    ///      after 300.
-    function _job1Committed() internal returns (uint64 jobId) {
+    /// @dev Drive a job to the revealed state (all scores committed + revealed,
+    ///      shortlist not yet committed). Applied at 100, ready to commit at 200.
+    function _job1Revealed() internal returns (uint64 jobId) {
         vm.roll(100);
         jobId = _createJob(1);
         _applyMany(1, 12);
@@ -340,6 +336,16 @@ contract Base is Test {
         _revealScore(1, 1);
         _revealScore(1, 2);
         vm.roll(200);
+    }
+
+    /// @dev Drive a job to the committed state using the "j1_full" fixture (job 1).
+    ///      Rolls blocks between stages: Foundry does NOT auto-increment
+    ///      block.number between calls, so without explicit rolls the commit
+    ///      and the release would land in the same block and release() would
+    ///      revert BeforeCommit. Applied at 100, committed at 200, releases
+    ///      after 300.
+    function _job1Committed() internal returns (uint64 jobId) {
+        jobId = _job1Revealed();
         _commitShortlistFixture("j1_full");
         vm.roll(300);
     }
