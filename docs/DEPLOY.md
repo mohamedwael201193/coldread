@@ -3,13 +3,16 @@
 ## Live URLs
 
 - **Frontend:** https://coldread-app.vercel.app
-- **API:** https://coldread-api.vercel.app — build now succeeds
-  (deployment READY) but every function returns
-  `FUNCTION_INVOCATION_FAILED` at runtime — see below, needs a dashboard
-  look at the function logs.
-- **API (Render):** https://coldread-api.onrender.com — service created,
-  first deploys `build_failed` in ~7 s — see below, needs a dashboard
-  look at the build log.
+- **API:** https://coldread-api.vercel.app — **FIXED 2026-11-29 ~03:24 EET**:
+  `/api/health` answers HTTP 200 with a live block; every endpoint answers
+  with its correct status (see history). Root cause was the Vercel Node
+  launcher calling handlers as `listener(req, res)`, not with a web
+  Request — fixed with `dualHandler` in `api/src/http.ts`.
+- **API (Render):** https://coldread-api.onrender.com — **FIXED 2026-11-29
+  ~03:23 EET**: deploy `dep-dc5pl229lscs73fo7ik0` (commit `e465700`) is
+  `live`; `/` and `/api/health` answer HTTP 200. Root cause was the
+  build command running no install step — fixed with
+  `npm install && npm run build` (service config + `render.yaml`).
 
 ## Vercel projects (account: user's active account, holds `pocket-drop` + `regent-app`)
 
@@ -75,6 +78,58 @@ Manual deploys are the exception, not the path.
   `registered=true, algoId=1, possessionProven=true`, 2592-byte key
   `0xae6d961c…` — matching the independent conformance record in
   `docs/PRECOMPILE_CONFORMANCE.md`.
+- 2026-11-29 ~03:16–03:26 EET (Builder 2, HEAD `e465700`): **both dead
+  backends fixed and verified live.**
+  - **Vercel 500 — root cause found by reading the runtime, not the
+    dashboard.** `@vercel/node`'s launcher (`serverless-handler.mjs`,
+    `compileUserCode`) invokes a default-export function as a Node
+    listener — `listener(req, res)` with an `http.IncomingMessage` /
+    `ServerResponse` — never with a web `Request`. All 9 handlers
+    assumed a web Request, so the first `jsonResponse`/`errorResponse`
+    threw `req.headers.get is not a function` (`IncomingMessage.headers`
+    is a plain object) and every endpoint 500d with
+    `FUNCTION_INVOCATION_FAILED`; the same handlers answered 200 to a
+    real `Request`, which is why local tests passed. Reproduced locally
+    through the real launcher path (health threw the exact TypeError
+    at `src/http.ts` `corsHeaders`). **Fix** (`e10929d`):
+    `src/http.ts` gains `nodeRequestToWebRequest` /
+    `writeWebResponse` / `dualHandler`; all 9 `api/*.ts` handlers are
+    wrapped (one-arg web calls keep returning a `Response`; two-arg
+    Node calls write to the `ServerResponse`); `server.entry.ts`
+    reuses the shared adapter. Also fixed `readJsonBody` throwing a
+    plain `Error` (mapped to 500 by `errorBody`) — malformed JSON now
+    correctly returns 400 `InvalidJson`. Regression test
+    `api/test/node-handler.test.ts` pins the Node-listener shape.
+    Suite 40/40 (36 + 4 new), tsc clean, CI green on `e465700`.
+    **Verified live after push** (auto-deploy went live ~03:24):
+    `/api/health` 200 (live blocks 10946757 → 10946779 → 10946797,
+    `rpcOk:true`), `/api/status` 404 `NoStatus`, `/api/fund` 400
+    `InvalidParams`, POST `/api/tx` 403 `SelectorNotAllowed`, POST
+    `/api/rpc` 200 with a real block (`0xa708fb`), `/api/index/1`
+    503 `ContractNotConfigured` (no contract deployed yet — expected).
+  - **Render build_failed — root cause proven in a fresh clone.**
+    Render runs ONLY the build command; there is no automatic install
+    step. `npm run build` alone died in ~3 s with
+    `ERR_MODULE_NOT_FOUND: Cannot find package 'esbuild'` — exactly
+    the ~7 s `build_failed` of all three earlier deploys
+    (`dep-dc5o98l6e07s73bgsg60`, `dep-dc5ob049v7es73bbu0r0`,
+    `dep-dc5oh63rjlhs73987i5g`). The GitHub-App-coverage suspect is
+    dead: Render fetches the repo fine (deploy records carry the
+    commit messages). **Fix** (`e465700` + live service PATCH via the
+    Render API): build command is now
+    `npm install && npm run build` (service config verified by GET;
+    `render.yaml` records it); health check path set to `/`.
+    Proven in a fresh clone end-to-end (~49 s, both bundles built).
+    **Verified live:** deploy `dep-dc5pl229lscs73fo7ik0` (commit
+    `e465700`) status `live` (03:22:48 → 03:23:25); `/` 200
+    `{"ok":true,"service":"coldread-api"}`, `/api/health` 200 (live
+    block 10946822, `rpcOk:true`), `/api/status` 404 `NoStatus`.
+  - Caveats: the stored Vercel API credential cannot see this project
+    (list/get deployment → 403 with team `team_7CgD1sbV7vl6bmVWqaTUa2vo`,
+    404 without it; it lists projects under a different team) — so
+    deployment status was verified by polling the live URL, not the
+    API. The Render API exposes no build logs (dashboard-only), but
+    none were needed: the failure was reproduced locally.
 - GitHub secrets/vars (2026-11-29): **none set** — `gh secret list` and
   `gh variable list` are empty, so the `renew-window` (needs
   `RELAYER_SECRET_JSON`, `COLDREAD_ADDRESS`), `refill-relayer` (needs
