@@ -1,0 +1,75 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/hatch/workspace/coldread/contracts)
+'forge config --json' running
+'forge build --build-info --deny never src/Coldread.sol' running (wd: /home/hatch/workspace/coldread/contracts)
+INFO:Detectors:
+Detector: divide-before-multiply
+PqcLib.keyStatus(address) (src/PqcLib.sol#66-106) performs a multiplication on the result of a division:
+	- len > MAX_PUBKEY_LEN || n != 160 + ((len + 31) / 32) * 32 (src/PqcLib.sol#93)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+INFO:Detectors:
+Detector: timestamp
+Coldread.stateOf(uint64) (src/Coldread.sol#246-256) uses timestamp for comparisons
+	Dangerous comparisons:
+	- t <= job.applyDeadline (src/Coldread.sol#253)
+	- t <= job.reviewDeadline (src/Coldread.sol#254)
+	- t <= job.revealDeadline (src/Coldread.sol#251)
+Coldread.createJob(Coldread.JobParams,bytes,bytes) (src/Coldread.sol#263-286) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > p.sigDeadline (src/Coldread.sol#267)
+Coldread._checkJobParams(Coldread.JobParams) (src/Coldread.sol#320-334) uses timestamp for comparisons
+	Dangerous comparisons:
+	- p.applyDeadline < block.timestamp + MIN_PERIOD || p.scoreCommitWindow < MIN_PERIOD || uint256(p.applyDeadline) + uint256(p.scoreCommitWindow) + MIN_PERIOD > p.reviewDeadline || p.revealWindow < MIN_PERIOD || p.revealWindow > MAX_REVEAL_WINDOW (src/Coldread.sol#330-332)
+Coldread.submitApplication(uint64,address,bytes,bytes,bytes32,uint64,bytes) (src/Coldread.sol#410-461) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > sigDeadline (src/Coldread.sol#422)
+Coldread.withdraw(bytes32,uint64,bytes) (src/Coldread.sol#481-499) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > job.reviewDeadline (src/Coldread.sol#486)
+	- block.timestamp > sigDeadline (src/Coldread.sol#488)
+Coldread.commitScores(uint64,uint8,bytes32,uint64,bytes) (src/Coldread.sol#503-527) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > uint256(job.applyDeadline) + uint256(job.scoreCommitWindow) (src/Coldread.sol#509)
+	- block.timestamp > sigDeadline (src/Coldread.sol#515)
+Coldread.revealScores(uint64,uint8,bytes,bytes32) (src/Coldread.sol#532-554) uses timestamp for comparisons
+	Dangerous comparisons:
+	- ! (job.commitCount == job.n || block.timestamp > uint256(job.applyDeadline) + uint256(job.scoreCommitWindow)) (src/Coldread.sol#540-541)
+Coldread.commitShortlist(uint64,bytes32[],uint8[],bytes[],uint64) (src/Coldread.sol#558-612) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > sigDeadline (src/Coldread.sol#569)
+Coldread.release(bytes32,bytes,uint64,bytes) (src/Coldread.sol#617-644) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > job.revealDeadline (src/Coldread.sol#623)
+	- block.timestamp > sigDeadline (src/Coldread.sol#625)
+Coldread.ackRelease(bytes32,uint8,bool,uint64,bytes) (src/Coldread.sol#649-674) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > sigDeadline (src/Coldread.sol#656)
+Coldread.neverRevealable(bytes32) (src/Coldread.sol#690-699) uses timestamp for comparisons
+	Dangerous comparisons:
+	- app.status == AppStatus.Shortlisted && block.timestamp > job.revealDeadline (src/Coldread.sol#696)
+Coldread._scoresRoot(uint64) (src/Coldread.sol#864-870) uses timestamp for comparisons
+	Dangerous comparisons:
+	- i < hashes.length (src/Coldread.sol#866)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+PqcLib.verify(bytes,bytes,bytes) (src/PqcLib.sol#50-60) uses assembly
+	- INLINE ASM (src/PqcLib.sol#56-58)
+PqcLib.keyStatus(address) (src/PqcLib.sol#66-106) uses assembly
+	- INLINE ASM (src/PqcLib.sol#78-83)
+	- INLINE ASM (src/PqcLib.sol#88-90)
+	- INLINE ASM (src/PqcLib.sol#96-100)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: cyclomatic-complexity
+Coldread._checkJobKeys(Coldread.JobParams) (src/Coldread.sol#339-373) has a high cyclomatic complexity (15).
+Coldread.commitShortlist(uint64,bytes32[],uint8[],bytes[],uint64) (src/Coldread.sol#558-612) has a high cyclomatic complexity (21).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in PqcLib.verify(bytes,bytes,bytes) (src/PqcLib.sol#50-60):
+	- (success,ret) = VERIFY_PRECOMPILE.staticcall(abi.encodeWithSignature(pqcVerify(bytes,bytes,bytes),pk,sig,message)) (src/PqcLib.sol#52-53)
+Low level call in PqcLib.keyStatus(address) (src/PqcLib.sol#66-106):
+	- (success,ret) = KEYS_PRECOMPILE.staticcall(abi.encodeWithSignature(pqcKeyStatus(address),account)) (src/PqcLib.sol#67-68)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/Coldread.sol analyzed (2 contracts with 102 detectors), 19 result(s) found
