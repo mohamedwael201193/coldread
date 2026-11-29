@@ -161,7 +161,7 @@ export function Landing() {
             <div className="cr-shatter__new">
               <h3>A cold read, on chain</h3>
               <p>The panel sees only the work. Scores are committed blind. The shortlist is signed with ML-DSA-87 and capped at creation. Names unlock only after that commit — and only if the candidate agrees.</p>
-              <p><strong>What this proves:</strong> a process — order of events, a cap on how many identities can ever unlock, who signed. <strong>What it does not prove:</strong> that no bias happened. Process proof, not proof of no bias.</p>
+              <p><strong>What this proves:</strong> a process — order of events, a cap on how many identities can ever unlock, who signed. <strong>What it does not prove:</strong> that no bias happened. Process proof — nothing more.</p>
             </div>
           </div>
         </div>
@@ -250,7 +250,7 @@ $ node tools/reverify.mjs --job <id>
           <div>
             <a href="https://github.com/mohamedwael201193/coldread">Source</a>
             <a href="https://build.qorechain.io">Build Before Q-Day</a>
-            <p className="cr-footer__scope">Process proof, not proof of no bias. Independence signals, not proof of distinct humans.</p>
+            <p className="cr-footer__scope">Process proof, nothing more. Independence signals, not proof of distinct humans.</p>
           </div>
         </div>
       </footer>

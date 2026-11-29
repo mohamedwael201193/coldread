@@ -20,7 +20,7 @@ const REQUIREMENTS: [string, string, string][] = [
 const CLAIMS: [string, string, string][] = [
   ['Contract deployed; bytecode matches build; literals 0a01/0a02', 'deployments/diana.json + deploy.mjs --check', 'Pending deploy'],
   ['Job created with a fixed cap and pinned, distinct panel keys', 'createJob tx, job id', 'Pending'],
-  ['Panel and employer registered ML-KEM-1024 keys with the kit, outside any web page', 'MsgRegisterKEMKey txs + REST read-back', 'Pending'],
+  ['Panel and employer registered ML-KEM-1024 keys with the kit, outside any web page', 'KEM registration txs + REST read-back', 'Pending'],
   ['N outside applicants applied from throwaway PoP accounts', 'N apply txs', 'Pending'],
   ['Scoring was blind: all commits precede every reveal', 'commit + reveal txs and blocks', 'Pending'],
   ['Shortlist committed with k-of-n ML-DSA-87 signatures', 'commit tx, block B', 'Pending'],
