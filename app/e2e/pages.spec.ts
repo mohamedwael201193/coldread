@@ -61,6 +61,40 @@ test.describe('routes load clean', () => {
   });
 });
 
+test.describe('layout stability (R2-02)', () => {
+  // Cold cache per test (fresh context): the font swap is the shift source.
+  // J2 measured mobile landing CLS 0.247 and desktop /job/lab-1 0.116;
+  // the bar is <0.1. Six seconds covers the font load plus the 30s
+  // live-block poll's first fetch (which resolves to the snapshot here).
+  const clsOf = async (page: import('@playwright/test').Page, route: string) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { hadRecentInput: boolean; value: number }[]) {
+          if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(route);
+    await page.waitForTimeout(6000);
+    return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+  };
+
+  test('landing CLS stays under 0.1', async ({ page }) => {
+    const c = collectErrors(page);
+    const cls = await clsOf(page, '/');
+    expect(cls).toBeLessThan(0.1);
+    expectClean(c);
+  });
+
+  test('job page CLS stays under 0.1', async ({ page }) => {
+    const c = collectErrors(page);
+    const cls = await clsOf(page, '/job/lab-1');
+    expect(cls).toBeLessThan(0.1);
+    expectClean(c);
+  });
+});
+
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('landing loads with reduced motion and no errors', async ({ page }) => {

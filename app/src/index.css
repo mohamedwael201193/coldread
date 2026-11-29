@@ -45,10 +45,10 @@ body {
 /* Display type is Instrument Serif (editorial); UI/body is Inter; data is
  * IBM Plex Mono. ui-ux-pro-max typography #59/#67 tri-stack. */
 .cr-nowrap { white-space: nowrap; }
-h1, h2, h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: 0; }
+h1, h2, h3 { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-weight: 400; letter-spacing: 0; }
 .cr-mono, code, pre { font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .cr-mono { font-size: 13px; }
-.font-money, .cr-big { font-family: 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums lining-nums; }
+.font-money, .cr-big { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-variant-numeric: tabular-nums lining-nums; }
 .cr-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--cr-gut); }
 /* Fixed nav (64px) must never obscure content: every section gets a scroll
  * margin (ui-ux-pro-max ux #2). */
@@ -100,7 +100,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * pill broke live (framer-motion `layout` overrode the CSS centring, so the
  * pill settled shifted right with its CTA off-screen at 1440 and 390). */
 .cr-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 var(--cr-gut); background: var(--cr-bg); border-bottom: 1px solid var(--cr-line); }
-.cr-nav__brand { display: flex; align-items: center; gap: 10px; font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; color: var(--cr-ink); text-decoration: none; }
+.cr-nav__brand { display: flex; align-items: center; gap: 10px; font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 24px; color: var(--cr-ink); text-decoration: none; }
 .cr-mark { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--cr-accent); color: #fff; }
 .cr-nav__links { display: flex; gap: 28px; }
 .cr-nav__links a { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ink-2); text-decoration: none; }
@@ -112,7 +112,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-nav__menu[aria-expanded="true"] { visibility: hidden; }
 .cr-nav__menu i { display: block; width: 18px; height: 2px; background: var(--cr-ink); }
 .cr-sheet { position: fixed; inset: 0; z-index: 60; background: var(--cr-inv-bg); color: var(--cr-inv-ink); display: flex; flex-direction: column; justify-content: center; padding: 32px; gap: 8px; }
-.cr-sheet a { font-size: 40px; color: var(--cr-inv-ink); text-decoration: none; font-family: 'Instrument Serif', Georgia, serif; }
+.cr-sheet a { font-size: 40px; color: var(--cr-inv-ink); text-decoration: none; font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; }
 .cr-sheet__close { align-self: flex-end; background: none; border: 1px solid var(--cr-inv-muted); color: var(--cr-inv-ink); border-radius: 8px; padding: 10px 18px; cursor: pointer; }
 /* R2-01 (HIGH, ban 6): the sheet CTA is a light button inside the ink
  * sheet. `.cr-sheet a` (parchment text, 40px serif) outranks
@@ -135,7 +135,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * ("cold.") is Instrument Serif italic in wax-on-ink — the one serif
  * accent in the hero. */
 .cr-display { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(54px, 8.2vw, 116px); line-height: 0.94; letter-spacing: -0.02em; text-transform: uppercase; color: var(--cr-inv-ink); }
-.cr-display .cr-muted { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--cr-accent-on-ink); }
+.cr-display .cr-muted { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--cr-accent-on-ink); }
 .cr-hero[data-dark] .cr-kicker { color: var(--cr-accent-on-ink); }
 .cr-hero[data-dark] .cr-hero__deck { color: var(--cr-inv-ink); }
 .cr-hero[data-dark] .cr-lead { color: var(--cr-inv-muted); }
@@ -168,7 +168,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 /* Hero specimen panel: the one card system (radius 12, surface, hairline) —
  * it holds the envelope artefact, the flow diagram and the signature strip. */
 .cr-hero-panel { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 20px 20px 16px; box-shadow: 0 1px 2px rgba(27,24,21,0.05); }
-.cr-hero-panel__title { font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+.cr-hero-panel__title { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
 .cr-hero-panel__sig { font-size: 11px; color: var(--cr-muted); margin-top: 12px; overflow-wrap: anywhere; }
 /* Dark panel (hero v3): ink surface, parchment ink, flow diagram re-inked
  * for dark — the pulse nodes flash wax on ink, never on light surface. */
@@ -229,7 +229,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * provenance and the CTA on the right. Not a stat band, not a lead-in. */
 .cr-strip { border-top: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); padding: 32px 0; }
 .cr-strip__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
-.cr-strip__lead { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-top: 12px; }
+.cr-strip__lead { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-top: 12px; }
 .cr-strip__note { margin: 4px 0 20px; font-size: 15px; color: var(--cr-muted); line-height: 1.6; max-width: 72ch; }
 
 /* How it works — FLOWING, not pinned. v1's 300vh pin was the scroll-jack:
@@ -256,7 +256,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-shatter__old p { color: var(--cr-inv-muted); line-height: 1.6; }
 .cr-shatter__new { background: var(--cr-surface); }
 .cr-shatter__new p { color: var(--cr-ink-2); line-height: 1.6; }
-.cr-shatter__frag { margin-top: 16px; font-family: 'Instrument Serif', Georgia, serif; font-size: 20px; color: var(--cr-inv-ink); }
+.cr-shatter__frag { margin-top: 16px; font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 20px; color: var(--cr-inv-ink); }
 
 .cr-stage { background: var(--cr-inv-bg); color: var(--cr-inv-ink); padding: 96px 0; }
 .cr-diagram { width: 100%; max-width: 900px; margin: 32px 0; }
@@ -308,7 +308,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * v1 was three bare columns and the page ended abruptly in empty cream. */
 .cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 32px 0 0; }
 .cr-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 32px; }
-.cr-footer__brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; }
+.cr-footer__brand { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 28px; }
 .cr-footer__brand p { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
 .cr-footer__brand .cr-btn { margin-top: 20px; }
 .cr-footer__col h3 { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 16px; }
@@ -326,7 +326,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-side { width: 256px; flex: none; border-right: 1px solid var(--cr-line); padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100vh; background: var(--cr-bg); }
 .cr-side.is-collapsed { width: 76px; }
 .cr-side.is-collapsed .cr-side__label, .cr-side.is-collapsed .cr-side__status, .cr-side.is-collapsed .cr-side__brand span { display: none; }
-.cr-side__brand { display: flex; align-items: center; gap: 10px; font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; color: var(--cr-ink); text-decoration: none; padding: 4px 8px 16px; }
+.cr-side__brand { display: flex; align-items: center; gap: 10px; font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 22px; color: var(--cr-ink); text-decoration: none; padding: 4px 8px 16px; }
 .cr-side__link { position: relative; display: flex; align-items: center; padding: 11px 12px; border-radius: 10px; color: var(--cr-ink-2); text-decoration: none; font-size: 15px; }
 .cr-side__link:hover { background: var(--cr-fill); }
 .cr-side__link.is-active { color: var(--cr-ink); font-weight: 600; }
@@ -335,7 +335,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-side__collapse { margin-top: auto; background: none; border: 1px solid var(--cr-line-2); border-radius: 8px; padding: 6px; cursor: pointer; color: var(--cr-muted); }
 .cr-side__status { font-size: 12px; color: var(--cr-muted); display: flex; flex-direction: column; gap: 4px; padding: 12px 8px 0; }
 .cr-mtop { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: rgba(247, 243, 234, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--cr-line); }
-.cr-mtop__brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 20px; color: var(--cr-ink); text-decoration: none; }
+.cr-mtop__brand { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 20px; color: var(--cr-ink); text-decoration: none; }
 .cr-mtop__net { font-size: 12px; color: var(--cr-muted); display: flex; gap: 6px; align-items: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 /* F-12: the mobile tab bar carries all 7 sections (was 5 — Proof and Lab
  * were reachable on mobile only via in-page links). */

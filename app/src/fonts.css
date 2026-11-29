@@ -1,0 +1,71 @@
+/* Font loading (R2-02). These rules come after the fontsource imports in
+ * main.tsx, so for the same family/weight/style they win over
+ * fontsource's font-display: swap.
+ *
+ * 1. Instrument Serif renders with font-display: block, not swap. The
+ *    h1 title fits one line in Instrument Serif (929px at 52px) but wraps
+ *    to two in every fallback serif (Noto Serif 1300px, DejaVu Serif
+ *    1389px, Georgia 1135px, in a 960px container), collapsing 55px when
+ *    the webfont landed — CLS 0.119 on /job/lab-1, 0.247 mobile landing
+ *    in J2's round-2 harness. Block keeps the text invisible until the
+ *    font arrives (a same-origin asset, milliseconds), so visible content
+ *    never moves on the swap. Inter 800 (the display headline) is blocked
+ *    too: its swap moved everything below the display by 8px on mobile.
+ *    Inter 400–700 and IBM Plex Mono stay on swap: their swaps move text
+ *    by ~1px and painting body copy early matters more. Measured after
+ *    the fix, 5/5 cold-cache runs each: mobile landing CLS 0.0085,
+ *    desktop /job/lab-1 CLS 0.0203 (bar: <0.1). The residuals are
+ *    sub-line font-metric nudges (one aside line re-wrapping on the job
+ *    page, the "cold." italic mask settling 8px on mobile), not the
+ *    55px collapse — that is gone.
+ *
+ * 2. 'Instrument Serif Fallback' — a metric-matched fallback face, so
+ *    that even the layout DURING the block period (Chrome lays invisible
+ *    text out with fallback metrics) holds one line: size-adjust 65%
+ *    shrinks the widest fallback (DejaVu Serif, 1389px) to ~903px,
+ *    inside the 960px container; Noto Serif (~845px) and Georgia
+ *    (~738px) fit too. With block + this face the measured CLS is
+ *    ~0.0005 on both routes. The face only ever renders if the webfont
+ *    fails to load, so the shrink is a layout guard, not a look.
+ */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
+/* The display headline is Inter 800 (line-height 0.94, explicit). The
+ * 800 face swapping in moved everything below the display by 8px on
+ * mobile (CLS 0.0109 vs 0.0004 without the face). Block it too: the
+ * display is the hero, and its text paints with the font, not before. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url('../../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Noto Serif'), local('DejaVu Serif'), local('Georgia');
+  size-adjust: 65%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Noto Serif'), local('DejaVu Serif'), local('Georgia');
+  size-adjust: 65%;
+}
