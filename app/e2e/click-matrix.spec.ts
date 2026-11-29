@@ -258,6 +258,13 @@ test.describe('landing', () => {
     } else {
       // Still in the DOM but hidden by design (display: none under 640px).
       await expect(page.getByRole('button', { name: 'Pause motion' })).toBeHidden();
+      // R2-03: tap inspects a byte on mobile — the caption promises it,
+      // and the envelope breathes on touch now (loop no longer gated off).
+      const inspect = page.getByTestId('byte-inspect');
+      await expect(inspect).toContainText('Tap the envelope');
+      await page.waitForTimeout(1500);
+      await page.locator('.cr-envelope canvas').click();
+      await expect(inspect).toContainText(/byte #[\d,]+ · 0x[0-9a-f]{2}/);
     }
     await shot(page, 'click-hero-specimen');
     expectClean(c);

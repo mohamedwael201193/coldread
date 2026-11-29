@@ -15,8 +15,15 @@
 // (v2 palette). Nothing here is scroll-linked (taste-skill: nothing moves
 // because the page scrolled). The loop is paused by the shared `paused`
 // prop (one Pause motion control for the envelope and the flow diagram),
-// holds one still frame under 640px and under reduced motion, and pauses
+// holds one still frame under reduced motion, and pauses
 // off-screen. DPR capped.
+//
+// R2-03 (J2 Round 2): the loop used to be gated off under 639px, so the
+// mobile envelope was a dead still frame while the caption promised "Tap
+// the envelope to inspect a byte" — an instructed action that could not
+// happen. The loop now runs on touch too (throttled to 30fps, paused
+// off-screen), and a `pointerdown` handler inspects the tapped byte, so
+// the tap the copy promises works on a phone.
 import { useEffect, useRef } from 'react';
 
 export function EnvelopeField({ bytes, onInspect, paused, dark }: {
@@ -38,8 +45,10 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     const cv: HTMLCanvasElement = cvEl;
     const ctx = cv.getContext('2d')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const small = matchMedia('(max-width: 639px)').matches;
-    const calm = still || small;
+    // R2-03: the still frame applies to reduced motion ONLY. Small screens
+    // used to be calm too, which killed the loop and the inspect handler
+    // on phones while the caption promised a tap.
+    const calm = still;
     const touch = matchMedia('(pointer: coarse)').matches;
     const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
     let W = 0, H = 0, raf = 0, visible = true, last = 0;
@@ -203,7 +212,8 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       draw(now);
     };
 
-    const move = (e: PointerEvent) => {
+    // Nearest cell to a pointer position (viewBox coords), or -1.
+    const pick = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
       const s = Math.min(r.width / VB.w, r.height / VB.h);
       const ox = (r.width - VB.w * s) / 2, oy = (r.height - VB.h * s) / 2;
@@ -213,11 +223,25 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
         const d = Math.hypot(cells[i].x - vx, cells[i].y - vy);
         if (d < bestD) { bestD = d; best = i; }
       }
-      const next = bestD < 14 ? best : -1;
+      return bestD < 14 ? best : -1;
+    };
+    // Hover: track the nearest cell while the pointer moves.
+    const move = (e: PointerEvent) => {
+      const next = pick(e);
       if (next !== st.hover) {
         st.hover = next;
         if (next >= 0 && onInspect) onInspect(next, bytes[next].toString(16).padStart(2, '0'));
       }
+    };
+    // Tap (R2-03): a tap inspects the tapped byte — the caption promises
+    // it on touch screens, and `pointermove` alone never fires for a tap.
+    // Repaints immediately so the highlight shows even on the first frame.
+    const tap = (e: PointerEvent) => {
+      const idx = pick(e);
+      if (idx < 0) return;
+      st.hover = idx;
+      if (onInspect) onInspect(idx, bytes[idx].toString(16).padStart(2, '0'));
+      draw(performance.now());
     };
     const leave = () => { st.hover = -1; };
 
@@ -227,14 +251,16 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     resize();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(cv);
-    if (!calm) {
-      raf = requestAnimationFrame(loop);
-      cv.addEventListener('pointermove', move, { passive: true });
-      cv.addEventListener('pointerleave', leave);
-    }
+    if (!calm) raf = requestAnimationFrame(loop);
+    // Inspect handlers attach always (R2-03): hover on desktop, tap on
+    // touch. The loop alone never fires them.
+    cv.addEventListener('pointermove', move, { passive: true });
+    cv.addEventListener('pointerdown', tap);
+    cv.addEventListener('pointerleave', leave);
     return () => {
       cancelAnimationFrame(raf); ro?.disconnect(); io.disconnect();
       cv.removeEventListener('pointermove', move);
+      cv.removeEventListener('pointerdown', tap);
       cv.removeEventListener('pointerleave', leave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
