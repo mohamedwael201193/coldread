@@ -128,11 +128,7 @@ export function Employer() {
 
       <section className="cr-card" data-testid="employer-key">
         <h2>1 · Load your key</h2>
-        <p>Paste your 24-word mnemonic (never leaves this browser; optional passphrase-encrypted vault). The employer registers PQ and KEM keys with the reviewer kit, not here.</p>
-        <label className="cr-field">Mnemonic (live mode)
-          <input type="password" autoComplete="off" placeholder="24 words — live mode only" />
-        </label>
-        <p className="cr-fine">LAB mode uses the demo employer key. If a step is missing, this page shows the exact reviewer-kit command for it.</p>
+        <p>The employer registers PQ and KEM keys with the reviewer kit — never here, and never by pasting a mnemonic into this page. LAB mode uses the demo employer key. If a step is missing, the checker below shows the exact reviewer-kit command for it.</p>
       </section>
 
       <section className="cr-card" data-testid="panel-checker">
@@ -141,6 +137,7 @@ export function Employer() {
           <span>{checking ? 'Checking…' : 'Check panel setup'}</span>
         </button>
         {rows && (
+          <div className="cr-scrollx">
           <table className="cr-table">
             <thead><tr><th>Who</th><th>PQ key</th><th>KEM key</th><th>Card</th><th>Ready</th></tr></thead>
             <tbody>
@@ -153,6 +150,7 @@ export function Employer() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         <p>Independence signals: panel members hold their own keys and fund their own accounts (traced by tools/independence.mjs once live). Human independence stays <Tag kind="DECLARED" /> — the chain cannot prove it.</p>
       </section>
