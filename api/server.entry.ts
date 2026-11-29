@@ -1,8 +1,9 @@
 // Long-running Node entrypoint for the Coldread API (Render web service).
 // Reuses the exact same Vercel function handlers (api/*.ts): each takes a
-// web Request and returns a web Response, so this file is only a thin
-// node:http -> Request adapter plus routing. No handler logic is duplicated
-// here; a fix in a handler fixes both hosts.
+// web Request and returns a web Response, so this file is only routing plus
+// the shared node:http -> Request adapter in src/http.ts (the same adapter
+// the Vercel launcher path uses via dualHandler). No handler logic is
+// duplicated here; a fix in a handler fixes both hosts.
 // Bundled by api/scripts/bundle-server.mjs into dist/server.mjs.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import health from "./api/health.js";
@@ -14,6 +15,7 @@ import indexJob from "./api/index/[jobId].js";
 import panelSig from "./api/panel/sig.js";
 import panelSigs from "./api/panel/sigs/[jobId].js";
 import rest from "./api/rest/[...path].js";
+import { nodeRequestToWebRequest, writeWebResponse } from "./src/http.js";
 
 type Handler = (req: Request) => Promise<Response>;
 
@@ -29,15 +31,6 @@ const routes: Array<{ test: (path: string) => boolean; handler: Handler }> = [
   { test: (p) => p === "/api/rest" || p.startsWith("/api/rest/"), handler: rest },
 ];
 
-function readBody(req: IncomingMessage): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    req.on("data", (c: Buffer) => chunks.push(c));
-    req.on("end", () => resolve(Buffer.concat(chunks)));
-    req.on("error", reject);
-  });
-}
-
 const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
   try {
     const url = new URL(req.url ?? "/", "http://coldread.local");
@@ -52,27 +45,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
       res.end(JSON.stringify({ error: { code: "NotFound", message: "no such route" } }));
       return;
     }
-    const body = await readBody(req);
-    const headers = new Headers();
-    for (const [k, v] of Object.entries(req.headers)) {
-      if (v === undefined) continue;
-      headers.set(k, Array.isArray(v) ? v.join(", ") : v);
-    }
-    const request = new Request(url.toString(), {
-      method: req.method,
-      headers,
-      body: body.length > 0 ? body : undefined,
-      // node:http has no duplex flag on RequestInit in this Node's types;
-      // bodies are passed as Buffer, which undici accepts.
-    } as RequestInit);
+    // One-argument call: the web path of dualHandler (handlers stay web
+    // shaped); the Node<->Web conversion lives in src/http.ts.
+    const request = await nodeRequestToWebRequest(req);
     const response = await route.handler(request);
-    const outHeaders: Record<string, string> = {};
-    response.headers.forEach((v, k) => {
-      outHeaders[k] = v;
-    });
-    const outBody = Buffer.from(await response.arrayBuffer());
-    res.writeHead(response.status, outHeaders);
-    res.end(outBody);
+    await writeWebResponse(res, response);
   } catch (err) {
     // Never leak internals; the handlers themselves return structured errors.
     res.writeHead(500, { "Content-Type": "application/json" });

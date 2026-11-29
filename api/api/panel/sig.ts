@@ -5,7 +5,7 @@
 import { keccak256, type Address, type Hex } from "viem";
 import { config } from "../../src/config.js";
 import { badRequest, unprocessable } from "../../src/errors.js";
-import { errorResponse, jsonResponse, noStore, readJsonBody } from "../../src/http.js";
+import { errorResponse, jsonResponse, noStore, readJsonBody, dualHandler } from "../../src/http.js";
 import { logInfo } from "../../src/log.js";
 import { panelSigBodySchema } from "../../src/validation.js";
 import { storePanelSig } from "../../src/panelSig.js";
@@ -17,7 +17,7 @@ import { pqMessage } from "../../src/digests.js";
 import { mldsa } from "@qorechain/pqc";
 import { evmToQor, fetchPqcStatus } from "@qorechain/sdk";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "POST only" } });
@@ -74,3 +74,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

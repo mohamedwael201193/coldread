@@ -1,11 +1,11 @@
 // GET /api/index/:jobId — decoded event cache straight from chain logs.
 // Response carries {fromBlock, toBlock, source:"chain"}.
 import { config } from "../../src/config.js";
-import { errorResponse, jsonResponse } from "../../src/http.js";
+import { errorResponse, jsonResponse, dualHandler } from "../../src/http.js";
 import { indexJobEvents } from "../../src/indexer.js";
 import { publicClient } from "../../src/chain.js";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== "GET") return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "GET only" } });
     const url = new URL(req.url);
@@ -26,3 +26,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

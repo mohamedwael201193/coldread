@@ -1,8 +1,8 @@
 // GET /api/health — window live, balances, contract address match.
 import { buildHealth } from "../src/health.js";
-import { errorResponse, jsonResponse } from "../src/http.js";
+import { errorResponse, jsonResponse, dualHandler } from "../src/http.js";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== "GET") return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "GET only" } });
   try {
     const report = await buildHealth(
@@ -14,3 +14,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

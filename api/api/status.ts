@@ -2,11 +2,11 @@
 // Used only by watch.yml. Never commits to the repo.
 import { requireStatusHmac } from "../src/config.js";
 import { badRequest, unauthorized } from "../src/errors.js";
-import { errorResponse, jsonResponse, noStore, readJsonBody } from "../src/http.js";
+import { errorResponse, jsonResponse, noStore, readJsonBody, dualHandler } from "../src/http.js";
 import { getWatchStatus, setWatchStatus, verifyStatusHmac, type WatchStatus } from "../src/status.js";
 import { statusBodySchema } from "../src/validation.js";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method === "GET") {
       const s = await getWatchStatus();
@@ -44,3 +44,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

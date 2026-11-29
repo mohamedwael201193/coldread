@@ -8,7 +8,7 @@ import { createPublicClient, http, type Address } from "viem";
 import { config, requireFundHmac } from "../src/config.js";
 import { ApiError, badRequest, tooMany, unavailable, unprocessable } from "../src/errors.js";
 import { funderSigner } from "../src/funder.js";
-import { clientIpHashInput, errorResponse, jsonResponse, noStore, readJsonBody } from "../src/http.js";
+import { clientIpHashInput, errorResponse, jsonResponse, noStore, readJsonBody, dualHandler } from "../src/http.js";
 import { logInfo, logWarn } from "../src/log.js";
 import { issueChallengeToken, verifyChallengeToken } from "../src/pow.js";
 import { dailyCount, dailySalt, dailySpend, hashIp } from "../src/ratelimit.js";
@@ -20,7 +20,7 @@ import { normalizeToEvm, normalizeToQor1 } from "../src/address.js";
 const DUST_UQOR = 500_000n; // 0.5 QOR — an account holding more gets no drip
 const PER_IP_DAILY_LIMIT = 3;
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method === "GET") return handleGet(req);
     if (req.method === "POST") return await handlePost(req);
@@ -86,3 +86,5 @@ async function handlePost(req: Request): Promise<Response> {
   logInfo("fund-drip", { jobId: jobIdStr, txHash, amountUqor: config.dripUqor.toString() });
   return jsonResponse(req, 200, { txHash }, noStore());
 }
+
+export default dualHandler(handler);

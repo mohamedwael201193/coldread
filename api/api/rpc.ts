@@ -1,8 +1,8 @@
 // POST /rpc — key-less JSON-RPC proxy, allowlisted methods only.
-import { errorResponse, jsonResponse } from "../src/http.js";
+import { errorResponse, jsonResponse, dualHandler } from "../src/http.js";
 import { forwardRpc } from "../src/proxy.js";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "POST only" } });
     const payload = await req.json().catch(() => null);
@@ -13,3 +13,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

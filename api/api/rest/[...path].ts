@@ -1,8 +1,8 @@
 // GET /rest/* — key-less REST proxy, allowlisted prefixes only.
-import { errorResponse, jsonResponse } from "../../src/http.js";
+import { errorResponse, jsonResponse, dualHandler } from "../../src/http.js";
 import { forwardRest } from "../../src/proxy.js";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== "GET") return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "GET only" } });
     const url = new URL(req.url);
@@ -14,3 +14,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);

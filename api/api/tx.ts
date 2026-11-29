@@ -5,7 +5,7 @@
 // inside the window, wait for receipt. Window not live -> 503.
 import { config } from "../src/config.js";
 import { ApiError, badRequest, unavailable } from "../src/errors.js";
-import { errorResponse, jsonResponse, noStore, readJsonBody } from "../src/http.js";
+import { errorResponse, jsonResponse, noStore, readJsonBody, dualHandler } from "../src/http.js";
 import { logInfo } from "../src/log.js";
 import { allowedFunction } from "../src/txAllow.js";
 import { txBodySchema } from "../src/validation.js";
@@ -13,7 +13,7 @@ import { relayTx } from "../src/relayer.js";
 import { evmWindow } from "../src/chain.js";
 import type { Hex } from "viem";
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "POST only" } });
@@ -54,3 +54,5 @@ export default async function handler(req: Request): Promise<Response> {
     return errorResponse(req, err);
   }
 }
+
+export default dualHandler(handler);
