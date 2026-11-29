@@ -122,7 +122,9 @@ export function Landing() {
               {/* D4: the under-line is three nowrap segments, so a wrap can
                 only happen at a " · " separator — "not on chain yet" can
                 never split and leave "yet" orphaned on its own line. */}
-              <div className="cr-hero__under" aria-hidden>
+              {/* R6-4: this strip is real labelled status (shortlist state),
+                not decoration — it must be perceivable, so no aria-hidden. */}
+              <div className="cr-hero__under">
                 <span className="cr-mono" data-testid="hero-under">
                   <span className="cr-nowrap">shortlist</span> · <span className="cr-nowrap">3 of 3 signed</span> · <span className="cr-nowrap">not on chain yet</span>
                 </span>
