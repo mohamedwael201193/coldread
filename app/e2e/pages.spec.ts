@@ -113,6 +113,28 @@ test.describe('layout stability (R2-02)', () => {
   });
 });
 
+test.describe('status cards (N-01)', () => {
+  test('status page has no horizontal overflow at 390px', async ({ page }) => {
+    test.skip(!test.info().project.name.includes('390'), 'mobile viewport only');
+    test.skip(test.info().project.name.startsWith('webkit'), 'chromium geometry check');
+    const c = collectErrors(page);
+    await page.goto('/status');
+    await expect(page.getByTestId('status-page')).toBeVisible();
+    const overflow = await page.evaluate(() => {
+      const el = document.querySelector('.cr-status-cards') as HTMLElement | null;
+      return {
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tableScroll: el ? el.scrollWidth - el.clientWidth : -1,
+      };
+    });
+    expect(overflow.pageOverflow).toBe(0);
+    expect(overflow.tableScroll).toBe(0);
+    // Every Detail cell's full text is in the layout (not clipped by a
+    // scroll box): the card's scrollWidth equals its clientWidth.
+    expectClean(c);
+  });
+});
+
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('landing loads with reduced motion and no errors', async ({ page }) => {

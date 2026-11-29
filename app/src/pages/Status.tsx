@@ -26,37 +26,40 @@ export function Status() {
           The relayer API did not answer — the rows below show the recorded snapshot from {SNAPSHOT.capturedAt}. {snapshotLabel(SNAPSHOT)}
         </Banner>
       )}
-      <div className="cr-scrollx">
+      {/* N-01: at <=900px this table becomes stacked cards (see index.css
+        .cr-status-cards) — every Detail cell fully readable with no
+        horizontal scroll. The data-labels are the card labels. */}
+      <div className="cr-scrollx cr-status-cards">
         <table className="cr-table">
           <thead><tr><th>Part</th><th>State</th><th>Detail</th></tr></thead>
           <tbody>
             <tr>
-              <td>Relayer API</td>
-              <td>{api ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}</td>
-              <td>
+              <td data-label="Part">Relayer API</td>
+              <td data-label="State">{api ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}</td>
+              <td data-label="Detail">
                 {api
                   ? <>ok: {String(api.ok ?? '—')} · rpcOk: {String(api.rpcOk ?? '—')}{api.lastBlock ? <> · API last block {Number(api.lastBlock).toLocaleString('en-US')}</> : null}</>
                   : <>No answer — recorded snapshot {SNAPSHOT.capturedAt}.</>}
               </td>
             </tr>
             <tr>
-              <td>Diana RPC · chain 9800</td>
-              <td>{blk.live ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}</td>
-              <td>
+              <td data-label="Part">Diana RPC · chain 9800</td>
+              <td data-label="State">{blk.live ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}</td>
+              <td data-label="Detail">
                 {blk.live
                   ? <>Block {blk.block.toLocaleString('en-US')} · live{blk.source === 'api' ? ' (via API fallback — its node lags the head)' : ''}</>
                   : <>Block {blk.block.toLocaleString('en-US')} · recorded snapshot {SNAPSHOT.capturedAt}.</>}
               </td>
             </tr>
             <tr>
-              <td>Contract</td>
-              <td><Tag kind={deployed ? 'LIVE' : 'SNAPSHOT'} title={snapshotLabel(SNAPSHOT)} /></td>
-              <td>{deployed ? <>Deployed at {contractAddress}</> : <>Not deployed yet — no live jobs, no live applications. Recorded snapshot {SNAPSHOT.capturedAt}.</>}</td>
+              <td data-label="Part">Contract</td>
+              <td data-label="State"><Tag kind={deployed ? 'LIVE' : 'SNAPSHOT'} title={snapshotLabel(SNAPSHOT)} /></td>
+              <td data-label="Detail">{deployed ? <>Deployed at {contractAddress}</> : <>Not deployed yet — no live jobs, no live applications. Recorded snapshot {SNAPSHOT.capturedAt}.</>}</td>
             </tr>
             <tr>
-              <td>Recorded snapshot</td>
-              <td><Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></td>
-              <td>{SNAPSHOT.capturedAt} · {(SNAPSHOT as unknown as { capturedHow?: string }).capturedHow ?? ''}</td>
+              <td data-label="Part">Recorded snapshot</td>
+              <td data-label="State"><Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></td>
+              <td data-label="Detail">{SNAPSHOT.capturedAt} · {(SNAPSHOT as unknown as { capturedHow?: string }).capturedHow ?? ''}</td>
             </tr>
           </tbody>
         </table>

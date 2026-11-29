@@ -411,6 +411,22 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-table td.cr-mono { white-space: nowrap; }
 .cr-table th, .cr-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--cr-line); vertical-align: top; line-height: 1.5; }
 .cr-table th { font-size: 13px; color: var(--cr-muted); }
+/* N-01: the Status table (680px) clipped its Detail column at 390px — the
+ * default view showed mid-word truncation reachable only by an
+ * undiscoverable horizontal swipe. At <=900px the Status table becomes
+ * stacked cards: one card per row, Part / State / Detail vertical, Detail
+ * wrapping, tags on one line (they already are: .cr-tag is nowrap). The
+ * other .cr-scrollx tables keep their scroll box — their columns (revert
+ * names, hashes) must not wrap, and only Status was flagged. */
+@media (max-width: 900px) {
+  .cr-status-cards { overflow-x: visible; }
+  .cr-status-cards .cr-table { min-width: 0; display: block; background: transparent; }
+  .cr-status-cards thead { display: none; }
+  .cr-status-cards tbody, .cr-status-cards tr { display: block; }
+  .cr-status-cards tr { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 4px 16px; margin-bottom: 12px; }
+  .cr-status-cards td { display: block; border-bottom: 0; padding: 10px 0; overflow-wrap: anywhere; }
+  .cr-status-cards td::before { content: attr(data-label); display: block; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 2px; }
+}
 .cr-timeline { list-style: none; margin: 24px 0; display: grid; gap: 0; }
 .cr-timeline li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--cr-line); }
 .cr-timeline__n { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--cr-line-2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; background: #fff; }
