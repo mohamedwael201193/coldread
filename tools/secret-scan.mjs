@@ -5,9 +5,29 @@
 //   node tools/secret-scan.mjs [dir]
 // Exit 0 = clean, 1 = finding.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
-import { join, relative, extname } from "node:path";
+import { join, relative, extname, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 
-const root = process.argv[2] ? process.argv[2] : ".";
+const root = resolve(process.argv[2] ? process.argv[2] : ".");
+
+// Files the scanner must cover: everything that can be committed or pushed
+// (tracked files + untracked files that are NOT gitignored). Gitignored
+// files (e.g. api/.env.local, app/.env.local, node_modules) can never leave
+// the machine, so scanning them only blocks pushes for local-only files.
+// Enumerating the ignored set is infeasible (node_modules alone is
+// megabytes and blows execSync's buffer), so enumerate the committable set
+// instead. If git is unavailable, fall back to the full tree walk.
+let gitFiles = null;
+try {
+  const out = execFileSync(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  gitFiles = out.split("\0").filter(Boolean);
+} catch {
+  gitFiles = null;
+}
 const SKIP_DIRS = new Set([
   ".git",
   "node_modules",
@@ -148,7 +168,20 @@ function walk(dir) {
 // repo (never printed): any long value found verbatim in the tree is a leak.
 // The env file lives outside the repo; only its basename patterns are checked
 // here via the generic patterns above.
-walk(root);
+if (gitFiles !== null) {
+  for (const f of gitFiles) {
+    const full = join(root, f);
+    if (SKIP_FILES.has(f.split("/").pop())) continue;
+    const base = f.split("/").pop();
+    if (base.endsWith(".secret") || base.endsWith(".seed")) {
+      findings.push(`${f}: secret file present in tree`);
+      continue;
+    }
+    if (isTextFile(full)) scanFile(full);
+  }
+} else {
+  walk(root);
+}
 
 if (findings.length > 0) {
   console.error(`secret-scan: ${findings.length} finding(s)`);
