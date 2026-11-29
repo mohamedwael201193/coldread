@@ -4,8 +4,8 @@ const env = import.meta.env;
 export const API_BASE: string = env.VITE_API_BASE || 'https://coldread-api.vercel.app';
 export const EVM_RPC: string = env.VITE_EVM_RPC || 'https://evm-testnet.qore.host';
 // CometBFT RPC and Cosmos REST go through the API's key-less CORS proxy (those hosts send no CORS headers).
-export const COSMOS_RPC = `${API_BASE}/rpc`;
-export const COSMOS_REST = `${API_BASE}/rest`;
+export const COSMOS_RPC = `${API_BASE}/api/rpc`;
+export const COSMOS_REST = `${API_BASE}/api/rest`;
 // Set by Builder 1 at deploy time (contracts/deployments/diana.json). Empty until then:
 // the app runs in LAB/snapshot mode and says so on every screen.
 export const COLDREAD_ADDRESS = (env.VITE_COLDREAD_ADDRESS || '') as `0x${string}` | '';
