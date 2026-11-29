@@ -5,7 +5,11 @@
 // Cells fly in once on load (the hero entrance, 1.1s), then the envelope
 // breathes: its bytes drift out and settle on a slow 8s time-driven cycle
 // (parent Round 2: the envelope must move — it was static in every
-// screenshot). Hover/tap inspects an exact byte hex and freezes the
+// screenshot). On the same cycle the FLAP VISIBLY LIFTS: the triangular
+// flap outline, the wax seal and the flap's cells rise and tilt together
+// around the top edge (parent Round 3: the flap did not move in
+// screenshots minutes apart, so the on-page claim was false — now the
+// claim and the motion match). Hover/tap inspects an exact byte hex and freezes the
 // breathing while a byte is inspected, so the grid stays put. Byte value
 // maps to a wax/ink duotone (ink at 0, wax red at 255) — no green anywhere
 // (v2 palette). Nothing here is scroll-linked (taste-skill: nothing moves
@@ -101,6 +105,9 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       // so the grid never drifts under the pointer.
       const breath = calm ? 0 : (st.breathMs / 8000) % 1;
       const sc = 0.45 * (0.5 - 0.5 * Math.cos(breath * Math.PI * 2));
+      // Flap lift, 0..1 on the same cycle: at peak the flap group rises
+      // ~46 viewBox units and tilts ~7° around the top edge, then closes.
+      const lift = sc / 0.45;
       const hover = st.hover;
       ctx.clearRect(0, 0, W, H);
       // Envelope outline (hairline).
@@ -110,12 +117,20 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       ctx.strokeStyle = 'rgba(24,24,27,0.35)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(body.x, body.y, body.w, body.h);
+      // The flap (triangle outline + wax seal) lifts as one rigid group:
+      // rotate around the top-edge centre, then rise. The body outline
+      // stays put, so the opening reads as an opening, not a drift.
+      ctx.save();
+      ctx.translate(flapTip.x, body.y);
+      ctx.rotate(-lift * 0.12);
+      ctx.translate(0, -lift * 46);
+      ctx.translate(-flapTip.x, -body.y);
       ctx.beginPath();
       ctx.moveTo(body.x, body.y);
       ctx.lineTo(flapTip.x, flapTip.y);
       ctx.lineTo(body.x + body.w, body.y);
       ctx.stroke();
-      // Wax seal at the flap point (wax red = locked).
+      // Wax seal at the flap point (wax red = locked) — rides the flap.
       ctx.fillStyle = '#9E2B1E';
       ctx.beginPath();
       ctx.arc(flapTip.x, flapTip.y + 4, 17, 0, Math.PI * 2);
@@ -125,6 +140,7 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('CR', flapTip.x, flapTip.y + 5);
+      ctx.restore();
       // Concentric seal rings (the mechanism as art — reference 2/6: the
       // commit radiates from the seal like ripples/target rings). Drawn
       // before the cells, so the bytes sit on top; very faint, so they read
@@ -144,9 +160,12 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
         const fx = c.x + (c.dx * 0.9 + (c.flap ? -40 : 40)) * (1 - fly);
         const fy = c.y + (c.dy * 0.9 - 60) * (1 - fly);
         // The breathing disperses the cells from the envelope centre and
-        // lifts them slightly — the flap's cells drift out and settle back.
-        const sx = fx + c.dx * sc * 1.15;
-        const sy = fy + c.dy * sc * 1.15 - sc * 30;
+        // lifts them slightly — the flap's cells ride the flap: they rise
+        // with it and spread sideways as it opens, then settle back.
+        const lx = c.flap ? (c.x - flapTip.x) * lift * 0.18 : 0;
+        const ly = c.flap ? lift * 70 : 0;
+        const sx = fx + c.dx * sc * 1.15 + lx;
+        const sy = fy + c.dy * sc * 1.15 - sc * 30 - ly;
         const a = 0.25 + fly * 0.75;
         const c3 = shade(b);
         const hot = i === hover;
