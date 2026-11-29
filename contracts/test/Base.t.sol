@@ -35,80 +35,111 @@ contract Base is Test {
         cold = Coldread(COLDREAD_ADDR);
 
         // Register every actor's real ML-DSA-87 key in the mock registry.
-        _setKey(_addr("actors.employer.address"), _bytes("actors.employer.pk"));
+        _setKey(_addr("actors/employer.address"), _bytes("actors/employer.pk"));
         for (uint256 i; i < 5; i++) {
             _setKey(_panelAddr(i), _bytes(_panelPkPath(i)));
         }
         for (uint256 i; i < 12; i++) {
             _setKey(_appAddr(i + 1), _bytes(_appPkPath(i + 1)));
         }
-        _setKey(_addr("actors.outsider.address"), _bytes("actors.outsider.pk"));
+        _setKey(_addr("actors/outsider.address"), _bytes("actors/outsider.pk"));
     }
 
     // ---- fixture JSON access ----
-    // The fixture files are split by category so each read stays small:
-    // a single 2 MB JSON in a state variable would blow the test gas limit
-    // on SSTOREs. Each accessor re-reads its file (cheap: memory only).
+    // Path convention: "<dir>/<item>.<json-path>" — the part before the
+    // FIRST "." is the file (test/fixtures/<file>.json), the rest is the
+    // JSON path inside it, e.g. "applies/j1_a1.applySig" or
+    // "actors/employer.pk". Files are per-item (<= ~60 KB): Foundry's EVM
+    // memory never shrinks inside one test, so re-reading a 1.46 MB
+    // applies.json per accessor blew the gas limit (MemoryOOG at ~1.07G).
 
-    function _fileFor(string memory path) internal pure returns (string memory) {
-        bytes memory p = bytes(path);
-        if (_hasPrefix(p, "actors.")) return "actors.json";
-        if (_hasPrefix(p, "acks.")) return "acks.json";
-        if (_hasPrefix(p, "applies.")) return "applies.json";
-        if (_hasPrefix(p, "jobs.")) return "jobs.json";
-        if (_hasPrefix(p, "scores.")) return "scores.json";
-        if (_hasPrefix(p, "shortlists.")) return "shortlists.json";
-        if (_hasPrefix(p, "forgeries.")) return "forgeries.json";
-        revert("unknown fixture file");
+    function _slice(bytes memory b, uint256 start, uint256 len) internal pure returns (bytes memory out) {
+        out = new bytes(len);
+        for (uint256 i; i < len; i++) out[i] = b[start + i];
     }
 
-    function _hasPrefix(bytes memory p, string memory prefix) internal pure returns (bool) {
-        bytes memory q = bytes(prefix);
-        if (p.length < q.length) return false;
-        for (uint256 i; i < q.length; i++) {
-            if (p[i] != q[i]) return false;
-        }
-        return true;
-    }
-
-    function _json(string memory path) internal view returns (string memory) {
-        return vm.readFile(string.concat("test/fixtures/", _fileFor(path)));
+    /// @dev Split a fixture path into (file content, json path).
+    function _json(string memory path) internal view returns (string memory content, string memory jsonPath) {
+        bytes memory b = bytes(path);
+        uint256 dot = 0;
+        while (dot < b.length && b[dot] != bytes1(".")) dot++;
+        require(dot < b.length, "bad fixture path");
+        string memory file = string.concat("test/fixtures/", string(_slice(b, 0, dot)), ".json");
+        content = vm.readFile(file);
+        jsonPath = string(_slice(b, dot, b.length - dot)); // keeps the leading "."
     }
 
     function _addr(string memory path) internal view returns (address) {
-        return vm.parseJsonAddress(_json(path), string.concat(".", path));
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonAddress(content, jsonPath);
     }
 
     function _bytes(string memory path) internal view returns (bytes memory) {
-        return vm.parseJsonBytes(_json(path), string.concat(".", path));
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonBytes(content, jsonPath);
     }
 
     function _b32(string memory path) internal view returns (bytes32) {
-        return vm.parseJsonBytes32(_json(path), string.concat(".", path));
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonBytes32(content, jsonPath);
     }
 
     function _uint(string memory path) internal view returns (uint256) {
-        return vm.parseJsonUint(_json(path), string.concat(".", path));
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonUint(content, jsonPath);
+    }
+
+    function _addrArray(string memory path) internal view returns (address[] memory) {
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonAddressArray(content, jsonPath);
+    }
+
+    function _b32Array(string memory path) internal view returns (bytes32[] memory) {
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonBytes32Array(content, jsonPath);
+    }
+
+    function _uintArray(string memory path) internal view returns (uint256[] memory) {
+        (string memory content, string memory jsonPath) = _json(path);
+        return vm.parseJsonUintArray(content, jsonPath);
     }
 
     function _panelAddr(uint256 i) internal view returns (address) {
-        return _addr(string.concat("actors.panel[", vm.toString(i), "].address"));
+        return _addr(string.concat("actors/panel", vm.toString(i), ".address"));
     }
 
     function _panelPkPath(uint256 i) internal pure returns (string memory) {
-        return string.concat("actors.panel[", vm.toString(i), "].pk");
+        return string.concat("actors/panel", vm.toString(i), ".pk");
     }
 
     function _appAddr(uint256 i) internal view returns (address) {
-        return _addr(string.concat("actors.applicants[", vm.toString(i - 1), "].address"));
+        return _addr(string.concat("actors/applicant", vm.toString(i), ".address"));
     }
 
     function _appPkPath(uint256 i) internal pure returns (string memory) {
-        return string.concat("actors.applicants[", vm.toString(i - 1), "].pk");
+        return string.concat("actors/applicant", vm.toString(i), ".pk");
     }
 
     function _applyPath(uint256 jobId, uint256 appIdx, string memory field) internal pure returns (string memory) {
-        return string.concat("applies.", string.concat('"', vm.toString(jobId), ":", vm.toString(appIdx), '"'), ".", field);
+        return string.concat("applies/j", vm.toString(jobId), "_a", vm.toString(appIdx), ".", field);
+    }
+
+    // ---- expectRevert replacement ----
+    // vm.expectRevert breaks when a fixture read (a cheatcode call) happens
+    // between it and the target call ("call didn't revert at a lower depth
+    // than cheatcode call depth"). These helpers take pre-built calldata, so
+    // all fixture reads happen while building the arguments, before any
+    // expectation is active.
+    function _expectRevertSel(bytes memory callData, bytes4 sel) internal {
+        (bool ok, bytes memory ret) = address(cold).call(callData);
+        assertFalse(ok, "expected revert, call succeeded");
+        assertEq(bytes4(ret), sel, "wrong revert selector");
+    }
+
+    function _expectRevert(bytes memory callData, bytes memory expected) internal {
+        (bool ok, bytes memory ret) = address(cold).call(callData);
+        assertFalse(ok, "expected revert, call succeeded");
+        assertEq(ret, expected, "wrong revert data");
     }
 
     // ---- mock helpers ----
@@ -131,18 +162,14 @@ contract Base is Test {
     // ---- protocol helpers ----
 
     function _jobParams(uint256 jobId) internal view returns (Coldread.JobParams memory p) {
-        string memory base = string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'));
-        uint256 n = _uint(string.concat(base, ".panel.length"));
-        p.employer = _addr("actors.employer.address");
-        p.panel = new address[](n);
-        p.panelKemHash = new bytes32[](n);
-        for (uint256 i; i < n; i++) {
-            p.panel[i] = _panelAddr(i);
-            p.panelKemHash[i] = _b32(
-                string.concat("actors.panel[", vm.toString(i), "].kemHash")
-            );
-        }
-        p.employerKemHash = _b32("actors.employer.kemHash");
+        string memory base = string.concat("jobs/job", vm.toString(jobId));
+        address[] memory panelAddrs = _addrArray(string.concat(base, ".panel"));
+        bytes32[] memory kem = _b32Array(string.concat(base, ".panelKemHash"));
+        uint256 n = panelAddrs.length;
+        p.employer = _addr("actors/employer.address");
+        p.panel = panelAddrs;
+        p.panelKemHash = kem;
+        p.employerKemHash = _b32("actors/employer.kemHash");
         p.threshold = uint8(_uint(string.concat(base, ".threshold")));
         p.maxShortlist = uint8(_uint(string.concat(base, ".maxShortlist")));
         p.minApplicants = uint16(_uint(string.concat(base, ".minApplicants")));
@@ -153,7 +180,7 @@ contract Base is Test {
         p.revealWindow = uint64(_uint(string.concat(base, ".revealWindow")));
         p.metaHash = _b32(string.concat(base, ".metaHash"));
         p.panelMultisig = address(0);
-        p.nonce = 0;
+        p.nonce = _uint(string.concat(base, ".nonce"));
         p.sigDeadline = uint64(_uint(string.concat(base, ".sigDeadline")));
     }
 
@@ -165,8 +192,8 @@ contract Base is Test {
 
     function _createJob(uint256 jobId) internal returns (uint64 id) {
         Coldread.JobParams memory p = _jobParams(jobId);
-        string memory base = string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'));
-        _allowFixture("actors.employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest")));
+        string memory base = string.concat("jobs/job", vm.toString(jobId));
+        _allowFixture("actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest")));
         id = cold.createJob(p, _meta(jobId), _bytes(string.concat(base, ".createSig")));
     }
 
@@ -185,7 +212,7 @@ contract Base is Test {
             _bytes(string.concat(base, "skillsEnvelope")),
             _bytes(string.concat(base, "identityCt")),
             _b32(string.concat(base, "kCommit")),
-            uint64(_uint(string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'), ".applyDeadline"))),
+            uint64(_uint(string.concat("jobs/job", vm.toString(jobId), ".applyDeadline"))),
             _bytes(string.concat(base, "applySig"))
         );
     }
@@ -197,9 +224,8 @@ contract Base is Test {
     }
 
     function _commitScore(uint256 jobId, uint256 memberIdx) internal {
-        string memory base = string.concat(
-            "scores.", string.concat('"', vm.toString(jobId), ":", vm.toString(memberIdx), '"')
-        );
+        string memory base =
+            string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
         _allowFixture(
             _panelPkPath(memberIdx), string.concat(base, ".commitSig"), _b32(string.concat(base, ".commitDigest"))
         );
@@ -207,16 +233,15 @@ contract Base is Test {
             uint64(jobId),
             uint8(memberIdx),
             _b32(string.concat(base, ".commitHash")),
-            uint64(_uint(string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'), ".applyDeadline")))
-                + uint64(_uint(string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'), ".scoreCommitWindow"))),
+            uint64(_uint(string.concat("jobs/job", vm.toString(jobId), ".applyDeadline")))
+                + uint64(_uint(string.concat("jobs/job", vm.toString(jobId), ".scoreCommitWindow"))),
             _bytes(string.concat(base, ".commitSig"))
         );
     }
 
     function _revealScore(uint256 jobId, uint256 memberIdx) internal {
-        string memory base = string.concat(
-            "scores.", string.concat('"', vm.toString(jobId), ":", vm.toString(memberIdx), '"')
-        );
+        string memory base =
+            string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
         cold.revealScores(uint64(jobId), uint8(memberIdx), _bytes(string.concat(base, ".doc")), _b32(string.concat(base, ".salt")));
     }
 
@@ -238,21 +263,18 @@ contract Base is Test {
     }
 
     function _commitShortlistFixture(string memory key) internal {
-        string memory base = string.concat("shortlists.", string.concat('"', key, '"'));
+        string memory base = string.concat("shortlists/", key);
         uint256 jobId = _uint(string.concat(base, ".jobId"));
-        uint256 nSigners = _uint(string.concat(base, ".signerIdxs.length"));
-        uint256 nApps = _uint(string.concat(base, ".appIdxs.length"));
-        uint256[] memory appIdxs = new uint256[](nApps);
-        for (uint256 i; i < nApps; i++) {
-            appIdxs[i] = _uint(string.concat(base, ".appIdxs[", vm.toString(i), "]"));
-        }
+        uint256[] memory appIdxs = _uintArray(string.concat(base, ".appIdxs"));
+        uint256[] memory signerIdxs = _uintArray(string.concat(base, ".signerIdxs"));
+        uint256 nSigners = signerIdxs.length;
         bytes32[] memory appIds = _shortlistAppIds(jobId, appIdxs);
         uint8[] memory signerIdx = new uint8[](nSigners);
         bytes[] memory sigs = new bytes[](nSigners);
         for (uint256 i; i < nSigners; i++) {
-            uint256 s = _uint(string.concat(base, ".signerIdxs[", vm.toString(i), "]"));
+            uint256 s = signerIdxs[i];
             signerIdx[i] = uint8(s);
-            string memory sigPath = string.concat(base, ".sigs.", string.concat('"', vm.toString(s), '"'));
+            string memory sigPath = string.concat(base, ".sigs[", vm.toString(s), "]");
             sigs[i] = _bytes(sigPath);
             _allow(_bytes(_panelPkPath(s)), sigs[i], PqcLib.pqMessage(_b32(string.concat(base, ".shortDigest"))));
         }
@@ -268,16 +290,17 @@ contract Base is Test {
 
     function _ack(uint256 jobId, uint256 appIdx, uint256 signerIdx, bool ok) internal {
         string memory key = string.concat(
-            '"', vm.toString(jobId), ":", vm.toString(appIdx), ":", vm.toString(signerIdx), ":", ok ? "true" : "false", '"'
+            "j", vm.toString(jobId), "_a", vm.toString(appIdx), "_s", vm.toString(signerIdx), "_", ok ? "true" : "false"
         );
-        string memory base = string.concat("acks.", key);
-        uint256 n = _uint(string.concat("jobs.", string.concat('"', vm.toString(jobId), '"'), ".panel.length"));
-        string memory pkPath = signerIdx == n ? "actors.employer.pk" : _panelPkPath(signerIdx);
+        string memory base = string.concat("acks/", key);
+        string memory jobBase = string.concat("jobs/job", vm.toString(jobId));
+        uint256 n = _addrArray(string.concat(jobBase, ".panel")).length;
+        string memory pkPath = signerIdx == n ? "actors/employer.pk" : _panelPkPath(signerIdx);
         _allowFixture(pkPath, string.concat(base, ".ackSig"), _b32(string.concat(base, ".ackDigest")));
         cold.ackRelease(_appId(jobId, appIdx), uint8(signerIdx), ok, T0 + 30000, _bytes(string.concat(base, ".ackSig")));
     }
 
-    /// @dev Drive a job to the committed state using the "1:full" fixture (job 1).
+    /// @dev Drive a job to the committed state using the "j1_full" fixture (job 1).
     function _job1Committed() internal returns (uint64 jobId) {
         jobId = _createJob(1);
         _applyMany(1, 12);
@@ -288,6 +311,6 @@ contract Base is Test {
         _revealScore(1, 0);
         _revealScore(1, 1);
         _revealScore(1, 2);
-        _commitShortlistFixture("1:full");
+        _commitShortlistFixture("j1_full");
     }
 }

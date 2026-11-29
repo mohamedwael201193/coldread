@@ -129,7 +129,10 @@ contract Coldread {
     mapping(uint64 => bytes32[]) internal _jobApps;
     mapping(address => uint256) public employerNonce;
     mapping(bytes32 => mapping(uint8 => uint8)) public acks;
-    uint64 public nextJobId = 1;
+    // NOTE: no initializer — the first job id must be 1 even when the
+    // runtime code is etched onto an address with zeroed storage (the test
+    // harness does this), so the id is assigned by pre-increment.
+    uint64 public nextJobId;
 
     event JobCreated(
         uint64 indexed jobId,
@@ -277,7 +280,7 @@ contract Coldread {
             revert BadSignature(p.employer);
         }
 
-        jobId = nextJobId++;
+        jobId = ++nextJobId;
         _storeJob(jobId, p, employerPkHash, panelPkHash);
         _emitJobCreated(jobId, p, meta, employerPkHash, panelPkHash);
     }

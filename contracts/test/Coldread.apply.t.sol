@@ -27,22 +27,16 @@ contract ApplyTest is Base {
         _createJob(1);
         _apply(1, 1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(Coldread.AlreadyApplied.selector);
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), Coldread.AlreadyApplied.selector);
     }
 
     function testApplyAfterDeadline() public {
         _createJob(1);
         vm.warp(APPLY_END + 1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(Coldread.NotOpen.selector);
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), Coldread.NotOpen.selector);
     }
 
     function testApplyAtDeadlineBoundary() public {
@@ -55,133 +49,96 @@ contract ApplyTest is Base {
     function testApplyByEmployer() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(Coldread.ApplicantIsPanelOrEmployer.selector);
-        cold.submitApplication(
-            1, _addr("actors.employer.address"), _bytes(string.concat(base, "skillsEnvelope")),
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (1, _addr("actors/employer.address"), _bytes(string.concat(base, "skillsEnvelope")),
             _bytes(string.concat(base, "identityCt")), _b32(string.concat(base, "kCommit")), APPLY_END,
-            _bytes(string.concat(base, "applySig"))
-        );
+            _bytes(string.concat(base, "applySig")))), Coldread.ApplicantIsPanelOrEmployer.selector);
     }
 
     function testApplyByPanelMember() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(Coldread.ApplicantIsPanelOrEmployer.selector);
-        cold.submitApplication(
-            1, _panelAddr(0), _bytes(string.concat(base, "skillsEnvelope")),
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (1, _panelAddr(0), _bytes(string.concat(base, "skillsEnvelope")),
             _bytes(string.concat(base, "identityCt")), _b32(string.concat(base, "kCommit")), APPLY_END,
-            _bytes(string.concat(base, "applySig"))
-        );
+            _bytes(string.concat(base, "applySig")))), Coldread.ApplicantIsPanelOrEmployer.selector);
     }
 
     function testApplyTooManyApplications() public {
-        _createJob(3); // maxApplications = 6
+        _createJob(1); // consumes employer nonce 0
+        _createJob(2); // consumes employer nonce 1; job 3's fixture nonce is 2
+        _createJob(3); // maxApplications = 6, on-chain id 3
         _applyMany(3, 6);
         string memory base = _applyPath(3, 7, "");
         _allowFixture(_appPkPath(7), string.concat(base, "applySig"), _b32(string.concat(base, "applyDigest")));
-        vm.expectRevert(Coldread.TooManyApplications.selector);
-        cold.submitApplication(
-            3, _appAddr(7), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (3, _appAddr(7), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), Coldread.TooManyApplications.selector);
     }
 
     function testApplySkillsEnvelopeTooSmall() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
         bytes memory shortEnv = new bytes(100);
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSize.selector, uint8(1)));
-        cold.submitApplication(
-            1, _appAddr(1), shortEnv, _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), shortEnv, _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.BadSize.selector, uint8(1)));
     }
 
     function testApplySkillsEnvelopeTooLarge() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
         bytes memory bigEnv = new bytes(16 * 1024 + 1);
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSize.selector, uint8(1)));
-        cold.submitApplication(
-            1, _appAddr(1), bigEnv, _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), bigEnv, _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.BadSize.selector, uint8(1)));
     }
 
     function testApplyIdentityCtTooSmall() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSize.selector, uint8(2)));
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), new bytes(63),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), new bytes(63),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.BadSize.selector, uint8(2)));
     }
 
     function testApplyZeroKCommit() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSize.selector, uint8(3)));
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            bytes32(0), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            bytes32(0), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.BadSize.selector, uint8(3)));
     }
 
     function testApplyUnregisteredKey() public {
         _createJob(1);
         address fresh = address(0x1234);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(
-            abi.encodeWithSelector(Coldread.KeyNotUsable.selector, fresh, uint8(2)) // NotRegistered
-        );
-        cold.submitApplication(
-            1, fresh, _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, fresh, _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.KeyNotUsable.selector, fresh, uint8(2)));
     }
 
     function testApplyLegacyPoPFalseKey() public {
         _createJob(1);
         MockPqcKeys(KEYS).setKey(_appAddr(1), true, 1, _bytes(_appPkPath(1)), false);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(
-            abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _appAddr(1), uint8(4)) // NotProven
-        );
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _appAddr(1), uint8(4)));
     }
 
     function testApplyWrongAlgo() public {
         _createJob(1);
         MockPqcKeys(KEYS).setKey(_appAddr(1), true, 2, _bytes(_appPkPath(1)), true);
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(
-            abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _appAddr(1), uint8(3)) // UnsupportedAlgo
-        );
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _appAddr(1), uint8(3)));
     }
 
     function testApplyOutsiderSignature() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
         _allow(
-            _bytes("actors.outsider.pk"),
+            _bytes("actors/outsider.pk"),
             _bytes("forgeries.applyOutsider.sig"),
             PqcLib.pqMessage(_b32(string.concat(base, "applyDigest")))
         );
         // The outsider's key is registered for the outsider, not the applicant,
         // so verification with the applicant's key fails.
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1)));
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes("forgeries.applyOutsider.sig")
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes("forgeries.applyOutsider.sig"))), abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1)));
     }
 
     function testApplyTamperedIdentityCt() public {
@@ -191,31 +148,22 @@ contract ApplyTest is Base {
         bytes memory ct = _bytes(string.concat(base, "identityCt"));
         ct[0] = bytes1(uint8(ct[0]) ^ 0xff);
         _allowFixture(_appPkPath(1), string.concat(base, "applySig"), _b32(string.concat(base, "applyDigest")));
-        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1)));
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), ct,
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevert(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), ct,
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1)));
     }
 
     function testApplySigExpired() public {
         _createJob(1);
         string memory base = _applyPath(1, 1, "");
         vm.warp(APPLY_END + 1); // past sigDeadline too, but NotOpen comes first
-        vm.expectRevert(Coldread.NotOpen.selector);
-        cold.submitApplication(
-            1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (1, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), Coldread.NotOpen.selector);
     }
 
     function testApplyUnknownJob() public {
         string memory base = _applyPath(1, 1, "");
-        vm.expectRevert(Coldread.UnknownJob.selector);
-        cold.submitApplication(
-            99, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
-            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig"))
-        );
+                _expectRevertSel(abi.encodeCall(cold.submitApplication, (99, _appAddr(1), _bytes(string.concat(base, "skillsEnvelope")), _bytes(string.concat(base, "identityCt")),
+            _b32(string.concat(base, "kCommit")), APPLY_END, _bytes(string.concat(base, "applySig")))), Coldread.UnknownJob.selector);
     }
 
     function testWithdrawSuccess() public {
@@ -235,8 +183,7 @@ contract ApplyTest is Base {
         string memory base = _applyPath(1, 1, "");
         _allowFixture(_appPkPath(1), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
         cold.withdraw(appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
-        vm.expectRevert(Coldread.NotApplied.selector);
-        cold.withdraw(appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
+                _expectRevertSel(abi.encodeCall(cold.withdraw, (appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")))), Coldread.NotApplied.selector);
     }
 
     function testWithdrawAfterCommit() public {
@@ -244,12 +191,10 @@ contract ApplyTest is Base {
         bytes32 appId = _appId(1, 1); // rejected application
         string memory base = _applyPath(1, 1, "");
         _allowFixture(_appPkPath(1), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
-        vm.expectRevert(Coldread.AlreadyCommitted.selector);
-        cold.withdraw(appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
+                _expectRevertSel(abi.encodeCall(cold.withdraw, (appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")))), Coldread.AlreadyCommitted.selector);
     }
 
     function testWithdrawUnknownApp() public {
-        vm.expectRevert(Coldread.UnknownApp.selector);
-        cold.withdraw(bytes32(uint256(12345)), REVIEW_END, new bytes(4627));
+                _expectRevertSel(abi.encodeCall(cold.withdraw, (bytes32(uint256(12345)), REVIEW_END, new bytes(4627))), Coldread.UnknownApp.selector);
     }
 }

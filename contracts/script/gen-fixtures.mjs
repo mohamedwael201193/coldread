@@ -69,7 +69,7 @@ function bytesPattern(len, fill, marker) {
   return b;
 }
 
-function makeJob(id, n, k, maxShortlist, metaStr, maxApplications = 200, minApplicants = 6) {
+function makeJob(id, n, k, maxShortlist, metaStr, maxApplications = 200, minApplicants = 6, nonce = 0) {
   const members = panel.slice(0, n);
   const meta = new TextEncoder().encode(metaStr);
   const metaHash = keccak256(meta);
@@ -88,7 +88,7 @@ function makeJob(id, n, k, maxShortlist, metaStr, maxApplications = 200, minAppl
     revealWindow: 3600,
     metaHash,
     panelMultisig: "0x0000000000000000000000000000000000000000",
-    nonce: 0,
+    nonce,
     sigDeadline: T0 + 600,
   };
   const paramsHash = digest(
@@ -133,7 +133,7 @@ function makeJob(id, n, k, maxShortlist, metaStr, maxApplications = 200, minAppl
       { type: "uint64" },
       { type: "bytes32" },
     ],
-    [TAG_CREATE, CHAIN_ID, CONTRACT, employer.addr, 0n, BigInt(params.sigDeadline), paramsHash],
+    [TAG_CREATE, CHAIN_ID, CONTRACT, employer.addr, BigInt(params.nonce), BigInt(params.sigDeadline), paramsHash],
   );
   return {
     id,
@@ -146,11 +146,13 @@ function makeJob(id, n, k, maxShortlist, metaStr, maxApplications = 200, minAppl
   };
 }
 
-const jobs = {
-  1: makeJob(1, 3, 2, 3, '{"v":1,"label":"LAB","title":"Coldread lab job 1"}'),
-  2: makeJob(2, 5, 3, 5, '{"v":1,"label":"LAB","title":"Coldread lab job 2"}'),
-  3: makeJob(3, 3, 2, 3, '{"v":1,"label":"LAB","title":"Coldread lab job 3"}', 6, 6),
-};
+const jobs = [
+  makeJob(1, 3, 2, 3, '{"v":1,"label":"LAB","title":"Coldread lab job 1"}'),
+  // Job 2 uses nonce 1 so a test can create job 1 then job 2 in sequence
+  // (the employer nonce is sequential: 0, then 1).
+  makeJob(2, 5, 3, 5, '{"v":1,"label":"LAB","title":"Coldread lab job 2"}', 200, 6, 1),
+  makeJob(3, 3, 2, 3, '{"v":1,"label":"LAB","title":"Coldread lab job 3"}', 6, 6, 2),
+];
 
 // Per-applicant material.
 function makeApply(job, appIdx) {
@@ -222,11 +224,13 @@ function makeApply(job, appIdx) {
   };
 }
 
-const applies = {};
-for (const job of Object.values(jobs)) {
+// Nested arrays [jobIdx][appIdx-1]: Foundry parseJson cannot select keys
+// containing ":" or bare numeric keys, so everything is array-indexed.
+const applies = [[], [], []];
+for (const job of jobs) {
   const count = job.id === 1 ? 12 : job.id === 2 ? 6 : 7;
   for (let i = 1; i <= count; i++) {
-    applies[`${job.id}:${i}`] = makeApply(job, i);
+    applies[job.id - 1][i - 1] = makeApply(job, i);
   }
 }
 
@@ -275,16 +279,16 @@ function makeScore(job, memberIdx) {
   };
 }
 
-const scores = {};
-for (const job of Object.values(jobs)) {
+const scores = [[], [], []];
+for (const job of jobs) {
   for (let m = 0; m < job.panel.length; m++) {
-    scores[`${job.id}:${m}`] = makeScore(job, m);
+    scores[job.id - 1][m] = makeScore(job, m);
   }
 }
 
 function scoresRoot(job, revealedIdxs) {
   const hashes = job.panel.map((_, i) =>
-    revealedIdxs.includes(i) ? scores[`${job.id}:${i}`].docHash : "0x" + "00".repeat(32),
+    revealedIdxs.includes(i) ? scores[job.id - 1][i].docHash : "0x" + "00".repeat(32),
   );
   return digest([{ type: "bytes32[]" }], [hashes]);
 }
@@ -292,7 +296,7 @@ function scoresRoot(job, revealedIdxs) {
 // Shortlist variants.
 function makeShortlist(job, appIdxs, signerIdxs, activeCount, revealedIdxs) {
   const appIds = appIdxs
-    .map((i) => applies[`${job.id}:${i}`].appId)
+    .map((i) => applies[job.id - 1][i - 1].appId)
     .sort((a, b) => (BigInt(a) < BigInt(b) ? -1 : 1));
   const appIdsHash = keccak256(encodePacked(["bytes32[]"], [appIds]));
   const root = scoresRoot(job, revealedIdxs);
@@ -310,7 +314,9 @@ function makeShortlist(job, appIdxs, signerIdxs, activeCount, revealedIdxs) {
     ],
     [TAG_SHORTLIST, CHAIN_ID, CONTRACT, BigInt(job.id), activeCount, appIdsHash, root, BigInt(sigDeadline)],
   );
-  const sigs = {};
+  // Positional array ("" for non-signers): numeric object keys are not
+  // selectable by Foundry parseJson.
+  const sigs = new Array(job.panel.length).fill("");
   for (const s of signerIdxs) {
     sigs[s] = sign(panel[s].kp, shortDigest);
   }
@@ -318,17 +324,17 @@ function makeShortlist(job, appIdxs, signerIdxs, activeCount, revealedIdxs) {
 }
 
 const shortlists = {
-  "1:full": makeShortlist(jobs[1], [2, 5, 9], [0, 1], 12, [0, 1, 2]),
-  "1:full-02": makeShortlist(jobs[1], [2, 5, 9], [0, 2], 12, [0, 1, 2]),
-  "1:full-12": makeShortlist(jobs[1], [2, 5, 9], [1, 2], 12, [0, 1, 2]),
-  "1:six": makeShortlist(jobs[1], [1, 2, 3], [0, 1], 6, [0, 1, 2]),
-  "1:two-reveal": makeShortlist(jobs[1], [2, 5, 9], [0, 1], 12, [0, 1]),
-  "2:full": makeShortlist(jobs[2], [1, 2, 3], [0, 1, 2], 6, [0, 1, 2, 3, 4]),
+  j1_full: makeShortlist(jobs[0], [2, 5, 9], [0, 1], 12, [0, 1, 2]),
+  j1_full_02: makeShortlist(jobs[0], [2, 5, 9], [0, 2], 12, [0, 1, 2]),
+  j1_full_12: makeShortlist(jobs[0], [2, 5, 9], [1, 2], 12, [0, 1, 2]),
+  j1_six: makeShortlist(jobs[0], [1, 2, 3], [0, 1], 6, [0, 1, 2]),
+  j1_two_reveal: makeShortlist(jobs[0], [2, 5, 9], [0, 1], 12, [0, 1]),
+  j2_full: makeShortlist(jobs[1], [1, 2, 3], [0, 1, 2], 6, [0, 1, 2, 3, 4]),
 };
 
 // Acks per release.
 function makeAck(job, appIdx, signerIdx, ok) {
-  const app = applies[`${job.id}:${appIdx}`];
+  const app = applies[job.id - 1][appIdx - 1];
   const signer = signerIdx === job.panel.length ? employer : panel[signerIdx];
   const sigDeadline = T0 + 30000;
   const ackDigest = digest(
@@ -357,11 +363,11 @@ function makeAck(job, appIdx, signerIdx, ok) {
 
 const acks = {};
 for (const [jobId, appIdxs] of [[1, [2, 5, 9]], [2, [1, 2, 3]]]) {
-  const job = jobs[jobId];
+  const job = jobs[jobId - 1];
   for (const a of appIdxs) {
     for (let s = 0; s <= job.panel.length; s++) {
       for (const ok of [true, false]) {
-        acks[`${jobId}:${a}:${s}:${ok}`] = makeAck(job, a, s, ok);
+        acks[`j${jobId}_a${a}_s${s}_${ok}`] = makeAck(job, a, s, ok);
       }
     }
   }
@@ -370,26 +376,26 @@ for (const [jobId, appIdxs] of [[1, [2, 5, 9]], [2, [1, 2, 3]]]) {
 // Outsider forgeries: outsider signs genuine digests (wrong key -> BadSignature).
 const forgeries = {
   applyOutsider: {
-    digest: applies["1:1"].applyDigest,
-    sig: sign(outsider.kp, applies["1:1"].applyDigest),
+    digest: applies[0][0].applyDigest,
+    sig: sign(outsider.kp, applies[0][0].applyDigest),
   },
   shortlistOutsider: {
-    digest: shortlists["1:full"].shortDigest,
-    sig: sign(outsider.kp, shortlists["1:full"].shortDigest),
+    digest: shortlists.j1_full.shortDigest,
+    sig: sign(outsider.kp, shortlists.j1_full.shortDigest),
   },
   scoreCommitOutsider: {
-    digest: scores["1:0"].commitDigest,
-    sig: sign(outsider.kp, scores["1:0"].commitDigest),
+    digest: scores[0][0].commitDigest,
+    sig: sign(outsider.kp, scores[0][0].commitDigest),
   },
   // Panel member 1 signs with a rotated (unpinned) key over the real digest.
   shortlistRotated: {
-    digest: shortlists["1:full"].shortDigest,
-    sig: sign(rotated.kp, shortlists["1:full"].shortDigest),
+    digest: shortlists.j1_full.shortDigest,
+    sig: sign(rotated.kp, shortlists.j1_full.shortDigest),
   },
   // Employer signature over a different job's digest (cross-job replay material).
   createJob2SigOnJob1: {
-    digest: jobs[1].createDigest,
-    sig: sign(employer.kp, jobs[2].createDigest),
+    digest: jobs[0].createDigest,
+    sig: sign(employer.kp, jobs[1].createDigest),
   },
 };
 
@@ -405,50 +411,52 @@ const actors = {
   rotatedPanel1Pk: hx(rotated.kp.publicKey),
 };
 
-const fixtures = {
-  chainId: 9800,
-  contract: CONTRACT,
-  t0: T0,
-  actors,
-  jobs,
-  applies,
-  scores,
-  shortlists,
-  acks,
-  forgeries,
-};
-
 mkdirSync("test/fixtures", { recursive: true });
-writeFileSync("test/fixtures/fixtures.json", JSON.stringify(fixtures, null, 2));
-// Split files: Foundry tests read one file per accessor call, and a single
-// 2 MB JSON stored in a state variable would blow the test gas limit on
-// SSTOREs. The split files keep each read small.
-writeFileSync("test/fixtures/actors.json", JSON.stringify({ actors }, null, 2));
-writeFileSync("test/fixtures/jobs.json", JSON.stringify({ jobs }, null, 2));
-writeFileSync("test/fixtures/applies.json", JSON.stringify({ applies }, null, 2));
-writeFileSync("test/fixtures/scores.json", JSON.stringify({ scores }, null, 2));
-writeFileSync("test/fixtures/shortlists.json", JSON.stringify({ shortlists }, null, 2));
-writeFileSync("test/fixtures/acks.json", JSON.stringify({ acks }, null, 2));
-writeFileSync("test/fixtures/forgeries.json", JSON.stringify({ forgeries }, null, 2));
+// Per-item files: Foundry's EVM memory never shrinks inside one test, so
+// re-reading a 1.46 MB applies.json per accessor blew the gas limit
+// (MemoryOOG at ~1.07G gas). Each file below is one item (<= ~60 KB), so a
+// test's total memory stays small. Path convention for the Solidity harness:
+// "<dir>/<item>.<field>" — the first segment is the file, the rest is the
+// JSON path inside it (e.g. "applies/j1_a1.applySig").
+for (const d of ["actors", "jobs", "applies", "scores", "shortlists", "acks"]) {
+  mkdirSync(`test/fixtures/${d}`, { recursive: true });
+}
+const writeItem = (dir, name, obj) =>
+  writeFileSync(`test/fixtures/${dir}/${name}.json`, JSON.stringify(obj, null, 2));
+writeItem("actors", "employer", actors.employer);
+actors.panel.forEach((m, i) => writeItem("actors", `panel${i}`, m));
+actors.applicants.forEach((a, i) => writeItem("actors", `applicant${i + 1}`, a));
+writeItem("actors", "outsider", actors.outsider);
+writeItem("actors", "rotated", { pk: actors.rotatedPanel1Pk });
+for (const job of jobs) writeItem("jobs", `job${job.id}`, job);
+for (const jobApplies of applies) {
+  for (const a of jobApplies) writeItem("applies", `j${a.jobId}_a${a.appIdx}`, a);
+}
+for (const jobScores of scores) {
+  for (const s of jobScores) writeItem("scores", `j${s.jobId}_m${s.memberIdx}`, s);
+}
+for (const [key, s] of Object.entries(shortlists)) writeItem("shortlists", key, s);
+for (const [key, a] of Object.entries(acks)) writeItem("acks", key, a);
+writeFileSync("test/fixtures/forgeries.json", JSON.stringify(forgeries, null, 2));
 const digests = {
   chainId: 9800,
   contract: CONTRACT,
   t0: T0,
-  createJob1: jobs[1].createDigest,
-  createJob2: jobs[2].createDigest,
-  paramsHash1: jobs[1].paramsHash,
-  paramsHash2: jobs[2].paramsHash,
-  apply1_1: applies["1:1"].applyDigest,
-  withdraw1_1: applies["1:1"].withdrawDigest,
-  scoreCommit1_0: scores["1:0"].commitDigest,
-  scoreDocHash1_0: scores["1:0"].commitHash,
-  shortlist1_full: shortlists["1:full"].shortDigest,
-  scoresRoot1_full: shortlists["1:full"].scoresRoot,
-  release1_2: applies["1:2"].releaseDigest,
-  ack1_2_0_true: acks["1:2:0:true"].ackDigest,
+  createJob1: jobs[0].createDigest,
+  createJob2: jobs[1].createDigest,
+  paramsHash1: jobs[0].paramsHash,
+  paramsHash2: jobs[1].paramsHash,
+  apply1_1: applies[0][0].applyDigest,
+  withdraw1_1: applies[0][0].withdrawDigest,
+  scoreCommit1_0: scores[0][0].commitDigest,
+  scoreDocHash1_0: scores[0][0].commitHash,
+  shortlist1_full: shortlists.j1_full.shortDigest,
+  scoresRoot1_full: shortlists.j1_full.scoresRoot,
+  release1_2: applies[0][1].releaseDigest,
+  ack1_2_0_true: acks.j1_a2_s0_true.ackDigest,
 };
 writeFileSync("test/fixtures/digests.json", JSON.stringify(digests, null, 2));
 console.log(
-  `fixtures written: ${Object.keys(applies).length} applies, ${Object.keys(scores).length} scores, ` +
+  `fixtures written: ${applies.flat().length} applies, ${scores.flat().length} scores, ` +
     `${Object.keys(shortlists).length} shortlists, ${Object.keys(acks).length} acks`,
 );
