@@ -7,15 +7,28 @@
 import { z } from 'zod';
 import { API_BASE } from './config';
 
-export const HealthSchema = z.object({
+// The server answers {ok, rpcOk, lastBlock, contract, codeMatch, relayer:{address,balanceUqor,window},
+// funder:{address,balanceUqor}}. The app reads a flat shape, so the schema flattens it.
+const ServerHealthSchema = z.object({
   ok: z.boolean().optional(),
   rpcOk: z.boolean().optional(),
   lastBlock: z.string().optional(),
-  window: z.object({ live: z.boolean() }).passthrough().optional(),
   contract: z.string().optional(),
-  relayerBalance: z.string().optional(),
-  funderBalance: z.string().optional(),
-});
+  relayer: z.object({
+    balanceUqor: z.string().nullable().optional(),
+    window: z.object({ live: z.boolean() }).passthrough().nullable().optional(),
+  }).passthrough().optional(),
+  funder: z.object({ balanceUqor: z.string().nullable().optional() }).passthrough().optional(),
+}).passthrough();
+export const HealthSchema = ServerHealthSchema.transform((h) => ({
+  ok: h.ok,
+  rpcOk: h.rpcOk,
+  lastBlock: h.lastBlock,
+  contract: h.contract,
+  window: h.relayer?.window ?? undefined,
+  relayerBalance: h.relayer?.balanceUqor ?? undefined,
+  funderBalance: h.funder?.balanceUqor ?? undefined,
+}));
 export type Health = z.infer<typeof HealthSchema>;
 
 async function getJson(path: string, init?: RequestInit): Promise<unknown> {
@@ -26,24 +39,51 @@ async function getJson(path: string, init?: RequestInit): Promise<unknown> {
 
 export const fetchHealth = async (): Promise<Health> => HealthSchema.parse(await getJson('/api/health'));
 
-/** Fund a throwaway account (PoW + rate limit, only while a job is Open). */
-export async function fundThrowaway(jobId: bigint, address: string, pow: { nonce: string; solution: string }): Promise<{ tx: string }> {
-  const j = (await getJson('/api/fund', {
-    method: 'POST',
-    body: JSON.stringify({ jobId: jobId.toString(), address, pow }),
-  })) as { tx?: string };
-  if (!j.tx) throw new Error('Funder returned no tx hash.');
-  return { tx: j.tx };
+async function sha256Hex(text: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+function leadingZeroBits(hex: string): number {
+  let bits = 0;
+  for (let i = 0; i < hex.length; i += 2) {
+    const byte = parseInt(hex.slice(i, i + 2), 16);
+    if (byte === 0) { bits += 8; continue; }
+    return bits + Math.clz32(byte) - 24;
+  }
+  return bits;
 }
 
-/** Submit a signed action through the relayer. `calldata` is the EVM call the relayer sends. */
-export async function submitTx(calldata: string, kind: string): Promise<{ tx: string }> {
+/**
+ * Fund a throwaway account (only while a job is Open): GET /api/fund?address&jobId returns a
+ * challenge token "<challenge>.<expiresAt>.<binding>" and the PoW bit count; the nonce solves
+ * sha256("<challenge>|<nonce>") with that many leading zero bits; POST /api/fund {address,
+ * jobId, challenge: <whole token>, nonce} answers {txHash}.
+ */
+export async function fundThrowaway(jobId: bigint, address: string): Promise<{ tx: string }> {
+  const g = (await getJson(`/api/fund?address=${encodeURIComponent(address)}&jobId=${jobId.toString()}`)) as { challenge?: string; bits?: number };
+  if (!g.challenge || typeof g.bits !== 'number') throw new Error('Funder returned no challenge.');
+  const head = g.challenge.split('.')[0] ?? '';
+  let nonce = 0;
+  while (leadingZeroBits(await sha256Hex(`${head}|${nonce}`)) < g.bits) {
+    nonce += 1;
+    if (nonce > 20_000_000) throw new Error('Proof of work not solved.');
+  }
+  const j = (await getJson('/api/fund', {
+    method: 'POST',
+    body: JSON.stringify({ address, jobId: jobId.toString(), challenge: g.challenge, nonce: String(nonce) }),
+  })) as { txHash?: string };
+  if (!j.txHash) throw new Error('Funder returned no tx hash.');
+  return { tx: j.txHash };
+}
+
+/** Submit a signed action through the relayer. `calldata` is the EVM call the relayer sends (POST /api/tx {data}). */
+export async function submitTx(calldata: string, _kind: string): Promise<{ tx: string }> {
   const j = (await getJson('/api/tx', {
     method: 'POST',
-    body: JSON.stringify({ calldata, kind }),
-  })) as { tx?: string };
-  if (!j.tx) throw new Error('Relayer returned no tx hash.');
-  return { tx: j.tx };
+    body: JSON.stringify({ data: calldata }),
+  })) as { txHash?: string };
+  if (!j.txHash) throw new Error('Relayer returned no tx hash.');
+  return { tx: j.txHash.startsWith('0x') ? j.txHash : `0x${j.txHash}` };
 }
 
 /** Collect a panel signature for the shortlist (public data). */
