@@ -21,13 +21,19 @@ contract Base is Test {
 
     Coldread internal cold;
 
+    /// @dev Etch the pqcVerify stand-in at 0x0a01. Virtual so the
+    ///      real-crypto suite can etch the real FFI verifier instead.
+    function _etchVerifier() internal virtual {
+        MockPqcVerify verifier = new MockPqcVerify();
+        vm.etch(VERIFY, address(verifier).code);
+    }
+
     function setUp() public virtual {
         vm.chainId(9800);
         vm.warp(T0);
 
-        MockPqcVerify verifier = new MockPqcVerify();
+        _etchVerifier();
         MockPqcKeys keys = new MockPqcKeys();
-        vm.etch(VERIFY, address(verifier).code);
         vm.etch(KEYS, address(keys).code);
 
         Coldread impl = new Coldread();

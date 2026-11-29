@@ -27,7 +27,12 @@ Manual deploys are the exception, not the path.
   root directories (`app` / `api`); this commit is the re-verification
   push.
 - API auto-deploy: pending re-verification after the root-directory fix
-  (API deploy + Render probe remain Builder 2's open items).
+  (API deploy + Render probe remain Builder 2's open items). Update
+  2026-11-29 ~03:27 EET: the api auto-deploy for push `457a53f` ERRORed
+  with `STATIC_BUILD_NO_OUT_DIR` — the api build (`node
+  scripts/bundle-signer.mjs`) produces no static output directory and
+  Vercel expects `public`. Builder 2 re-spawned to fix the api project
+  config (vercel.json / output directory) and verify via auto-deploy.
 
 ## Notes
 
