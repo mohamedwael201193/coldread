@@ -84,7 +84,14 @@ function scanFile(path) {
   const lines = content.split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    // The canonical public BIP-39 test vector ("abandon" x11 + "about") is
+    // printed in every BIP-39 test suite; it holds nothing and is labelled
+    // LAB wherever used. Never a secret — skip it for every pattern.
+    const isPublicTestVector = line.includes(
+      "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    );
     for (const [re, label] of PATTERNS) {
+      if (isPublicTestVector) continue;
       // A fuzz seed is a 64-hex test value, not a secret.
       if (label.startsWith("64-hex") && /seed/i.test(line)) continue;
       // A bare 64-hex value is a hash (digest, commitment, pk hash) unless
@@ -103,7 +110,7 @@ function scanFile(path) {
         findings.push(`${relative(root, path)}:${i + 1}: ${label}`);
       }
     }
-    if (WORDS_RE.test(line.trim())) {
+    if (!isPublicTestVector && WORDS_RE.test(line.trim())) {
       findings.push(`${relative(root, path)}:${i + 1}: possible mnemonic phrase (12/18/24 words)`);
     }
   }
