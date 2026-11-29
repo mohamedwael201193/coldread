@@ -93,6 +93,24 @@ test.describe('layout stability (R2-02)', () => {
     expect(cls).toBeLessThan(0.1);
     expectClean(c);
   });
+
+  test('landing CLS stays under 0.1 even when fonts arrive late', async ({ page }) => {
+    // R2-02 regression: the 3dc939e fix measured 0.0085 only because first
+    // paint landed after the font swap in that harness. J2's cold-cache
+    // harness paints first and measured 0.1858 in 5/5. Holding every woff2
+    // for 800ms forces first paint to precede the swap, reproducing J2's
+    // condition deterministically: the mobile h1 must be 3 lines in every
+    // font (Rise breakAfter), so the swap moves nothing.
+    test.skip(test.info().project.name !== 'chromium-390', 'mobile landing only');
+    const c = collectErrors(page);
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 800));
+      await route.continue();
+    });
+    const cls = await clsOf(page, '/');
+    expect(cls).toBeLessThan(0.1);
+    expectClean(c);
+  });
 });
 
 test.describe('reduced motion', () => {

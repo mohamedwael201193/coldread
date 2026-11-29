@@ -2,6 +2,20 @@
  * main.tsx, so for the same family/weight/style they win over
  * fontsource's font-display: swap.
  *
+ * CORRECTION (2026-11-29, J2 round 3): the "5/5 at 0.0085" claim below was
+ * a harness artefact — in that harness first paint landed AFTER the font
+ * swap, so the pre-swap layout was never painted and no shift was counted.
+ * J2's cold-cache harness paints first and measured 0.1858 in 5/5 runs.
+ * The real cause was NOT the Instrument Serif title (that fix holds) but
+ * the mobile Inter 800 display: "JUDGE THE WORK" is 363px in Inter 800
+ * at 40px in a 350px container (wraps, h1 114px) vs 347px in the fallback
+ * sans (one line, h1 82px) — the h1 grew a line on the swap and pushed
+ * deck/lead/CTAs/art down 32px. Fixed in Landing.tsx (Rise breakAfter=2)
+ * + index.css (.cr-rise-break): the mobile h1 is 3 lines in EVERY font,
+ * so the swap cannot move layout. Verified with a delayed-font probe
+ * (woff2 held 800ms so first paint precedes the swap): pre-fix 0.1858,
+ * post-fix below — see e2e/pages.spec.ts 'fonts arrive late'.
+ *
  * 1. Instrument Serif renders with font-display: block, not swap. The
  *    h1 title fits one line in Instrument Serif (929px at 52px) but wraps
  *    to two in every fallback serif (Noto Serif 1300px, DejaVu Serif

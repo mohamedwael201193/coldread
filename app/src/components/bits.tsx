@@ -32,9 +32,12 @@ export function Count({ to, className, format = (n: number) => Math.round(n).toL
   return <span ref={ref} className={className}>{format(val)}</span>;
 }
 
-/** Word-by-word masked headline rise; full phrase stays in aria-label. */
-export function Rise({ text, as = 'h2', className, delay = 0, muted }: {
-  text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; muted?: string;
+/** Word-by-word masked headline rise; full phrase stays in aria-label.
+ * breakAfter (R2-02, mobile): insert a line break after the Nth main word.
+ * The break is display:none on desktop and display:block at <=900px, so it
+ * only changes the mobile layout — where it is load-bearing (see below). */
+export function Rise({ text, as = 'h2', className, delay = 0, muted, breakAfter }: {
+  text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number; muted?: string; breakAfter?: number;
 }) {
   const still = useReducedMotion();
   const TagEl = motion[as];
@@ -70,7 +73,12 @@ export function Rise({ text, as = 'h2', className, delay = 0, muted }: {
       aria-label={muted ? `${text} ${muted}` : text}
     >
       <span aria-hidden>
-        {words.map((w, i) => renderWord(w, i, false, i === words.length - 1 && !muted))}
+        {words.map((w, i) => (
+          <Fragment key={`w-${i}`}>
+            {renderWord(w, i, false, i === words.length - 1 && !muted)}
+            {breakAfter === i + 1 && <span className="cr-rise-break" aria-hidden />}
+          </Fragment>
+        ))}
         {muted && <br className="cr-rise-br" />}
         {mwords.map((w, i) => renderWord(w, words.length + i, true, i === mwords.length - 1))}
       </span>

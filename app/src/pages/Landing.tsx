@@ -70,7 +70,17 @@ export function Landing() {
         <div className="cr-wrap cr-hero__grid">
           <div className="cr-hero__copy">
             <span className="cr-kicker">Encrypted hiring · QoreChain Diana testnet</span>
-            <Rise as="h1" className="cr-display" text="Judge the work" muted="cold." />
+            {/* R2-02: breakAfter={2} forces the mobile line break after
+              "THE" (see index.css .cr-rise-break). Measured cause of the
+              0.1858 mobile CLS: at 390px Inter 800 "JUDGE THE WORK" is
+              363px in a 350px container (wraps to 2 lines, h1 114px) while
+              the fallback sans is 347px (1 line, h1 82px) — so the h1 grew
+              a line when the font landed and pushed deck/lead/CTAs/art down
+              32px. With the break the h1 is 3 lines in EVERY font, so the
+              swap cannot move layout; the live rendering is unchanged (it
+              already wrapped after "THE"). Desktop untouched: the break is
+              display:none above 900px. */}
+            <Rise as="h1" className="cr-display" text="Judge the work" muted="cold." breakAfter={2} />
             <p className="cr-hero__deck">Names unlock only after the shortlist is signed on chain.</p>
             <p className="cr-lead">
               Candidates apply from throwaway keys with their skills sealed to an independent panel and their

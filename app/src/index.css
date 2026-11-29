@@ -90,6 +90,10 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 
 /* Rise */
 .cr-rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* R2-02: mobile-only forced line break inside a Rise headline (see
+ * Landing.tsx breakAfter). display:none on desktop; display:block at
+ * <=900px, where the empty block box breaks the line and adds no height. */
+.cr-rise-break { display: none; }
 
 /* Envelope */
 .cr-envelope { position: relative; width: 100%; aspect-ratio: 640 / 520; }
@@ -460,6 +464,10 @@ section[id], .cr-page { scroll-margin-top: 88px; }
    * Desktop hero untouched — every rule here is inside max-width: 900px. */
   .cr-hero { padding-top: 72px; }
   .cr-display { font-size: clamp(40px, 10vw, 54px); }
+  /* R2-02: the forced Rise break (see .cr-rise-break above) is live only
+   * here, so the mobile h1 is 3 lines in every font and the font swap
+   * cannot change its height. */
+  .cr-rise-break { display: block; }
   .cr-hero__copy .cr-kicker { margin-bottom: 12px; }
   .cr-hero__deck { margin-top: 12px; font-size: 18px; }
   .cr-hero .cr-lead { font-size: 16px; line-height: 1.55; }
