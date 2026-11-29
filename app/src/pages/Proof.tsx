@@ -23,7 +23,7 @@ export function ProofIndex() {
         <li className="cr-jobcard">
           <div>
             <h2><Link to="/proof/lab-1">{LAB_JOB.title}</Link></h2>
-            <p className="cr-mono">LAB · Open · panel {LAB_JOB.k} of {LAB_JOB.n} · cap {LAB_JOB.maxShortlist}</p>
+            <p className="cr-mono">LAB · Open · panel {LAB_JOB.panel.length} reviewers · cap {LAB_JOB.maxShortlist}</p>
             <p>The shape of a live proof page, on the LAB demo job: timeline, never-revealed table,
               independence signals and the verify box. No job exists on chain yet, so the rows are
               the shape, not a live record.</p>
