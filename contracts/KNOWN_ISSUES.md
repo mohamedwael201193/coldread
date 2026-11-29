@@ -31,6 +31,13 @@ README; each entry states the impact and the plan.
 
 ## Accepted limitations (by design)
 
+- **`block.timestamp` drives the windows.** Application, ack and decision
+  windows use block time, which a block producer can shift by a few seconds.
+  Windows are minutes to days long, so this is accepted and stated here.
+- **`maxApplications` can be filled by any distinct funded address.** The cap
+  bounds the shortlist work, not who applies; an employer can cancel and
+  re-open a job. No applicant bond exists on testnet.
+
 - **`via_ir = true` is required.** Legacy codegen hits "stack too deep"
   (PR-21). Consequence: `forge coverage` cannot compile this contract (see
   `docs/COVERAGE.md` — the substitute evidence is a 89/89 function+error
