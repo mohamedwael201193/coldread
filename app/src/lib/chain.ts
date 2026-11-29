@@ -12,12 +12,14 @@ import {
   type Address,
   type Hex,
 } from 'viem';
-import { CHAIN_ID, COLDREAD_ADDRESS, EVM_RPC, dianaChain } from './config';
+import { CHAIN_ID, COLDREAD_ADDRESS, EVM_RPC, deployed, dianaChain } from './config';
 import { COLDREAD_ABI } from './contract';
 
+// Live-contract flags live in config (no chain import needed to read
+// them); re-exported here so existing chain importers keep working.
+export { contractAddress, deployed } from './config';
+
 export const pub = createPublicClient({ chain: dianaChain, transport: http(EVM_RPC) });
-export const deployed = COLDREAD_ADDRESS !== '';
-export const contractAddress = COLDREAD_ADDRESS;
 
 const KS_ABI = parseAbi(['function pqcKeyStatus(address) view returns (bool, uint8, bytes, bool)']);
 const KEYS_PRECOMPILE = '0x0000000000000000000000000000000000000a02' as Address;

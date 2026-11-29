@@ -5,7 +5,7 @@
 // live values swap in when they arrive (standing no-loading rule).
 import { useQuery } from '@tanstack/react-query';
 import { fetchHealth } from '../lib/api';
-import { deployed, contractAddress } from '../lib/chain';
+import { contractAddress, deployed } from '../lib/config';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
 import { Tag } from '../components/bits';

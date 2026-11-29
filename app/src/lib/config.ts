@@ -1,4 +1,4 @@
-import { defineChain } from 'viem';
+import type { Chain } from 'viem';
 
 const env = import.meta.env;
 export const API_BASE: string = env.VITE_API_BASE || 'https://coldread-api.vercel.app';
@@ -9,6 +9,11 @@ export const COSMOS_REST = `${API_BASE}/rest`;
 // Set by Builder 1 at deploy time (contracts/deployments/diana.json). Empty until then:
 // the app runs in LAB/snapshot mode and says so on every screen.
 export const COLDREAD_ADDRESS = (env.VITE_COLDREAD_ADDRESS || '') as `0x${string}` | '';
+// Live-contract flags, derived from the env above with no chain import:
+// Jobs/Status/Release read these without pulling viem (or the qore chunk)
+// into the boot bundle. chain.ts re-exports them for its own callers.
+export const deployed = COLDREAD_ADDRESS !== '';
+export const contractAddress = COLDREAD_ADDRESS;
 export const CHAIN_ID = 9800;
 export const COSMOS_CHAIN_ID = 'qorechain-diana';
 export const EXPLORER = 'https://explore.qore.network';
@@ -20,14 +25,23 @@ export const isEvmHash = (hash: string) => /^0x[0-9a-fA-F]{64}$/.test(hash);
 export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : `${EXPLORER}/tx/${hash}`);
 export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}`;
 
-export const dianaChain = defineChain({
+// Plain chain literal, NOT viem's defineChain(): defineChain is a runtime
+// value import, so using it here pulled all of viem (and, through it, the
+// 706 kB qore chunk) into the boot bundle — every module imports config.
+// The literal is exactly defineChain's runtime result (formatters/fees/
+// serializers undefined, no .extend — nothing in the repo calls extend),
+// typed as Chain so a shape drift fails the build, not the deploy.
+export const dianaChain: Chain = {
   id: CHAIN_ID,
   name: 'QoreChain Diana Testnet',
   nativeCurrency: { name: 'QOR', symbol: 'QOR', decimals: 18 },
   rpcUrls: { default: { http: [EVM_RPC] } },
   blockExplorers: { default: { name: 'Qore Explorer', url: EXPLORER } },
   testnet: true,
-});
+  formatters: undefined,
+  fees: undefined,
+  serializers: undefined,
+};
 
 // Protocol limits (Coldread.sol constants, RECORDED from the shipped contract).
 export const LIMITS = {

@@ -20,7 +20,6 @@
 // clamp hid the live value permanently. The snapshot anchor was refreshed
 // to a fresh real read (10,952,050 at 2026-11-29T05:33:05Z) in the same fix.
 import { useEffect, useState } from 'react';
-import { latestBlock } from './chain';
 import { fetchHealth } from './api';
 import { displayBlock, SNAPSHOT } from './ledger';
 
@@ -37,6 +36,11 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
     let alive = true;
     const read = async () => {
       try {
+        // The chain reader is viem (the 706 kB qore chunk): dynamic-import
+        // it so the boot bundle — and every tab switch — never touches
+        // crypto code. The snapshot below is the honest display until it
+        // arrives, exactly as when the RPC is unreachable.
+        const { latestBlock } = await import('./chain');
         const b = await latestBlock();
         if (!alive) return;
         setLive(Number(b));
@@ -53,11 +57,22 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
         }
       }
     };
-    void read();
+    // First read off the critical path: the qore chunk parses after first
+    // paint, on idle (2 s cap), not during boot. The 30 s poll keeps the
+    // block advancing once the import is cached.
+    let idleId: number | undefined;
+    let fallbackId: number | undefined;
+    if (typeof requestIdleCallback !== 'undefined') {
+      idleId = requestIdleCallback(() => void read(), { timeout: 2000 });
+    } else {
+      fallbackId = window.setTimeout(() => void read(), 1500);
+    }
     const timer = setInterval(() => void read(), pollMs);
     return () => {
       alive = false;
       clearInterval(timer);
+      if (idleId !== undefined) cancelIdleCallback(idleId);
+      if (fallbackId !== undefined) clearTimeout(fallbackId);
     };
   }, [pollMs]);
   const shown = displayBlock(live, SNAPSHOT.chain.latestBlock ?? 0);

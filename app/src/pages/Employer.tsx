@@ -1,13 +1,16 @@
 // Employer page (plan §8.3): key load, panel setup checker, create job,
 // manage job, release inbox. "Create job" stays disabled until every
 // checker row is green. The page never broadcasts a KEM message.
+//
+// Crypto (viem / digests / seal / chain) is dynamic-imported inside the
+// two click handlers, never at module top: the employer page is on the
+// tab-switch path, and the boot bundle must not carry the 706 kB qore
+// chunk. The checker button already shows its own "Checking…" state while
+// the chunk loads on first use.
 import { useState } from 'react';
-import { keccak256, type Address, type Hex } from 'viem';
+import type { Address, Hex } from 'viem';
 import { LAB_JOB } from '../lib/ledger';
-import { digestCreate, paramsHash } from '../lib/digests';
-import { fetchKemKeyStatus } from '../lib/seal';
-import { keyStatus } from '../lib/chain';
-import { deployed } from '../lib/chain';
+import { deployed } from '../lib/config';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 import { requestReview } from '../components/SignReviewHost';
@@ -42,6 +45,8 @@ export function Employer() {
         ]);
         setMsg('Panel setup checker: all rows green (LAB demo keys). On a live job these rows read pqcKeyStatus, the KEM registry and the recipient cards from the chain.');
       } else {
+        const { keyStatus } = await import('../lib/chain');
+        const { fetchKemKeyStatus } = await import('../lib/seal');
         const out: CheckRow[] = [];
         for (const p of [...job.panel.map((x) => x.address), job.employer.address]) {
           const st = await keyStatus(p as Address);
@@ -79,6 +84,8 @@ export function Employer() {
       };
       const metaBytes = new TextEncoder().encode(JSON.stringify(meta));
       if (metaBytes.length > 8192) throw new Error('Meta is over the 8 KB limit.');
+      const { keccak256 } = await import('viem');
+      const { digestCreate, paramsHash } = await import('../lib/digests');
       const metaHash = keccak256(metaBytes);
       const p = {
         panel: job.panel.map((x) => x.address as Address),

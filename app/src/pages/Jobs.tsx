@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { fetchJobs } from '../lib/api';
-import { deployed } from '../lib/chain';
+import { deployed } from '../lib/config';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';

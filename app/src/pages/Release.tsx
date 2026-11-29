@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { listLocalApps, vaultKeyFor, type LocalApp } from '../lib/localApps';
 import { vaultGet } from '../lib/store';
-import { deployed } from '../lib/chain';
+import { deployed } from '../lib/config';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
 
