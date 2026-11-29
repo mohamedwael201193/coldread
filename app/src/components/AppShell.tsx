@@ -95,7 +95,13 @@ export function AppShell() {
               desktop sidebar shows it, the tab bar shows only tab labels.
               Compact live/snapshot block here; the footer carries the
               full label. */}
-            <span className="cr-mtop__net" title={blk.live ? 'Diana testnet · live block' : 'Diana testnet · recorded snapshot'}><i className="cr-dot" />Diana · {blk.block.toLocaleString('en-US')}</span>
+            {/* N-05 (J2 Round 5): the snapshot qualifier used to live ONLY in
+              the title tooltip — invisible on touch — while the live-green
+              dot always showed, so a recorded snapshot read as "live" on
+              mobile. Now the state is visible text, mirroring the desktop
+              sidebar: green dot + "· live" only when actually live, plain
+              "· snapshot" otherwise. Same shared useLiveBlock state. */}
+            <span className="cr-mtop__net" title={blk.live ? 'Diana testnet · live block' : 'Diana testnet · recorded snapshot'}>{blk.live ? <i className="cr-dot" /> : null}Diana · {blk.block.toLocaleString('en-US')}{blk.live ? ' · live' : ' · snapshot'}</span>
           </header>
           <nav className="cr-tabbar" aria-label="App" data-testid="tabbar">
             {TABS.map((t) => (
