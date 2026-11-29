@@ -1,9 +1,11 @@
 // Full LAB chain (plan §8.9): apply cold -> reviewer commit/reveal/sign ->
-// my applications -> withdraw -> crypto-shred. Runs serially in one browser
-// context so the LAB envelopes and vault survive between tests.
-// Also records every network request of the whole chain and proves no
-// secret (recovery words, master) ever left the browser.
-import { expect, test } from '@playwright/test';
+// my applications -> withdraw -> crypto-shred. Each test is SELF-CONTAINED:
+// Playwright gives every test a fresh browser context, so a test that needs
+// an application applies first in its own context (the old serial-shared
+// state assumption was wrong — the reviewer test timed out on an empty
+// reviewer page, 2026-11-29). Also records every network request of the
+// chain and proves no secret (recovery words, master) ever left the browser.
+import { expect, test, type Page } from '@playwright/test';
 import { collectErrors, expectClean, shot, type Collected } from './helpers';
 
 const Q1 = 'Open on the workbench, hold two seconds, then cut to the hands. Keep every shot under three seconds and end on the finished film, not on a logo.';
@@ -12,11 +14,66 @@ const NAME = 'Test Person';
 const CONTACT = 'test-person@example.invalid';
 
 let words: string[] = [];
-let appId = '';
 const requests: string[] = [];
 let collected: Collected;
 
+/** Full LAB apply in this test's own context. Returns the application id. */
+async function doApply(page: Page): Promise<string> {
+  await page.goto('/#/apply/lab-1');
+  await expect(page.getByTestId('apply-consent')).toBeVisible();
+  for (const label of ['I am 18 or older.', 'One application per person for this job.', 'I read what is public and who sees what.']) {
+    await page.getByLabel(label).check();
+  }
+  await page.getByRole('button', { name: 'Make my throwaway key' }).click();
+
+  // Recovery words: read the 24 displayed words, answer the 3-word quiz.
+  await expect(page.getByTestId('apply-words')).toBeVisible();
+  const items = await page.locator('.cr-words li').allTextContents();
+  expect(items.length).toBe(24);
+  words = items.map((t) => t.trim().split(/\s+/).pop()!);
+  expect(words.every((w) => /^[a-z]+$/.test(w))).toBe(true);
+  const quizLabels = await page.locator('.cr-quiz label').allTextContents();
+  for (let i = 0; i < quizLabels.length; i++) {
+    const n = Number(quizLabels[i].replace(/[^0-9]/g, ''));
+    await page.locator('.cr-quiz label').nth(i).locator('input').fill(words[n - 1]);
+  }
+  await page.getByRole('button', { name: 'Check my words' }).click();
+
+  await expect(page.getByTestId('apply-fund')).toBeVisible();
+  await expect(page.getByText('LAB demo keys (public BIP-39 test mnemonic)')).toBeVisible();
+  await page.getByRole('button', { name: 'Write my application' }).click();
+
+  await expect(page.getByTestId('apply-form')).toBeVisible();
+  await page.locator('[data-testid="apply-form"] textarea').nth(0).fill(Q1);
+  await page.locator('[data-testid="apply-form"] textarea').nth(1).fill(Q2);
+  await page.getByLabel('Name', { exact: true }).fill(NAME);
+  await page.getByLabel(/Contact \(email or handle/).fill(CONTACT);
+  await page.getByRole('button', { name: 'Review my application' }).click();
+
+  await expect(page.getByTestId('apply-review')).toBeVisible();
+  await expect(page.getByText('never public unless you release after the shortlist')).toBeVisible();
+  await shot(page, 'apply-review');
+  await page.getByRole('button', { name: 'Seal and submit' }).click();
+
+  // Sign-review sheet: read it, approve.
+  await expect(page.getByText('Review your application')).toBeVisible();
+  await expect(page.getByText('sealed to 3 reviewers, keys verified: yes (LAB demo keys)')).toBeVisible();
+  await page.getByRole('button', { name: 'Seal and issue LAB receipt' }).click();
+
+  await expect(page.getByTestId('apply-receipt')).toBeVisible();
+  const receiptText = await page.getByTestId('apply-receipt').innerText();
+  const m = receiptText.match(/0x[0-9a-f]{64}/);
+  expect(m, 'receipt carries an application id').toBeTruthy();
+  expect(receiptText).toContain('Skills envelope');
+  expect(receiptText).toContain('Identity ciphertext');
+  await shot(page, 'apply-receipt');
+  return m![0];
+}
+
 test.describe.serial('LAB chain', () => {
+  // Crypto-heavy chain (ML-KEM seal + ML-DSA sign + big chunk loads, slow
+  // on webkit): each test gets 5 minutes.
+  test.setTimeout(300_000);
   test.beforeEach(async ({ page }) => {
     collected = collectErrors(page);
     page.on('request', (r) => requests.push(`${r.method()} ${r.url()} ${(r.postData() ?? '').slice(0, 500)}`));
@@ -26,59 +83,11 @@ test.describe.serial('LAB chain', () => {
   });
 
   test('apply cold on the LAB job, seal and issue a receipt', async ({ page }) => {
-    await page.goto('/#/apply/lab-1');
-    await expect(page.getByTestId('apply-consent')).toBeVisible();
-    for (const label of ['I am 18 or older.', 'One application per person for this job.', 'I read what is public and who sees what.']) {
-      await page.getByLabel(label).check();
-    }
-    await page.getByRole('button', { name: 'Make my throwaway key' }).click();
-
-    // Recovery words: read the 24 displayed words, answer the 3-word quiz.
-    await expect(page.getByTestId('apply-words')).toBeVisible();
-    const items = await page.locator('.cr-words li').allTextContents();
-    expect(items.length).toBe(24);
-    words = items.map((t) => t.trim().split(/\s+/).pop()!);
-    expect(words.every((w) => /^[a-z]+$/.test(w))).toBe(true);
-    const quizLabels = await page.locator('.cr-quiz label').allTextContents();
-    for (let i = 0; i < quizLabels.length; i++) {
-      const n = Number(quizLabels[i].replace(/[^0-9]/g, ''));
-      await page.locator('.cr-quiz label').nth(i).locator('input').fill(words[n - 1]);
-    }
-    await page.getByRole('button', { name: 'Check my words' }).click();
-
-    await expect(page.getByTestId('apply-fund')).toBeVisible();
-    await expect(page.getByText('LAB demo keys (public BIP-39 test mnemonic)')).toBeVisible();
-    await page.getByRole('button', { name: 'Write my application' }).click();
-
-    await expect(page.getByTestId('apply-form')).toBeVisible();
-    await page.locator('[data-testid="apply-form"] textarea').nth(0).fill(Q1);
-    await page.locator('[data-testid="apply-form"] textarea').nth(1).fill(Q2);
-    await page.getByLabel('Name', { exact: true }).fill(NAME);
-    await page.getByLabel(/Contact \(email or handle/).fill(CONTACT);
-    await page.getByRole('button', { name: 'Review my application' }).click();
-
-    await expect(page.getByTestId('apply-review')).toBeVisible();
-    await expect(page.getByText('never public unless you release after the shortlist')).toBeVisible();
-    await shot(page, 'apply-review');
-    await page.getByRole('button', { name: 'Seal and submit' }).click();
-
-    // Sign-review sheet: read it, approve.
-    await expect(page.getByText('Review your application')).toBeVisible();
-    await expect(page.getByText('sealed to 3 reviewers, keys verified: yes (LAB demo keys)')).toBeVisible();
-    await page.getByRole('button', { name: 'Seal and issue LAB receipt' }).click();
-
-    await expect(page.getByTestId('apply-receipt')).toBeVisible();
-    const receiptText = await page.getByTestId('apply-receipt').innerText();
-    const m = receiptText.match(/0x[0-9a-f]{64}/);
-    expect(m, 'receipt carries an application id').toBeTruthy();
-    appId = m![0];
-    expect(receiptText).toContain('Skills envelope');
-    expect(receiptText).toContain('Identity ciphertext');
-    await shot(page, 'apply-receipt');
+    await doApply(page);
   });
 
   test('reviewer: two members commit, reveal, then sign the shortlist', async ({ page }) => {
-    expect(appId, 'apply test must run first').not.toBe('');
+    await doApply(page);
     await page.goto('/#/reviewer');
     await expect(page.getByTestId('reviewer-key')).toBeVisible();
 
@@ -109,6 +118,7 @@ test.describe.serial('LAB chain', () => {
   });
 
   test('my applications: receipt listed, backup found, release gated, withdraw + shred', async ({ page }) => {
+    const appId = await doApply(page);
     await page.goto('/#/me');
     await expect(page.getByTestId('me-page')).toBeVisible();
     const card = page.locator('.cr-jobcard', { hasText: appId.slice(0, 18) });
@@ -132,6 +142,7 @@ test.describe.serial('LAB chain', () => {
   });
 
   test('no secret left the browser during the whole chain', async ({ page }) => {
+    await doApply(page);
     expect(words.length).toBe(24);
     expect(requests.length, 'the chain made network requests').toBeGreaterThan(0);
     const bad: string[] = [];
