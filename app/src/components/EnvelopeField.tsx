@@ -18,14 +18,15 @@
 // holds one still frame under reduced motion, and pauses
 // off-screen. DPR capped.
 //
-// HOVER LIFT (J2 round 4, flap): the flap used to lift only on its own
-// slow automatic cycle, so hovering did nothing visible while the caption
-// implied it did. Hovering the canvas now adds up to +0.5 lift on top of
-// the automatic cycle (max 1.5x — beyond anything the cycle alone
-// reaches), eased in/out over ~140ms, so the flap visibly opens further
-// the moment the pointer arrives and settles back when it leaves. The
-// breathing clock still freezes while a byte is inspected, so the grid
-// stays put under the pointer.
+// HOVER LIFT (J2 round 4, flap; amplitude raised round 6): the flap used
+// to lift only on its own slow automatic cycle, so hovering did nothing
+// visible while the caption implied it did. Hovering the canvas now adds
+// its own opening on top of the automatic cycle — +0.18 rad tilt and +70
+// viewBox units of rise, eased in/out over ~140ms — so the flap opens
+// unmistakably further the moment the pointer arrives (seal ~60 device
+// px above the cycle peak at 1920px) and settles back when it leaves.
+// The breathing clock still freezes while a byte is inspected, so the
+// grid stays put under the pointer.
 //
 // ROUND 5 ROOT CAUSE (parent re-test 2026-11-29, live site): hover
 // produced NO lift in a real browser — before/after crops pixel-identical
@@ -45,6 +46,32 @@
 // `pointerenter` handler stays as belt-and-braces; `pointerleave` still
 // clears. Regression test: hero.spec.ts dispatches a pointermove with NO
 // pointerenter and asserts the flap lifts (fails 0.056% on the old code).
+//
+// ROUND 6 ROOT CAUSE (parent re-test 2026-11-29, live site, 4th round):
+// hover changed ZERO pixels in a real browser while Playwright probes
+// kept passing. Measured on HEAD f097876, preview build:
+//  (A) prefers-reduced-motion: `calm` gated the rAF loop off entirely,
+//  so under `prefers-reduced-motion: reduce` the canvas was one dead
+//  still frame — stepped hover changed 0.000% of pixels, the wax seal
+//  sat frozen at the same device row for minutes, while the byte label
+//  still updated (React state, not canvas). Any browser re-testing
+//  with reduced motion saw a dead envelope; Playwright's default
+//  no-preference context never did. Fix: the loop always runs; `calm`
+//  now suppresses only the autonomous motion (entrance + breathing),
+//  never the user-initiated hover redraw.
+//  (B) hover was event-only: a pointer that moved onto the canvas
+//  before the listeners attached left `hovering` false with no later
+//  event to correct it (round 5 fixed only the parked-mouse case where
+//  a pointermove DOES fire). Fix: the loop polls
+//  `canvas.matches(':hover')` every frame (mouse only).
+//  (C) HONEST LIMIT, not a fix: a pointer that NEVER moves after load
+//  fires no event and Chromium leaves `:hover` false — viewport resize
+//  and scroll do not recompute it, and no DOM API exposes a stationary
+//  pointer. One pixel of movement engages the lift (pinned by
+//  e2e/flap.test.ts "parked mouse"); zero movement cannot be detected
+//  by any code. The old "+0.5 lift" amplitude was also too small to
+//  tell apart from the cycle at a glance, so the hover opening is now
+//  its own larger term (see draw()).
 //
 // R2-03 (J2 Round 2): the loop used to be gated off under 639px, so the
 // mobile envelope was a dead still frame while the caption promised "Tap
@@ -150,12 +177,16 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       // so the grid never drifts under the pointer.
       const breath = calm ? 0 : (st.breathMs / 8000) % 1;
       const sc = 0.45 * (0.5 - 0.5 * Math.cos(breath * Math.PI * 2));
-      // Flap lift, 0..1 on the same cycle: at peak the flap group rises
-      // ~46 viewBox units and tilts ~7° around the top edge, then closes.
-      // Hover adds up to +0.5 on top (max 1.5): the flap opens further
-      // than the automatic cycle ever takes it, so the hover state is
-      // unmistakably different at any point in the cycle.
-      const lift = Math.min(1.5, sc / 0.45 + st.hoverLift * 0.5);
+      // Flap lift: the automatic cycle (0..1: at peak the flap group
+      // rises ~46 viewBox units and tilts ~7° around the top edge, then
+      // closes) PLUS the hover lift, kept as separate terms. Round 6:
+      // the old combined "+0.5 lift" read as no change at all in a real
+      // browser — the hover opening must be unmistakably larger than
+      // anything the cycle alone reaches, so hover adds its own +0.18
+      // rad and +70 units on top of the cycle (seal ~60 device px above
+      // the cycle peak at 1920px).
+      const cycleLift = sc / 0.45; // 0..1
+      const hoverLift = st.hoverLift; // 0..1, eased in/out over ~140ms
       const hover = st.hover;
       ctx.clearRect(0, 0, W, H);
       // Envelope outline (hairline).
@@ -170,8 +201,8 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       // stays put, so the opening reads as an opening, not a drift.
       ctx.save();
       ctx.translate(flapTip.x, body.y);
-      ctx.rotate(-lift * 0.12);
-      ctx.translate(0, -lift * 46);
+      ctx.rotate(-(cycleLift * 0.12 + hoverLift * 0.18));
+      ctx.translate(0, -(cycleLift * 46 + hoverLift * 70));
       ctx.translate(-flapTip.x, -body.y);
       ctx.beginPath();
       ctx.moveTo(body.x, body.y);
@@ -209,9 +240,13 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
         const fy = c.y + (c.dy * 0.9 - 60) * (1 - fly);
         // The breathing disperses the cells from the envelope centre and
         // lifts them slightly — the flap's cells ride the flap: they rise
-        // with it and spread sideways as it opens, then settle back.
-        const lx = c.flap ? (c.x - flapTip.x) * lift * 0.18 : 0;
-        const ly = c.flap ? lift * 70 : 0;
+        // with it and spread sideways as it opens, then settle back. The
+        // rise is weighted by depth below the top edge, so cells near the
+        // hinge (which barely move when the rigid flap rotates) stay put
+        // instead of flying off the top of the canvas at full hover lift.
+        const depth = (c.y - body.y) / (flapTip.y - body.y);
+        const lx = c.flap ? (c.x - flapTip.x) * (cycleLift * 0.18 + hoverLift * 0.30) : 0;
+        const ly = c.flap ? depth * (cycleLift * 70 + hoverLift * 55) : 0;
         const sx = fx + c.dx * sc * 1.15 + lx;
         const sy = fy + c.dy * sc * 1.15 - sc * 30 - ly;
         const a = 0.25 + fly * 0.75;
@@ -239,11 +274,19 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       // freeze it while a byte is inspected or the motion is paused.
       const dt = Math.min(100, now - (st.prev || now));
       st.prev = now;
+      // Round 6: hover is POLLED every frame, not only event-driven. A
+      // pointer that moved onto the canvas before these listeners
+      // attached fires no pointerenter/pointermove for us, but the
+      // canvas still matches :hover — without this poll `hovering`
+      // stayed false forever in that load race. Touch is excluded: on
+      // coarse pointers :hover can stick after a tap, and taps manage
+      // `hovering` themselves (pointerdown/pointerup).
+      if (!touch && cv.matches(':hover')) st.hovering = true;
       // Hover lift eases toward its target (~140ms) independently of the
       // breathing clock, so it also works while motion is paused.
       const hoverTarget = st.hovering ? 1 : 0;
       st.hoverLift += (hoverTarget - st.hoverLift) * Math.min(1, dt / 140);
-      if ((now - st.start) >= 1100 && st.hover < 0 && !pausedRef.current) st.breathMs += dt;
+      if (!calm && (now - st.start) >= 1100 && st.hover < 0 && !pausedRef.current) st.breathMs += dt;
       draw(now);
     };
 
@@ -301,7 +344,16 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     resize();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(cv);
-    if (!calm) raf = requestAnimationFrame(loop);
+    // Round 6: the loop ALWAYS runs — reduced motion used to gate it off
+    // entirely (`if (!calm)`), so under `prefers-reduced-motion: reduce`
+    // the canvas was one dead still frame and hover could never lift the
+    // flap (measured 0.000% pixel change on hover, seal frozen, while the
+    // byte-inspect label still updated — the parent's round-6 report).
+    // Reduced motion still suppresses the AUTONOMOUS motion (the entrance
+    // is settled via `t = 1` and the breathing clock never advances —
+    // see `calm` in draw/loop), but hover is user-initiated feedback,
+    // not ambient animation, so the loop must run to ease it and redraw.
+    raf = requestAnimationFrame(loop);
     // Inspect handlers attach always (R2-03): hover on desktop, tap on
     // touch. The loop alone never fires them.
     cv.addEventListener('pointermove', move, { passive: true });
