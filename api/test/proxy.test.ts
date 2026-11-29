@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { forwardRest, forwardRpc, restAllowed, rpcMethodAllowed } from "../src/proxy.js";
 
 describe("proxy allowlist", () => {
@@ -25,5 +25,22 @@ describe("proxy allowlist", () => {
   it("refuses a non-allowlisted REST prefix without touching the network", async () => {
     const res = await forwardRest("/admin/keys");
     expect(res.status).toBe(403);
+  });
+});
+
+describe("proxy tx lookup", () => {
+  it("allows the Comet tx method, routes it to the Comet host and keeps tx_search refused", async () => {
+    expect(rpcMethodAllowed("tx")).toBe(true);
+    expect(rpcMethodAllowed("tx_search")).toBe(false);
+    const urls: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (u: unknown) => { urls.push(String(u)); return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { status: 200 }); }) as unknown as typeof fetch;
+    try {
+      await forwardRpc({ jsonrpc: "2.0", id: 1, method: "tx", params: { hash: "AA" } });
+      const refused = await forwardRpc({ jsonrpc: "2.0", id: 2, method: "tx_search", params: {} });
+      expect(refused.status).toBe(403);
+    } finally { globalThis.fetch = real; }
+    expect(urls.length).toBe(1);
+    expect(urls[0]).toContain("rpc-testnet.qore.host");
   });
 });

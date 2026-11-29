@@ -18,6 +18,7 @@ export const ALLOWED_RPC_METHODS = new Set([
   "broadcast_tx_sync",
   "broadcast_tx_async",
   "broadcast_tx_commit",
+  "tx", // StargateClient.broadcastTx polls the tx by hash until it is included
   "abci_query",
   "health",
   "status",
@@ -50,7 +51,7 @@ export async function forwardRpc(payload: unknown): Promise<{ status: number; bo
   if (!body || typeof body.method !== "string" || !rpcMethodAllowed(body.method)) {
     return { status: 403, body: { error: { code: "MethodNotAllowed", message: "rpc method not allowlisted" } } };
   }
-  const isComet = body.method.startsWith("broadcast_tx") || body.method.startsWith("abci_") || body.method === "status" || body.method === "health";
+  const isComet = body.method.startsWith("broadcast_tx") || body.method.startsWith("abci_") || body.method === "status" || body.method === "health" || body.method === "tx";
   const url = isComet ? config.cometRpc : config.evmRpc;
   const res = await fetch(url, {
     method: "POST",
