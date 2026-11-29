@@ -121,7 +121,7 @@ export async function fetchJobs(): Promise<JobSummary[]> {
   const { JOB_STATE } = await import('./contract');
   const last = Number(await nextJobId()); // the counter holds the last job id created
   const out: JobSummary[] = [];
-  for (let id = 1; id <= last; id++) {
+  for (let id = Math.max(1, last - 19); id <= last; id++) { // newest 20 jobs at most
     const { job: raw, state } = await readJob(BigInt(id));
     // viem returns the getJob struct as a named object; fall back to tuple order.
     const job = raw as unknown as Record<string, number | bigint> & ArrayLike<number | bigint>;
@@ -129,7 +129,7 @@ export async function fetchJobs(): Promise<JobSummary[]> {
     out.push({
       jobId: String(id),
       label: 'ON-CHAIN',
-      title: `On-chain job #${id}`,
+      title: id === 1 ? 'LAB demo job #1 (on chain)' : `On-chain job #${id}`,
       state: JOB_STATE[state] ?? 'Unknown',
       n: f('n', 3),
       k: f('k', 4),
