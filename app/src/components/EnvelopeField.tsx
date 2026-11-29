@@ -18,6 +18,15 @@
 // holds one still frame under reduced motion, and pauses
 // off-screen. DPR capped.
 //
+// HOVER LIFT (J2 round 4, flap): the flap used to lift only on its own
+// slow automatic cycle, so hovering did nothing visible while the caption
+// implied it did. Hovering the canvas now adds up to +0.5 lift on top of
+// the automatic cycle (max 1.5x — beyond anything the cycle alone
+// reaches), eased in/out over ~140ms, so the flap visibly opens further
+// the moment the pointer arrives and settles back when it leaves. The
+// breathing clock still freezes while a byte is inspected, so the grid
+// stays put under the pointer.
+//
 // R2-03 (J2 Round 2): the loop used to be gated off under 639px, so the
 // mobile envelope was a dead still frame while the caption promised "Tap
 // the envelope to inspect a byte" — an instructed action that could not
@@ -37,7 +46,7 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
   const ref = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused ?? false);
   pausedRef.current = paused ?? false;
-  const stateRef = useRef({ hover: -1, start: 0, breathMs: 0, prev: 0 });
+  const stateRef = useRef({ hover: -1, start: 0, breathMs: 0, prev: 0, hovering: false, hoverLift: 0 });
 
   useEffect(() => {
     const cvEl = ref.current;
@@ -124,7 +133,10 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       const sc = 0.45 * (0.5 - 0.5 * Math.cos(breath * Math.PI * 2));
       // Flap lift, 0..1 on the same cycle: at peak the flap group rises
       // ~46 viewBox units and tilts ~7° around the top edge, then closes.
-      const lift = sc / 0.45;
+      // Hover adds up to +0.5 on top (max 1.5): the flap opens further
+      // than the automatic cycle ever takes it, so the hover state is
+      // unmistakably different at any point in the cycle.
+      const lift = Math.min(1.5, sc / 0.45 + st.hoverLift * 0.5);
       const hover = st.hover;
       ctx.clearRect(0, 0, W, H);
       // Envelope outline (hairline).
@@ -208,6 +220,10 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       // freeze it while a byte is inspected or the motion is paused.
       const dt = Math.min(100, now - (st.prev || now));
       st.prev = now;
+      // Hover lift eases toward its target (~140ms) independently of the
+      // breathing clock, so it also works while motion is paused.
+      const hoverTarget = st.hovering ? 1 : 0;
+      st.hoverLift += (hoverTarget - st.hoverLift) * Math.min(1, dt / 140);
       if ((now - st.start) >= 1100 && st.hover < 0 && !pausedRef.current) st.breathMs += dt;
       draw(now);
     };
@@ -237,13 +253,20 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     // it on touch screens, and `pointermove` alone never fires for a tap.
     // Repaints immediately so the highlight shows even on the first frame.
     const tap = (e: PointerEvent) => {
+      // A tap is a hover on touch: lift the flap while the finger is down.
+      st.hovering = true;
       const idx = pick(e);
       if (idx < 0) return;
       st.hover = idx;
       if (onInspect) onInspect(idx, bytes[idx].toString(16).padStart(2, '0'));
       draw(performance.now());
     };
-    const leave = () => { st.hover = -1; };
+    const leave = () => { st.hover = -1; st.hovering = false; };
+    // Hover lift: the pointer arriving anywhere on the canvas lifts the
+    // flap; leaving settles it back. Touch clears on pointerup (a tap
+    // lifts only while the finger is down); a mouse clears on leave.
+    const enter = () => { st.hovering = true; };
+    const up = (e: PointerEvent) => { if (e.pointerType !== 'mouse') st.hovering = false; };
 
     const parent = cv.parentElement;
     const ro = parent ? new ResizeObserver(resize) : null;
@@ -257,11 +280,17 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     cv.addEventListener('pointermove', move, { passive: true });
     cv.addEventListener('pointerdown', tap);
     cv.addEventListener('pointerleave', leave);
+    cv.addEventListener('pointerenter', enter);
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
     return () => {
       cancelAnimationFrame(raf); ro?.disconnect(); io.disconnect();
       cv.removeEventListener('pointermove', move);
       cv.removeEventListener('pointerdown', tap);
       cv.removeEventListener('pointerleave', leave);
+      cv.removeEventListener('pointerenter', enter);
+      cv.removeEventListener('pointerup', up);
+      cv.removeEventListener('pointercancel', up);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bytes]);
