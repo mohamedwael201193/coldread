@@ -8,13 +8,13 @@ import { toFunctionSelector } from "viem";
 describe("tx allowlist", () => {
   it("allows exactly the 9 protocol selectors", () => {
     expect(SELECTOR_TO_FUNCTION.size).toBe(9);
-    for (const name of ["createJob", "apply", "withdraw", "commitScores", "revealScores", "commitShortlist", "release", "ackRelease", "markExpired"]) {
+    for (const name of ["createJob", "submitApplication", "withdraw", "commitScores", "revealScores", "commitShortlist", "release", "ackRelease", "markExpired"]) {
       expect([...SELECTOR_TO_FUNCTION.values()]).toContain(name);
     }
   });
-  it("accepts a real apply selector and refuses anything else", () => {
-    const applySel = toFunctionSelector("apply(uint64,address,bytes,bytes,bytes32,uint64,bytes)");
-    expect(allowedFunction(`${applySel}00`.padEnd(10 + 64, "0") as `0x${string}`)).toBe("apply");
+  it("accepts a real submitApplication selector and refuses anything else", () => {
+    const applySel = toFunctionSelector("submitApplication(uint64,address,bytes,bytes,bytes32,uint64,bytes)");
+    expect(allowedFunction(`${applySel}00`.padEnd(10 + 64, "0") as `0x${string}`)).toBe("submitApplication");
     expect(allowedFunction("0xdeadbeef")).toBeNull();
     expect(allowedFunction("0x")).toBeNull();
     expect(allowedFunction("0xa9059cbb" as never)).toBeNull(); // ERC20 transfer

@@ -5,15 +5,18 @@
 // computed locally in digests.ts (parity-tested).
 import { parseAbi, type Abi } from 'viem';
 
-// NOTE: viem's type-level ABI parser rejects the function name `apply`
-// (proven by probe: `apply2` and `call` pass, `apply` fails at position 0),
-// so the signatures are typed as string[] and parsed at runtime only.
-// Runtime parsing was verified live (node probe, all signatures OK).
+// NOTE: the contract's function is `submitApplication`, not `apply`
+// (`apply` is a reserved keyword in solc 0.8.28 and does not compile).
+// An earlier draft listed `apply` here; viem's type-level ABI parser also
+// rejects that name, which is why the signatures are typed as string[] and
+// parsed at runtime only. Runtime parsing was verified live (node probe,
+// all signatures OK). The `jobs`/`apps` getters do not exist (those mappings
+// are internal); use `getJob`/`getApp`.
 const SIGNATURES: string[] = [
   'function precompiles() view returns (address verifyPrecompile, address keysPrecompile)',
   'function stateOf(uint64 jobId) view returns (uint8)',
   'function createJob((address employer, address[] panel, bytes32[] panelKemHash, bytes32 employerKemHash, uint8 threshold, uint8 maxShortlist, uint16 minApplicants, uint16 maxApplications, uint64 applyDeadline, uint64 scoreCommitWindow, uint64 reviewDeadline, uint64 revealWindow, bytes32 metaHash, address panelMultisig, uint256 nonce, uint64 sigDeadline) p, bytes meta, bytes employerSig) returns (uint64 jobId)',
-  'function apply(uint64 jobId, address applicant, bytes skillsEnvelope, bytes identityCt, bytes32 kCommit, uint64 sigDeadline, bytes sig) returns (bytes32 appId)',
+  'function submitApplication(uint64 jobId, address applicant, bytes skillsEnvelope, bytes identityCt, bytes32 kCommit, uint64 sigDeadline, bytes sig) returns (bytes32 appId)',
   'function withdraw(bytes32 appId, uint64 sigDeadline, bytes sig)',
   'function commitScores(uint64 jobId, uint8 memberIdx, bytes32 commitHash, uint64 sigDeadline, bytes sig)',
   'function revealScores(uint64 jobId, uint8 memberIdx, bytes doc, bytes32 salt)',
@@ -37,8 +40,7 @@ const SIGNATURES: string[] = [
   'function digestShortlist(uint64 jobId, uint16 activeCount, bytes32 appIdsHash, bytes32 scoresRoot, uint64 sigDeadline) view returns (bytes32)',
   'function digestRelease(bytes32 appId, bytes32 kCommit, bytes32 envHash, uint64 sigDeadline) view returns (bytes32)',
   'function digestAck(bytes32 appId, bytes32 envHash, uint8 signerIdx, bool ok, uint64 sigDeadline) view returns (bytes32)',
-  'function jobs(uint64 jobId) view returns (address employer, bytes32 employerPkHash, bytes32 employerKemHash, uint8 n, uint8 k, uint8 maxShortlist, uint16 minApplicants, uint16 maxApplications, uint64 applyDeadline, uint64 scoreCommitWindow, uint64 reviewDeadline, uint64 revealWindow, bytes32 metaHash, address panelMultisig, uint64 createdBlock, uint16 applicationCount, uint16 activeCount, uint8 shortlistCount, uint8 commitCount, uint8 revealCount, bool committed, uint64 committedBlock, uint64 committedAt, uint64 revealDeadline, bytes32 shortlistHash, bool expiredMarked)',
-  'function apps(bytes32 appId) view returns (address applicant, uint64 jobId, bytes32 skillsHash, bytes32 identityHash, bytes32 kCommit, uint64 appliedBlock, uint64 appliedAt, uint8 status, bytes32 envHash, uint64 releasedBlock, uint64 releasedAt)',
+  'function acks(bytes32 appId, uint8 signerIdx) view returns (uint8)',
   'function employerNonce(address employer) view returns (uint256)',
   'function nextJobId() view returns (uint64)',
   'event JobCreated(uint64 indexed jobId, address indexed employer, address[] panel, uint8 threshold, uint8 maxShortlist, uint16 minApplicants, uint16 maxApplications, uint64 applyDeadline, uint64 scoreCommitWindow, uint64 reviewDeadline, uint64 revealWindow, bytes32 metaHash, bytes32[] panelKemHash, bytes32 employerKemHash, bytes32[] panelPkHash, bytes32 employerPkHash, address panelMultisig, uint64 atBlock, bytes meta)',

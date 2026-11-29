@@ -5,7 +5,7 @@ import { toFunctionSelector, type Hex } from "viem";
 
 export const ALLOWED_FUNCTIONS = [
   "createJob((address,address[],bytes32[],bytes32,uint8,uint8,uint16,uint16,uint64,uint64,uint64,uint64,bytes32,address,uint256,uint64),bytes,bytes)",
-  "apply(uint64,address,bytes,bytes,bytes32,uint64,bytes)",
+  "submitApplication(uint64,address,bytes,bytes,bytes32,uint64,bytes)",
   "withdraw(bytes32,uint64,bytes)",
   "commitScores(uint64,uint8,bytes32,uint64,bytes)",
   "revealScores(uint64,uint8,bytes,bytes32)",
@@ -17,7 +17,7 @@ export const ALLOWED_FUNCTIONS = [
 
 export type AllowedFunctionName =
   | "createJob"
-  | "apply"
+  | "submitApplication"
   | "withdraw"
   | "commitScores"
   | "revealScores"
@@ -46,7 +46,7 @@ export function allowedFunction(data: Hex): AllowedFunctionName | null {
  * Gas is floored at 50% of the limit on Diana, so caps stay near estimate. */
 export const GAS_CAPS: Record<AllowedFunctionName, number> = {
   createJob: 2_500_000,
-  apply: 2_500_000,
+  submitApplication: 2_500_000,
   withdraw: 1_500_000,
   commitScores: 1_500_000,
   revealScores: 2_000_000,

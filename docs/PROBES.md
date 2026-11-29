@@ -147,3 +147,14 @@ built at deploy time, so the delta does not affect MATCH).
   not registered KEM keys — same pattern as the test fixtures. The contract
   only checks non-zero + distinct + != employer. Real ML-KEM-1024
   registration (PR-08) is a separate step for the real job.
+- **ABI is generated from the build artifact (2026-11-29).**
+  `contracts/script/export-abi.mjs` regenerates `api/src/abi.ts` (+
+  `contracts/deployments/abi.json`) from `out/Coldread.sol/Coldread.json`;
+  `scripts/export-abi.mjs` re-exports it to `tools/lib/abi.json`. The
+  previous hand-written ABI was stale (`apply` instead of
+  `submitApplication`; missing `getJob`/`getApp`/`employerNonce`/`nextJobId`/
+  `acks`/`paramsHashOf`) and the relayer allowlist (`api/src/txAllow.ts`,
+  `api/ops/gas.json`, `api/test/txAllow.test.ts`) used the wrong name too —
+  all fixed and verified (api ABI == build ABI; txAllow 4/4, digests 11,
+  chain 6 green). The digest tag `coldread/apply/v1` is NOT the function
+  name and is unchanged.
