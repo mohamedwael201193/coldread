@@ -320,6 +320,9 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 /* App shell */
 .cr-shell { display: flex; min-height: 100vh; }
 .cr-shell.is-mobile { flex-direction: column; padding-top: 56px; padding-bottom: 64px; }
+/* R2-05: the main column — page + footer stacked, footer spanning the
+ * column below the page. */
+.cr-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cr-side { width: 256px; flex: none; border-right: 1px solid var(--cr-line); padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100vh; background: var(--cr-bg); }
 .cr-side.is-collapsed { width: 76px; }
 .cr-side.is-collapsed .cr-side__label, .cr-side.is-collapsed .cr-side__status, .cr-side.is-collapsed .cr-side__brand span { display: none; }
@@ -333,7 +336,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-side__status { font-size: 12px; color: var(--cr-muted); display: flex; flex-direction: column; gap: 4px; padding: 12px 8px 0; }
 .cr-mtop { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: rgba(247, 243, 234, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--cr-line); }
 .cr-mtop__brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 20px; color: var(--cr-ink); text-decoration: none; }
-.cr-mtop__net { font-size: 12px; color: var(--cr-muted); display: flex; gap: 6px; align-items: center; }
+.cr-mtop__net { font-size: 12px; color: var(--cr-muted); display: flex; gap: 6px; align-items: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 /* F-12: the mobile tab bar carries all 7 sections (was 5 — Proof and Lab
  * were reachable on mobile only via in-page links). */
 .cr-tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(7, 1fr); background: var(--cr-surface); border-top: 1px solid var(--cr-line); padding-bottom: env(safe-area-inset-bottom); }

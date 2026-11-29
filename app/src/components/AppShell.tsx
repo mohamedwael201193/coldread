@@ -5,6 +5,7 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Footer } from './Footer';
 import { SNAPSHOT } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
 
@@ -84,7 +85,11 @@ export function AppShell() {
         <>
           <header className="cr-mtop" data-testid="mobile-top">
             <Link to="/" className="cr-mtop__brand">Coldread</Link>
-            <span className="cr-mtop__net"><i className="cr-dot" />Diana</span>
+            {/* R2-09: the block label was absent on mobile app pages — the
+              desktop sidebar shows it, the tab bar shows only tab labels.
+              Compact live/snapshot block here; the footer carries the
+              full label. */}
+            <span className="cr-mtop__net" title={blk.live ? 'Diana testnet · live block' : 'Diana testnet · recorded snapshot'}><i className="cr-dot" />Diana · {blk.block.toLocaleString('en-US')}</span>
           </header>
           <nav className="cr-tabbar" aria-label="App" data-testid="tabbar">
             {TABS.map((t) => (
@@ -95,7 +100,13 @@ export function AppShell() {
           </nav>
         </>
       )}
-      <main className="cr-main" id="main"><Outlet /></main>
+      {/* R2-05: app pages had no footer at all. The footer spans the main
+        column below the page; the shell's mobile bottom padding keeps the
+        fixed tab bar from covering it. */}
+      <div className="cr-content">
+        <main className="cr-main" id="main"><Outlet /></main>
+        <Footer block={blk.block} live={blk.live} />
+      </div>
     </div>
   );
 }

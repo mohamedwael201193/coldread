@@ -99,6 +99,21 @@ test.describe('shell', () => {
     await expect(page.getByTestId('hero')).toBeVisible();
     expectClean(c);
   });
+
+  test('app pages carry the footer; mobile top bar shows the block (R2-05, R2-09)', async ({ page }) => {
+    const c = collectErrors(page);
+    await page.goto('/jobs');
+    const footer = page.locator('footer');
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'Status' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /Contact/ })).toBeVisible();
+    await expect(footer).toContainText(/Diana testnet · chain 9800 · (snapshot )?block [\d,]+/);
+    if (isMobile()) {
+      await expect(page.getByTestId('mobile-top')).toContainText(/Diana · [\d,]+/);
+    }
+    await shot(page, 'click-app-footer');
+    expectClean(c);
+  });
 });
 
 test.describe('landing', () => {
