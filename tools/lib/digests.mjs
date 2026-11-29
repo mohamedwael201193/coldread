@@ -4,26 +4,26 @@ var __esm = (fn, res) => function __init() {
   return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
 
-// api/node_modules/viem/_esm/utils/data/size.js
+// node_modules/viem/_esm/utils/data/size.js
 function size(value) {
   if (typeof value === "string" && value.startsWith("0x"))
     return Math.ceil((value.length - 2) / 2);
   return value.length;
 }
 var init_size = __esm({
-  "api/node_modules/viem/_esm/utils/data/size.js"() {
+  "node_modules/viem/_esm/utils/data/size.js"() {
   }
 });
 
-// api/node_modules/viem/_esm/errors/version.js
+// node_modules/viem/_esm/errors/version.js
 var version;
 var init_version = __esm({
-  "api/node_modules/viem/_esm/errors/version.js"() {
+  "node_modules/viem/_esm/errors/version.js"() {
     version = "2.58.8";
   }
 });
 
-// api/node_modules/viem/_esm/errors/base.js
+// node_modules/viem/_esm/errors/base.js
 function walk(err, fn) {
   if (fn?.(err))
     return err;
@@ -33,7 +33,7 @@ function walk(err, fn) {
 }
 var errorConfig, BaseError;
 var init_base = __esm({
-  "api/node_modules/viem/_esm/errors/base.js"() {
+  "node_modules/viem/_esm/errors/base.js"() {
     init_version();
     errorConfig = {
       getDocsUrl: ({ docsBaseUrl, docsPath = "", docsSlug }) => docsPath ? `${docsBaseUrl ?? "https://viem.sh"}${docsPath}${docsSlug ? `#${docsSlug}` : ""}` : void 0,
@@ -83,10 +83,10 @@ var init_base = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/errors/abi.js
+// node_modules/viem/_esm/errors/abi.js
 var AbiEncodingArrayLengthMismatchError, AbiEncodingBytesSizeMismatchError, AbiEncodingLengthMismatchError, BytesSizeMismatchError, InvalidAbiEncodingTypeError, InvalidArrayError, UnsupportedPackedAbiType;
 var init_abi = __esm({
-  "api/node_modules/viem/_esm/errors/abi.js"() {
+  "node_modules/viem/_esm/errors/abi.js"() {
     init_size();
     init_base();
     AbiEncodingArrayLengthMismatchError = class extends BaseError {
@@ -144,7 +144,7 @@ var init_abi = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/data/isHex.js
+// node_modules/viem/_esm/utils/data/isHex.js
 function isHex(value, { even = false, strict = true } = {}) {
   if (!value)
     return false;
@@ -155,14 +155,14 @@ function isHex(value, { even = false, strict = true } = {}) {
   return strict ? /^0x[0-9a-fA-F]*$/.test(value) : value.startsWith("0x");
 }
 var init_isHex = __esm({
-  "api/node_modules/viem/_esm/utils/data/isHex.js"() {
+  "node_modules/viem/_esm/utils/data/isHex.js"() {
   }
 });
 
-// api/node_modules/viem/_esm/errors/data.js
+// node_modules/viem/_esm/errors/data.js
 var SizeExceedsPaddingSizeError;
 var init_data = __esm({
-  "api/node_modules/viem/_esm/errors/data.js"() {
+  "node_modules/viem/_esm/errors/data.js"() {
     init_base();
     SizeExceedsPaddingSizeError = class extends BaseError {
       constructor({ size: size2, targetSize, type }) {
@@ -172,7 +172,7 @@ var init_data = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/data/pad.js
+// node_modules/viem/_esm/utils/data/pad.js
 function pad(hexOrBytes, { dir, size: size2 = 32 } = {}) {
   if (typeof hexOrBytes === "string")
     return padHex(hexOrBytes, { dir, size: size2 });
@@ -212,15 +212,15 @@ function padBytes(bytes, { dir, size: size2 = 32 } = {}) {
   return paddedBytes;
 }
 var init_pad = __esm({
-  "api/node_modules/viem/_esm/utils/data/pad.js"() {
+  "node_modules/viem/_esm/utils/data/pad.js"() {
     init_data();
   }
 });
 
-// api/node_modules/viem/_esm/errors/encoding.js
+// node_modules/viem/_esm/errors/encoding.js
 var IntegerOutOfRangeError, SizeOverflowError;
 var init_encoding = __esm({
-  "api/node_modules/viem/_esm/errors/encoding.js"() {
+  "node_modules/viem/_esm/errors/encoding.js"() {
     init_base();
     IntegerOutOfRangeError = class extends BaseError {
       constructor({ max, min, signed, size: size2, value }) {
@@ -235,7 +235,7 @@ var init_encoding = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/encoding/fromHex.js
+// node_modules/viem/_esm/utils/encoding/fromHex.js
 function assertSize(hexOrBytes, { size: size2 }) {
   if (size(hexOrBytes) > size2)
     throw new SizeOverflowError({
@@ -244,13 +244,13 @@ function assertSize(hexOrBytes, { size: size2 }) {
     });
 }
 var init_fromHex = __esm({
-  "api/node_modules/viem/_esm/utils/encoding/fromHex.js"() {
+  "node_modules/viem/_esm/utils/encoding/fromHex.js"() {
     init_encoding();
     init_size();
   }
 });
 
-// api/node_modules/viem/_esm/utils/encoding/toHex.js
+// node_modules/viem/_esm/utils/encoding/toHex.js
 function toHex(value, opts = {}) {
   if (typeof value === "number" || typeof value === "bigint")
     return numberToHex(value, opts);
@@ -324,7 +324,7 @@ function stringToHex(value_, opts = {}) {
 }
 var hexes, nativeToHex;
 var init_toHex = __esm({
-  "api/node_modules/viem/_esm/utils/encoding/toHex.js"() {
+  "node_modules/viem/_esm/utils/encoding/toHex.js"() {
     init_encoding();
     init_pad();
     init_fromHex();
@@ -334,7 +334,7 @@ var init_toHex = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/encoding/toBytes.js
+// node_modules/viem/_esm/utils/encoding/toBytes.js
 function toBytes(value, opts = {}) {
   if (typeof value === "number" || typeof value === "bigint")
     return numberToBytes(value, opts);
@@ -447,7 +447,7 @@ function stringToBytes(value, opts = {}) {
 }
 var encoder, nibbles, charCodeMap;
 var init_toBytes = __esm({
-  "api/node_modules/viem/_esm/utils/encoding/toBytes.js"() {
+  "node_modules/viem/_esm/utils/encoding/toBytes.js"() {
     init_base();
     init_isHex();
     init_pad();
@@ -473,7 +473,7 @@ var init_toBytes = __esm({
   }
 });
 
-// api/node_modules/viem/node_modules/@noble/hashes/esm/_u64.js
+// node_modules/viem/node_modules/@noble/hashes/esm/_u64.js
 function fromBig(n, le = false) {
   if (le)
     return { h: Number(n & U32_MASK64), l: Number(n >> _32n & U32_MASK64) };
@@ -491,7 +491,7 @@ function split(lst, le = false) {
 }
 var U32_MASK64, _32n, rotlSH, rotlSL, rotlBH, rotlBL;
 var init_u64 = __esm({
-  "api/node_modules/viem/node_modules/@noble/hashes/esm/_u64.js"() {
+  "node_modules/viem/node_modules/@noble/hashes/esm/_u64.js"() {
     U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
     _32n = /* @__PURE__ */ BigInt(32);
     rotlSH = (h, l, s) => h << s | l >>> 32 - s;
@@ -501,7 +501,7 @@ var init_u64 = __esm({
   }
 });
 
-// api/node_modules/viem/node_modules/@noble/hashes/esm/utils.js
+// node_modules/viem/node_modules/@noble/hashes/esm/utils.js
 function isBytes(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
 }
@@ -566,7 +566,7 @@ function createHasher(hashCons) {
 }
 var isLE, swap32IfBE, Hash;
 var init_utils = __esm({
-  "api/node_modules/viem/node_modules/@noble/hashes/esm/utils.js"() {
+  "node_modules/viem/node_modules/@noble/hashes/esm/utils.js"() {
     isLE = /* @__PURE__ */ (() => new Uint8Array(new Uint32Array([287454020]).buffer)[0] === 68)();
     swap32IfBE = isLE ? (u) => u : byteSwap32;
     Hash = class {
@@ -574,7 +574,7 @@ var init_utils = __esm({
   }
 });
 
-// api/node_modules/viem/node_modules/@noble/hashes/esm/sha3.js
+// node_modules/viem/node_modules/@noble/hashes/esm/sha3.js
 function keccakP(s, rounds = 24) {
   const B = new Uint32Array(5 * 2);
   for (let round = 24 - rounds; round < 24; round++) {
@@ -617,7 +617,7 @@ function keccakP(s, rounds = 24) {
 }
 var _0n, _1n, _2n, _7n, _256n, _0x71n, SHA3_PI, SHA3_ROTL, _SHA3_IOTA, IOTAS, SHA3_IOTA_H, SHA3_IOTA_L, rotlH, rotlL, Keccak, gen, keccak_256;
 var init_sha3 = __esm({
-  "api/node_modules/viem/node_modules/@noble/hashes/esm/sha3.js"() {
+  "node_modules/viem/node_modules/@noble/hashes/esm/sha3.js"() {
     init_u64();
     init_utils();
     _0n = BigInt(0);
@@ -762,7 +762,7 @@ var init_sha3 = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/hash/keccak256.js
+// node_modules/viem/_esm/utils/hash/keccak256.js
 function keccak256(value, to_) {
   const to = to_ || "hex";
   const bytes = keccak_256(isHex(value, { strict: false }) ? toBytes(value) : value);
@@ -771,7 +771,7 @@ function keccak256(value, to_) {
   return toHex(bytes);
 }
 var init_keccak256 = __esm({
-  "api/node_modules/viem/_esm/utils/hash/keccak256.js"() {
+  "node_modules/viem/_esm/utils/hash/keccak256.js"() {
     init_sha3();
     init_isHex();
     init_toBytes();
@@ -779,10 +779,10 @@ var init_keccak256 = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/lru.js
+// node_modules/viem/_esm/utils/lru.js
 var LruMap;
 var init_lru = __esm({
-  "api/node_modules/viem/_esm/utils/lru.js"() {
+  "node_modules/viem/_esm/utils/lru.js"() {
     LruMap = class extends Map {
       maxSize;
       constructor(size2) {
@@ -812,10 +812,10 @@ var init_lru = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/errors/address.js
+// node_modules/viem/_esm/errors/address.js
 var InvalidAddressError;
 var init_address = __esm({
-  "api/node_modules/viem/_esm/errors/address.js"() {
+  "node_modules/viem/_esm/errors/address.js"() {
     init_base();
     InvalidAddressError = class extends BaseError {
       constructor({ address }) {
@@ -831,7 +831,7 @@ var init_address = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/address/getAddress.js
+// node_modules/viem/_esm/utils/address/getAddress.js
 function checksumAddress(address_, chainId) {
   const lower = address_.toLowerCase();
   const cacheKey = `${lower}.${chainId}`;
@@ -855,7 +855,7 @@ function checksumAddress(address_, chainId) {
 }
 var checksumAddressCache;
 var init_getAddress = __esm({
-  "api/node_modules/viem/_esm/utils/address/getAddress.js"() {
+  "node_modules/viem/_esm/utils/address/getAddress.js"() {
     init_toBytes();
     init_keccak256();
     init_lru();
@@ -863,7 +863,7 @@ var init_getAddress = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/address/isAddress.js
+// node_modules/viem/_esm/utils/address/isAddress.js
 function isAddress(address, options) {
   const { strict = true } = options ?? {};
   if (!addressRegex.test(address))
@@ -879,7 +879,7 @@ function isAddress(address, options) {
 }
 var addressRegex, isAddressCache;
 var init_isAddress = __esm({
-  "api/node_modules/viem/_esm/utils/address/isAddress.js"() {
+  "node_modules/viem/_esm/utils/address/isAddress.js"() {
     init_lru();
     init_getAddress();
     addressRegex = /^0x[a-fA-F0-9]{40}$/;
@@ -887,7 +887,7 @@ var init_isAddress = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/data/concat.js
+// node_modules/viem/_esm/utils/data/concat.js
 function concatHex(values) {
   let result = "";
   for (const value of values)
@@ -895,21 +895,21 @@ function concatHex(values) {
   return `0x${result}`;
 }
 var init_concat = __esm({
-  "api/node_modules/viem/_esm/utils/data/concat.js"() {
+  "node_modules/viem/_esm/utils/data/concat.js"() {
   }
 });
 
-// api/node_modules/viem/_esm/utils/regex.js
+// node_modules/viem/_esm/utils/regex.js
 var arrayRegex, bytesRegex, integerRegex;
 var init_regex = __esm({
-  "api/node_modules/viem/_esm/utils/regex.js"() {
+  "node_modules/viem/_esm/utils/regex.js"() {
     arrayRegex = /^(.*)\[([0-9]*)\]$/;
     bytesRegex = /^bytes([1-9]|1[0-9]|2[0-9]|3[0-2])?$/;
     integerRegex = /^(u?int)(8|16|24|32|40|48|56|64|72|80|88|96|104|112|120|128|136|144|152|160|168|176|184|192|200|208|216|224|232|240|248|256)?$/;
   }
 });
 
-// api/node_modules/viem/_esm/utils/abi/encodeAbiParameters.js
+// node_modules/viem/_esm/utils/abi/encodeAbiParameters.js
 function encodeAbiParameters(params, values) {
   if (params.length !== values.length)
     throw new AbiEncodingLengthMismatchError({
@@ -1162,7 +1162,7 @@ function isDynamicType(param) {
 }
 var zeros, integerBounds;
 var init_encodeAbiParameters = __esm({
-  "api/node_modules/viem/_esm/utils/abi/encodeAbiParameters.js"() {
+  "node_modules/viem/_esm/utils/abi/encodeAbiParameters.js"() {
     init_abi();
     init_address();
     init_base();
@@ -1178,7 +1178,7 @@ var init_encodeAbiParameters = __esm({
   }
 });
 
-// api/node_modules/viem/_esm/utils/abi/encodePacked.js
+// node_modules/viem/_esm/utils/abi/encodePacked.js
 init_abi();
 init_address();
 init_isAddress();
@@ -1250,7 +1250,7 @@ function encode2(type, value, isArray = false) {
   throw new UnsupportedPackedAbiType(type);
 }
 
-// api/node_modules/viem/_esm/index.js
+// node_modules/viem/_esm/index.js
 init_encodeAbiParameters();
 init_toHex();
 init_keccak256();
