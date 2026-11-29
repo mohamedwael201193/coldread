@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import heroSignature from '../data/heroSignature.json';
 import { latestBlock } from '../lib/chain';
 import { displayBlock, SNAPSHOT, snapshotLabel } from '../lib/ledger';
-import { Count, Rise, SvgCheck, Tag } from '../components/bits';
+import { Rise, SvgCheck, Tag } from '../components/bits';
 import { EnvelopeField } from '../components/EnvelopeField';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { Nav } from '../components/Nav';
@@ -123,16 +123,14 @@ export function Landing() {
       <section className="cr-strip" data-testid="live-strip">
         <div className="cr-wrap">
           <p className="cr-kicker">Recorded state</p>
-          <div className="cr-strip__grid" style={{ marginTop: 20 }}>
-            <div><span className="cr-big"><Count to={SNAPSHOT.jobs.length} /></span><p>Jobs listed <Tag kind={SNAPSHOT.deployed ? 'LIVE' : 'LAB'} /></p></div>
-            <div><span className="cr-big"><Count to={0} /></span><p>Live applications <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></p></div>
-            <div><span className="cr-big"><Count to={0} /></span><p>Shortlists signed on chain <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></p></div>
-            <div><span className="cr-big"><Count to={0} /></span><p>Applications never revealed <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></p></div>
-          </div>
+          <p className="cr-strip__lead">No live jobs yet.</p>
           <p className="cr-strip__note">
-            No live jobs yet — the contract is being deployed. Counts above are the recorded snapshot from {SNAPSHOT.capturedAt};
-            the LAB demo job is open below. No invented users, no invented counts.
+            The contract is being deployed. One LAB demo job is open — the full local crypto runs in your
+            browser, no chain transaction — and there are no live applications, no signed shortlists and no
+            releases to count. This is the recorded snapshot from {SNAPSHOT.capturedAt}; no invented users,
+            no invented counts. <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
           </p>
+          <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
         </div>
       </section>
 

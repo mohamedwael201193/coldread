@@ -10,10 +10,9 @@ import { Link } from 'react-router-dom';
 
 export function Nav({ links, appHref }: { links: readonly [string, string][]; appHref: string }) {
   const [open, setOpen] = useState(false);
-  // Section anchors cannot use plain href="#…" in a HashRouter app: the hash
-  // IS the route, so "#story" would change the route (and ScrollToTop would
-  // send the page to the top) instead of scrolling to the section. Scroll
-  // programmatically and keep the URL untouched.
+  // Section anchors scroll programmatically and keep the URL untouched
+  // (a plain href="#story" would also scroll, but Lenis owns wheel
+  // scrolling, so scrollIntoView keeps the motion consistent).
   const scrollToId = (href: string) => {
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };

@@ -187,11 +187,9 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-hero__under { margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--cr-line-2); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--cr-surface); }
 
 /* Recorded state — the counts as a quiet data table, not a stat band. */
-.cr-strip { border-top: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); padding: 32px 0 24px; }
-.cr-strip__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.cr-big { font-size: clamp(40px, 4.5vw, 56px); line-height: 1; }
-.cr-strip__grid p { color: var(--cr-muted); margin-top: 8px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.cr-strip__note { margin-top: 24px; font-size: 13px; color: var(--cr-muted); }
+.cr-strip { border-top: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); padding: 32px 0; }
+.cr-strip__lead { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-top: 12px; }
+.cr-strip__note { margin: 12px 0 20px; font-size: 15px; color: var(--cr-muted); line-height: 1.6; max-width: 72ch; }
 
 /* How it works — FLOWING, not pinned. v1's 300vh pin was the scroll-jack:
  * three steps needed several full scrolls to pass. Each step carries its OWN
@@ -256,7 +254,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-checkmark__tick { fill: none; stroke: var(--cr-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .cr-receipt { background: var(--cr-inv-bg); color: #D4D4D0; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
 
-.cr-final { padding: 0 0 96px; }
+.cr-final { padding: 0 0 40px; }
 .cr-final__card { margin-inline: 5%; border-radius: 12px; background: var(--cr-inv-bg); color: var(--cr-inv-ink); padding: 64px var(--cr-gut); text-align: center; position: relative; overflow: hidden; }
 .cr-final__seal { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: var(--cr-accent); color: #fff; margin-bottom: 20px; }
 .cr-final__h { font-size: clamp(32px, 5vw, 56px); }
@@ -264,7 +262,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 
 /* Footer — complete: brand + CTA, three link columns, bottom status bar.
  * v1 was three bare columns and the page ended abruptly in empty cream. */
-.cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 64px 0 0; }
+.cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 48px 0 0; }
 .cr-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 48px; }
 .cr-footer__brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; }
 .cr-footer__brand p { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
@@ -402,7 +400,6 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-hero-panel { padding: 16px 16px 12px; }
   .cr-hero__grid, .cr-shatter__grid, .cr-checks__grid, .cr-jobgrid { grid-template-columns: 1fr; }
   .cr-steps { grid-template-columns: 1fr; }
-  .cr-strip__grid { grid-template-columns: repeat(2, 1fr); }
   .cr-start__grid { grid-template-columns: 1fr; }
   .cr-footer__grid { grid-template-columns: 1fr; }
   .cr-words { columns: 2; }
