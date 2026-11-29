@@ -67,12 +67,22 @@ export function AppShell() {
           <button className="cr-side__collapse" onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? '»' : '«'}
           </button>
+          {/* N-03: the second line used to read "block 10,952,050 ·
+            recorded 2026-11-29 05:33 UTC" and wrapped with "UTC" orphaned
+            alone on its own line in the 224px sidebar. Short form here —
+            the full timestamp lives in the title, and the footer carries
+            the full label too. */}
           <div className="cr-side__status">
             <span>Diana 9800 · {blk.live ? 'live' : 'snapshot'}</span>
-            <span className="cr-mono">
-              {blk.live
-                ? `block ${blk.block.toLocaleString('en-US')} · live`
-                : `block ${blk.block.toLocaleString('en-US')} · recorded ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')} UTC`}
+            <span
+              className="cr-mono"
+              title={
+                blk.live
+                  ? 'Diana testnet · live block'
+                  : `Recorded snapshot ${SNAPSHOT.capturedAt.slice(0, 16).replace('T', ' ')} UTC`
+              }
+            >
+              {`block ${blk.block.toLocaleString('en-US')}${blk.live ? ' · live' : ''}`}
             </span>
           </div>
         </aside>
