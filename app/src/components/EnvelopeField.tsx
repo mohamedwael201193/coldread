@@ -69,7 +69,11 @@ export function EnvelopeField({ bytes, scatter, onInspect }: {
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       st.settled = null;
-      if (still) draw(performance.now());
+      // Paint the settled frame on every resize (including mount): the
+      // canvas only animates while visible, so below the fold — the whole
+      // hero art on a 390px screen — it stayed blank until scrolled into
+      // view, leaving a void under the hero copy. Audit finding 2026-11-29.
+      draw(st.start + 1100);
     };
 
     const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);

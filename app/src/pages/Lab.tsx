@@ -41,6 +41,7 @@ export function Lab() {
         plan of record: each attack, the revert the contract must return, and its status. No row claims a
         mined tx until the lab actually mines it.
       </Banner>
+      <div className="cr-scrollx">
       <table className="cr-table" data-testid="lab-table">
         <thead><tr><th>Attack</th><th>Attempt</th><th>Expected revert</th><th>Status</th></tr></thead>
         <tbody>
@@ -49,6 +50,7 @@ export function Lab() {
           ))}
         </tbody>
       </table>
+      </div>
       <p>
         The wrong-K release (A17) is detected off chain only, by the openers’ acks — the chain cannot see
         inside a ciphertext. That limit is stated on the <Link to="/proof/lab-1">proof page</Link>, not hidden.

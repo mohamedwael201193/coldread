@@ -147,6 +147,17 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 
 .cr-stage { background: var(--cr-inv-bg); color: var(--cr-inv-ink); padding: 96px 0; }
 .cr-diagram { width: 100%; max-width: 900px; margin: 32px 0; }
+/* The diagram's 14px/12px labels shrink to ~5px at 390px. Below 900px the
+ * same three steps render as a real vertical list instead — same words,
+ * same green line — and the SVG hides. Audit finding 2026-11-29. */
+.cr-diagram-steps { display: none; }
+@media (max-width: 900px) {
+  .cr-diagram { display: none; }
+  .cr-diagram-steps { display: grid; gap: 0; margin: 24px 0; border-left: 2px solid #10B981; padding-left: 20px; }
+  .cr-diagram-steps > div { padding: 12px 0; }
+  .cr-diagram-steps strong { display: block; color: #F6F5F3; font-size: 16px; margin-bottom: 2px; }
+  .cr-diagram-steps span { color: #A9A7A3; font-size: 13px; font-family: var(--cr-mono); }
+}
 .cr-term { background: var(--cr-inv-surface); border: 1px solid #333; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.6; overflow-x: auto; color: #D4D4D0; }
 .cr-stage__note { color: var(--cr-inv-muted); font-size: 14px; margin: 16px 0 24px; }
 
@@ -165,14 +176,14 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 .cr-checks__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
 .cr-checklist { list-style: none; margin-top: 24px; display: grid; gap: 16px; }
 .cr-checklist li { display: flex; gap: 12px; align-items: center; font-size: 17px; }
-.cr-check { width: 40px; height: 40px; flex: none; }
-.cr-check__track { fill: none; stroke: var(--cr-line-2); stroke-width: 2; }
-.cr-check__ring { fill: none; stroke: var(--cr-accent); stroke-width: 2; }
-.cr-check__tick { fill: none; stroke: var(--cr-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cr-checkmark { width: 40px; height: 40px; flex: none; }
+.cr-checkmark__track { fill: none; stroke: var(--cr-line-2); stroke-width: 2; }
+.cr-checkmark__ring { fill: none; stroke: var(--cr-accent); stroke-width: 2; }
+.cr-checkmark__tick { fill: none; stroke: var(--cr-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .cr-receipt { background: var(--cr-inv-bg); color: #D4D4D0; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
 
 .cr-final { padding: 0 0 96px; }
-.cr-final__card { margin-inline: 5%; border-radius: 40px; background: var(--cr-accent); color: #fff; padding: 72px var(--cr-gut); text-align: center; position: relative; overflow: hidden; }
+.cr-final__card { margin-inline: 5%; border-radius: 40px; background: var(--cr-accent); color: #fff; padding: 48px var(--cr-gut); text-align: center; position: relative; overflow: hidden; }
 .cr-final__h { font-size: clamp(32px, 5vw, 56px); }
 .cr-final__in p { margin: 16px 0 28px; color: #D1FAE5; }
 
@@ -231,7 +242,8 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 .cr-start__k { font-size: 12px; letter-spacing: 0.08em; color: var(--cr-accent); font-weight: 700; }
 .cr-start h2 { font-size: 26px; margin: 8px 0 20px; }
 .cr-start__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.cr-start__step { background: #fff; border: 1px solid var(--cr-line); border-radius: 14px; padding: 20px; }
+.cr-start__step { background: #fff; border: 1px solid var(--cr-line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; }
+.cr-start__step .cr-btn { margin-top: auto; }
 .cr-start__step h3 { font-size: 17px; margin: 10px 0 8px; }
 .cr-start__step p { font-size: 14px; color: var(--cr-ink-2); line-height: 1.55; margin-bottom: 14px; }
 .cr-start__n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--cr-fill); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
@@ -241,6 +253,15 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 .cr-jobgrid aside { background: #fff; border: 1px solid var(--cr-line); border-radius: 16px; padding: 24px; height: fit-content; }
 .cr-rubric li { list-style: none; }
 .cr-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; background: #fff; }
+/* Tables scroll inside their own box on narrow screens: the table keeps
+ * its natural width (revert names stay whole) and the PAGE never overflows.
+ * Audit finding 2026-11-29: at 390px the judges table overflowed the page
+ * by 21px and the lab table broke revert names mid-word into fragments. */
+.cr-scrollx { overflow-x: auto; margin: 16px 0; }
+.cr-scrollx .cr-table { margin: 0; min-width: 680px; }
+/* Mono identifiers (revert names, hashes) never wrap mid-word: the column
+ * sizes to the longest one and the box scrolls instead. */
+.cr-table td.cr-mono { white-space: nowrap; }
 .cr-table th, .cr-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--cr-line); vertical-align: top; line-height: 1.5; }
 .cr-table th { font-size: 13px; color: var(--cr-muted); }
 .cr-timeline { list-style: none; margin: 24px 0; display: grid; gap: 0; }
@@ -291,7 +312,7 @@ h1, h2, h3 { font-family: 'Funnel Display', 'Funnel Sans', system-ui, sans-serif
 @media (max-width: 900px) {
   .cr-nav__links, .cr-nav__net { display: none; }
   .cr-nav__menu { display: flex; }
-  .cr-hero { padding-top: 110px; }
+  .cr-hero { padding-top: 110px; min-height: 0; }
   .cr-hero__grid, .cr-story__grid, .cr-shatter__grid, .cr-checks__grid, .cr-jobgrid { grid-template-columns: 1fr; }
   .cr-strip__grid { grid-template-columns: repeat(2, 1fr); }
   .cr-start__grid { grid-template-columns: 1fr; }

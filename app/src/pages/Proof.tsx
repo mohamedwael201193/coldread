@@ -42,10 +42,12 @@ export function Proof() {
       <section className="cr-card">
         <h2>Never revealed</h2>
         <p>No applications exist yet, so the table is empty — not zero by claim, empty by fact.</p>
+        <div className="cr-scrollx">
         <table className="cr-table">
           <thead><tr><th>Application</th><th>Reason</th><th>neverRevealable</th></tr></thead>
           <tbody><tr><td colSpan={3}>No rows yet.</td></tr></tbody>
         </table>
+        </div>
       </section>
       <IndependencePanel
         signals={[

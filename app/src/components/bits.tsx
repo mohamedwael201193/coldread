@@ -1,7 +1,7 @@
 // Motion & UI primitives (re-implemented from the patterns in patterns.md /
 // React Bits concepts — own code, no redistributed files).
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT' | 'LAB' | 'DECLARED';
 export function Tag({ kind, title }: { kind: TagKind; title?: string }) {
@@ -37,19 +37,26 @@ export function Rise({ text, as = 'h2', className, delay = 0, muted }: {
   const TagEl = motion[as];
   const words = text.split(' ');
   const mwords = muted ? muted.split(' ') : [];
-  const renderWord = (word: string, i: number, isMuted: boolean) => (
-    <span key={`${i}-${word}-${isMuted}`} className="cr-rise-mask">
-      <motion.span
-        className={isMuted ? 'cr-muted' : undefined}
-        style={{ display: 'inline-block' }}
-        variants={{
-          hide: { y: '105%' },
-          show: { y: '0%', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.045 } },
-        }}
-      >
-        {word}
-      </motion.span>
-    </span>
+  // Words are rendered as masked spans for the rise animation — the space
+  // between them MUST be a real text node, or the words run together
+  // ("Judgthework"). Audit finding 2026-11-29: the hero headline rendered
+  // with no spaces at all on both viewports.
+  const renderWord = (word: string, i: number, isMuted: boolean, last: boolean) => (
+    <Fragment key={`${i}-${word}-${isMuted}`}>
+      <span className="cr-rise-mask">
+        <motion.span
+          className={isMuted ? 'cr-muted' : undefined}
+          style={{ display: 'inline-block' }}
+          variants={{
+            hide: { y: '105%' },
+            show: { y: '0%', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.045 } },
+          }}
+        >
+          {word}
+        </motion.span>
+      </span>
+      {!last && ' '}
+    </Fragment>
   );
   return (
     <TagEl
@@ -60,9 +67,9 @@ export function Rise({ text, as = 'h2', className, delay = 0, muted }: {
       aria-label={muted ? `${text} ${muted}` : text}
     >
       <span aria-hidden>
-        {words.map((w, i) => renderWord(w, i, false))}
+        {words.map((w, i) => renderWord(w, i, false, i === words.length - 1 && !muted))}
         {muted && <br className="cr-rise-br" />}
-        {mwords.map((w, i) => renderWord(w, words.length + i, true))}
+        {mwords.map((w, i) => renderWord(w, words.length + i, true, i === mwords.length - 1))}
       </span>
     </TagEl>
   );
@@ -130,12 +137,12 @@ export function SvgCheck({ on }: { on: boolean }) {
   const still = useReducedMotion();
   const v = on || still;
   return (
-    <svg viewBox="0 0 40 40" className="cr-check" aria-hidden>
-      <circle cx="20" cy="20" r="17" className="cr-check__track" />
-      <motion.circle cx="20" cy="20" r="17" className="cr-check__ring" pathLength={1} strokeDasharray="1 1"
+    <svg viewBox="0 0 40 40" className="cr-checkmark" aria-hidden>
+      <circle cx="20" cy="20" r="17" className="cr-checkmark__track" />
+      <motion.circle cx="20" cy="20" r="17" className="cr-checkmark__ring" pathLength={1} strokeDasharray="1 1"
         variants={DRAW} initial={still ? 'on' : 'off'} animate={v ? 'on' : 'off'}
         transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }} style={{ rotate: -90, transformOrigin: '50% 50%' }} />
-      <motion.path d="M12.5 20.5 18 26l10-11" className="cr-check__tick" pathLength={1} strokeDasharray="1 1"
+      <motion.path d="M12.5 20.5 18 26l10-11" className="cr-checkmark__tick" pathLength={1} strokeDasharray="1 1"
         variants={DRAW} initial={still ? 'on' : 'off'} animate={v ? 'on' : 'off'}
         transition={{ duration: 0.4, delay: v && !still ? 0.55 : 0 }} />
     </svg>

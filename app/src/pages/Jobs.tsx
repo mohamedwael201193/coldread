@@ -57,7 +57,7 @@ export function Jobs() {
           The jobs API did not answer — showing the recorded snapshot from {SNAPSHOT.capturedAt}. {snapshotLabel(SNAPSHOT)}
         </Banner>
       )}
-      {q.isPending && !q.data && <Skeleton className="cr-skeleton--card" />}
+      {q.isFetching && !q.data && <Skeleton className="cr-skeleton--card" />}
       <ul className="cr-jobs" data-testid="jobs-list">
         {jobs.map((j) => (
           <li key={j.jobId} className="cr-jobcard">

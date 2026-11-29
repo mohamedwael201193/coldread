@@ -42,6 +42,7 @@ export function Judges() {
       </Banner>
 
       <h2>Encrypted-track requirements</h2>
+      <div className="cr-scrollx">
       <table className="cr-table" data-testid="requirements-table">
         <thead><tr><th>Requirement</th><th>Artifact</th><th>Status</th></tr></thead>
         <tbody>
@@ -50,8 +51,10 @@ export function Judges() {
           ))}
         </tbody>
       </table>
+      </div>
 
       <h2>Claim to transaction</h2>
+      <div className="cr-scrollx">
       <table className="cr-table" data-testid="claims-table">
         <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
         <tbody>
@@ -60,6 +63,7 @@ export function Judges() {
           ))}
         </tbody>
       </table>
+      </div>
 
       <h2>Labels</h2>
       <p>

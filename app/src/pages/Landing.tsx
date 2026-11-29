@@ -100,7 +100,7 @@ export function Landing() {
               </p>
             </div>
             <div className="cr-hero__under" aria-hidden>
-              <span className="cr-mono">shortlist · 3 of 3 signed · block —</span>
+              <span className="cr-mono">shortlist · 3 of 3 signed · block · not on chain yet</span>
               <Tag kind="ILLUSTRATION" />
             </div>
           </div>
@@ -181,6 +181,11 @@ export function Landing() {
             <text x="320" y="100" fill="#A9A7A3" fontSize="12">keccak256(doc) + salt</text>
             <text x="600" y="100" fill="#A9A7A3" fontSize="12">ML-DSA-87 · pqcVerify 0x…0a01</text>
           </svg>
+          <div className="cr-diagram-steps" aria-label="Seal the skills to the panel, commit scores blind, sign the shortlist, release the key">
+            <div><strong>1 · Seal skills</strong><span>ML-KEM-1024 + X25519</span></div>
+            <div><strong>2 · Commit scores blind</strong><span>keccak256(doc) + salt</span></div>
+            <div><strong>3 · Sign shortlist → release</strong><span>ML-DSA-87 · pqcVerify 0x…0a01</span></div>
+          </div>
           <pre className="cr-term" data-testid="stage-log">{`$ node tools/reverify.mjs --job lab-1
 [LAB] job lab-1 · panel 3 of 3 · threshold 2
 [LAB] 0 applications on chain — contract deploying
