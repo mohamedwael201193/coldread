@@ -12,6 +12,7 @@ const ROUTES: [string, string][] = [
   ['/employer', 'employer-page'],
   ['/apply/lab-1', 'apply-page'],
   ['/me', 'me-page'],
+  ['/me/release/0xdeadbeef', 'release-page'],
   ['/reviewer', 'reviewer-page'],
   ['/proof', 'proof-index'],
   ['/proof/lab-1', 'proof-page'],

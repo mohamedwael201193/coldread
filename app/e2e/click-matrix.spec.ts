@@ -546,6 +546,29 @@ test.describe('proof, judges, lab, me', () => {
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
+
+  test('release route is a real page (F-10), not the landing', async ({ page }) => {
+    const c = collectErrors(page);
+    // Unknown app: honest not-found page, not the landing.
+    await page.goto('/me/release/0xdeadbeef');
+    await expect(page.getByTestId('release-page')).toBeVisible();
+    await expect(page.locator('h1')).toContainText('Release my name');
+    await expect(page.getByTestId('hero')).toHaveCount(0);
+    // Seeded shortlisted app: the page shows it and the real gate.
+    await page.addInitScript(() => {
+      localStorage.setItem('cr.my-applications.v1', JSON.stringify([{
+        appId: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        jobId: 'lab-1', applicant: '0x0000000000000000000000000000000000000001',
+        skillsHash: '0x00', identityHash: '0x00', kCommit: '0x00',
+        mode: 'LAB', createdAt: '2026-11-29T00:00:00Z', status: 'Shortlisted',
+      }]));
+    });
+    await page.goto('/me/release/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+    await expect(page.getByTestId('release-page')).toContainText('Shortlisted');
+    await expect(page.getByTestId('release-page')).toContainText('not available yet');
+    await shot(page, 'click-release');
+    expectClean(c);
+  });
 });
 
 test.describe('screenshots for the user to judge', () => {

@@ -14,6 +14,7 @@ import { Lab } from './pages/Lab';
 import { Landing } from './pages/Landing';
 import { Me } from './pages/Me';
 import { Proof, ProofIndex } from './pages/Proof';
+import { Release } from './pages/Release';
 import { Status } from './pages/Status';
 import { Reviewer } from './pages/Reviewer';
 
@@ -48,6 +49,7 @@ export function App() {
               <Route path="/employer" element={<Employer />} />
               <Route path="/apply/:id" element={<Apply />} />
               <Route path="/me" element={<Me />} />
+              <Route path="/me/release/:appId" element={<Release />} />
               <Route path="/reviewer" element={<Reviewer />} />
               <Route path="/proof" element={<ProofIndex />} />
               <Route path="/proof/:id" element={<Proof />} />
