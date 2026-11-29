@@ -3,13 +3,17 @@
 // Builder 1 regenerates api/src/abi.ts from out/Coldread.sol/Coldread.json;
 // this script re-exports it for tools.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..");
-const esbuild = join(repo, "api", "node_modules", ".bin", "esbuild");
+// npm workspaces hoist binaries to the repo root; a standalone api/
+// install keeps them under api/node_modules. Prefer the hoisted one.
+const esbuild = existsSync(join(repo, "node_modules", ".bin", "esbuild"))
+  ? join(repo, "node_modules", ".bin", "esbuild")
+  : join(repo, "api", "node_modules", ".bin", "esbuild");
 const tmp = join(repo, "tools", "lib", ".abi-bundle.tmp.mjs");
 execFileSync(esbuild, [join(repo, "api", "src", "abi.ts"), "--bundle", "--format=esm", "--platform=node", `--outfile=${tmp}`], { stdio: "inherit" });
 const mod = await import(tmp);
