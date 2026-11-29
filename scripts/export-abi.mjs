@@ -15,7 +15,9 @@ const esbuild = existsSync(join(repo, "node_modules", ".bin", "esbuild"))
   ? join(repo, "node_modules", ".bin", "esbuild")
   : join(repo, "api", "node_modules", ".bin", "esbuild");
 const tmp = join(repo, "tools", "lib", ".abi-bundle.tmp.mjs");
-execFileSync(esbuild, [join(repo, "api", "src", "abi.ts"), "--bundle", "--format=esm", "--platform=node", `--outfile=${tmp}`], { stdio: "inherit" });
+// Pin cwd to the repo root: esbuild prints module paths relative to the
+// caller's cwd (see scripts/sync-shared.mjs).
+execFileSync(esbuild, [join(repo, "api", "src", "abi.ts"), "--bundle", "--format=esm", "--platform=node", `--outfile=${tmp}`], { stdio: "inherit", cwd: repo });
 const mod = await import(tmp);
 try { unlinkSync(tmp); } catch { /* best-effort */ }
 const abi = mod.COLDREAD_ABI;
