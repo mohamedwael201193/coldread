@@ -63,5 +63,22 @@
         "cborMetadata": false
       }
     }
+  ],
+  "jobs": [
+    {
+      "jobId": 2,
+      "label": "DEMO",
+      "tx": "0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
+      "txUrl": "https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
+      "blockNumber": "10993677",
+      "employer": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
+      "panel": [
+        "0x6CB75Ad5B07B4c3a38728375A0c74428494a63a4",
+        "0x78744c58B522744561Bf418876Fe62a106b42f9d",
+        "0x49F0E600036A9913793B197D070F41697AD6d415"
+      ],
+      "applyDeadline": "1797028152",
+      "reviewDeadline": "1797200952"
+    }
   ]
 }

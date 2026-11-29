@@ -224,5 +224,6 @@ Manual deploys are the exception, not the path.
   equals the local build (`deploy.mjs --check`: MATCH).
 - LAB job #1: tx `0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357`,
   block 10993253. Three lab panel accounts were funded and PQ-registered.
+- Demo job #2 (long deadlines for reviewers): tx `0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706`, block 10993677. Apply deadline 11 Dec 2026 22:29 UTC, review deadline 13 Dec 2026. Created by `contracts/script/create-job.mjs`.
 - Env set on the app and the API: `COLDREAD_ADDRESS`, `COLDREAD_DEPLOY_BLOCK=10993242`.
 - Note: LAB job #1 has short deadlines (apply deadline 1795977711, review deadline 1795984911, unix seconds, about 2 h and 4 h after creation). It is a demo job, expected to expire.
