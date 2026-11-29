@@ -27,6 +27,25 @@
 // breathing clock still freezes while a byte is inspected, so the grid
 // stays put under the pointer.
 //
+// ROUND 5 ROOT CAUSE (parent re-test 2026-11-29, live site): hover
+// produced NO lift in a real browser — before/after crops pixel-identical
+// — while the Playwright test passed and J2 measured a ~35px rise. The
+// pointer DID reach the canvas (the byte-inspect label updated), but the
+// lift never engaged: `hovering` was set ONLY by `pointerenter`, and no
+// `pointerenter` is ever dispatched when the pointer is ALREADY over the
+// canvas when the listeners attach — page load / navigation under a parked
+// mouse, the exact way a human re-tests a hero. Every later `pointermove`
+// then ran with `hovering === false`, so `hoverLift` eased toward 0 and
+// the flap stayed shut (the only pixel change was the hot-cell highlight,
+// 0.056% of canvas pixels — measured by e2e/flap-probe, since deleted).
+// Playwright's page.hover() always starts the mouse outside the element,
+// so `pointerenter` always fired there and the test could never see it.
+// Fix: `pointermove` itself sets `hovering = true` — a move over the
+// canvas IS the pointer being here, whatever the enter history. The
+// `pointerenter` handler stays as belt-and-braces; `pointerleave` still
+// clears. Regression test: hero.spec.ts dispatches a pointermove with NO
+// pointerenter and asserts the flap lifts (fails 0.056% on the old code).
+//
 // R2-03 (J2 Round 2): the loop used to be gated off under 639px, so the
 // mobile envelope was a dead still frame while the caption promised "Tap
 // the envelope to inspect a byte" — an instructed action that could not
@@ -242,7 +261,12 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
       return bestD < 14 ? best : -1;
     };
     // Hover: track the nearest cell while the pointer moves.
+    // Round 5: a pointermove over the canvas IS hovering — set it here,
+    // not only on pointerenter. If the pointer is already over the canvas
+    // when these listeners attach (page load under a parked mouse), no
+    // pointerenter is ever dispatched and the hover lift never engaged.
     const move = (e: PointerEvent) => {
+      st.hovering = true;
       const next = pick(e);
       if (next !== st.hover) {
         st.hover = next;
@@ -265,6 +289,9 @@ export function EnvelopeField({ bytes, onInspect, paused, dark }: {
     // Hover lift: the pointer arriving anywhere on the canvas lifts the
     // flap; leaving settles it back. Touch clears on pointerup (a tap
     // lifts only while the finger is down); a mouse clears on leave.
+    // `pointerenter` is belt-and-braces only — `move` above is the ground
+    // truth, since enter never fires for a pointer already parked over
+    // the canvas when the listeners attach (round 5 root cause).
     const enter = () => { st.hovering = true; };
     const up = (e: PointerEvent) => { if (e.pointerType !== 'mouse') st.hovering = false; };
 

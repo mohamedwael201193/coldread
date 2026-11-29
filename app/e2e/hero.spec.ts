@@ -152,4 +152,89 @@ test.describe('hover lifts the envelope flap (flap)', () => {
     expect(diff, `hover changed only ${(diff * 100).toFixed(3)}% of canvas pixels — flap did not lift`).toBeGreaterThan(0.002);
     expectClean(c);
   });
+
+  test('pointermove with no pointerenter still lifts the flap (round 5)', async ({ page, browserName }) => {
+    // Round 5 root cause: `hovering` was set ONLY by `pointerenter`, which
+    // never fires when the pointer is already over the canvas when the
+    // listeners attach (page load under a parked mouse — the way a human
+    // re-tests a hero). The pointer DID arrive (byte label updated) but
+    // the flap never lifted: 0.056% of pixels changed, the hot cell alone.
+    // This test replays exactly that event stream — a pointermove with no
+    // preceding pointerenter — and asserts the flap lifts anyway. It FAILS
+    // on the old code and passes on the fix. It also measures the flap tip
+    // directly: the wax seal (#9E2B1E, the only thing painted that colour)
+    // must rise by >= 10 device px, and saves before/after canvas crops
+    // as evidence.
+    test.skip(browserName !== 'chromium', 'canvas pixel comparison is Chromium-only');
+    const c = collectErrors(page);
+    await page.goto('/');
+    await expect(page.getByTestId('hero-specimen')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    await page.waitForTimeout(300);
+    const box = (await page.locator('.cr-envelope canvas').boundingBox())!;
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    // sealTop runs in-page (ImageData does not survive evaluate return).
+    const sealTop = () =>
+      page.evaluate(() => {
+        const cv = document.querySelector('.cr-envelope canvas') as HTMLCanvasElement;
+        const ctx = cv.getContext('2d')!;
+        const img = ctx.getImageData(0, 0, cv.width, cv.height);
+        // Top edge of the wax seal: the only pixels painted #9E2B1E.
+        // Tolerance is tight (±6): a high-byte cell composited over the
+        // dark panel can land within ±14 of the seal colour (its green
+        // channel sits ~17 too high), but no cell composite reaches ±6 —
+        // the seal's interior pixels are pure #9E2B1E, so this isolates
+        // the disc exactly.
+        for (let y = 0; y < cv.height; y++) {
+          for (let x = 0; x < cv.width; x++) {
+            const i = (y * cv.width + x) * 4;
+            if (Math.abs(img.data[i] - 158) <= 6 && Math.abs(img.data[i + 1] - 43) <= 6 && Math.abs(img.data[i + 2] - 30) <= 6) {
+              return y;
+            }
+          }
+        }
+        return Infinity;
+      });
+    const sealBefore = await sealTop();
+    await page.evaluate(() => {
+      const cv = document.querySelector('.cr-envelope canvas') as HTMLCanvasElement;
+      const ctx = cv.getContext('2d')!;
+      (window as unknown as { __flapBase: ImageData }).__flapBase =
+        ctx.getImageData(0, 0, cv.width, cv.height);
+    });
+    await page.locator('.cr-envelope canvas').screenshot({ path: '../evidence/screenshots/flap-hover-before.png' });
+    await page.dispatchEvent('.cr-envelope canvas', 'pointermove', {
+      clientX: cx, clientY: cy, pointerType: 'mouse', bubbles: true, cancelable: true,
+    });
+    // Hover lift eases over ~140ms; 900ms is fully settled.
+    await page.waitForTimeout(900);
+    const sealAfter = await sealTop();
+    await page.locator('.cr-envelope canvas').screenshot({ path: '../evidence/screenshots/flap-hover-after.png' });
+    const diff = await page.evaluate(() => {
+      const cv = document.querySelector('.cr-envelope canvas') as HTMLCanvasElement;
+      const ctx = cv.getContext('2d')!;
+      const now = ctx.getImageData(0, 0, cv.width, cv.height);
+      const base = (window as unknown as { __flapBase: ImageData }).__flapBase;
+      let changed = 0;
+      const pixels = now.data.length / 4;
+      for (let i = 0; i < now.data.length; i += 4) {
+        if (
+          Math.abs(now.data[i] - base.data[i]) > 12 ||
+          Math.abs(now.data[i + 1] - base.data[i + 1]) > 12 ||
+          Math.abs(now.data[i + 2] - base.data[i + 2]) > 12
+        ) changed++;
+      }
+      return changed / pixels;
+    });
+    // The byte label proves the pointermove arrived at the canvas.
+    await expect(page.getByTestId('byte-inspect')).toContainText('byte #');
+    expect(diff, `pointermove-only hover changed only ${(diff * 100).toFixed(3)}% of canvas pixels — flap did not lift`).toBeGreaterThan(0.002);
+    expect(sealBefore, 'wax seal not found in the paused frame').not.toBe(Infinity);
+    expect(sealAfter, 'wax seal not found in the hovered frame').not.toBe(Infinity);
+    const rise = sealBefore - sealAfter;
+    expect(rise, `wax seal rose only ${rise} device px on hover (paused top ${sealBefore}, hovered top ${sealAfter})`).toBeGreaterThanOrEqual(10);
+    expectClean(c);
+  });
 });
