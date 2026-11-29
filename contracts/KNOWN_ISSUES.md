@@ -5,11 +5,13 @@ README; each entry states the impact and the plan.
 
 ## Open (need an external action)
 
-- **Not yet deployed on Diana.** Blocked on funding (PR-12): the deployer
-  needs one 100 QOR faucet claim by the owner (see `docs/PROBES.md`).
-  `node contracts/script/deploy.mjs --check` reports NOT DEPLOYED YET.
-  Impact: the frontend runs in LAB/snapshot mode; `tools/reverify.mjs` and
-  `tools/indexer.mjs` fail without `COLDREAD_ADDRESS`.
+- **Draft deploy done on Diana (2026-11-29).** Contract
+  `0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e`, tx
+  `0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d`,
+  block 10981864; `node contracts/script/deploy.mjs --check` prints MATCH.
+  This is the draft deploy, not the final one (the final deploy needs QCAI
+  Stage 1 and 2). The frontend and API still need `COLDREAD_ADDRESS` and
+  `COLDREAD_DEPLOY_BLOCK` set to leave LAB/snapshot mode.
 - **QCAI Stage 1+2 not run.** Dashboard sign-in is owner-gated (PR-15).
   The flattened sources will be produced with `forge flatten` when the owner
   signs in. Impact: Tech evidence only — QCAI is never a PQ point.

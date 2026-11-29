@@ -1,0 +1,46 @@
+{
+  "network": {
+    "name": "qorechain-diana",
+    "evmChainId": 9800,
+    "cosmosChainId": "qorechain-diana",
+    "explorer": "https://explore.qore.network"
+  },
+  "deployer": {
+    "address": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
+    "cosmos": "qor1rejlzyusug4m8kujnwc4z7gv3qtfjqz22l85a6"
+  },
+  "contract": {
+    "address": "0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e",
+    "deployTx": "0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d",
+    "deployTxUrl": "https://explore.qore.network/tx/0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d",
+    "blockNumber": "10981864",
+    "gasUsedReceipt": "3782010",
+    "constructorArgsAbiEncoded": "0x",
+    "constructorArgs": [],
+    "runtimeCodeBytes": 17244,
+    "runtimeCodeKeccak": "0x9ddba8e0c5cc8ae3c8e5d260c858100f93a4f5833766c9628b7a2f5142153135",
+    "runtimeMatchesBuildArtifact": true,
+    "compiler": {
+      "solc": "0.8.28",
+      "optimizerRuns": 200,
+      "viaIr": true,
+      "bytecodeHash": "none",
+      "cborMetadata": false
+    }
+  },
+  "labJob": {
+    "jobId": 1,
+    "label": "LAB",
+    "tx": "0xd19961cfbbf4c25e3f895880a8fa9cee362921bb453ad2efd2227d9884725b55",
+    "txUrl": "https://explore.qore.network/tx/0xd19961cfbbf4c25e3f895880a8fa9cee362921bb453ad2efd2227d9884725b55",
+    "blockNumber": "10981880",
+    "employer": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
+    "panel": [
+      "0x6CB75Ad5B07B4c3a38728375A0c74428494a63a4",
+      "0x78744c58B522744561Bf418876Fe62a106b42f9d",
+      "0x49F0E600036A9913793B197D070F41697AD6d415"
+    ],
+    "applyDeadline": "1795977711",
+    "reviewDeadline": "1795984911"
+  }
+}

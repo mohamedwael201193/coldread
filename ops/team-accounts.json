@@ -3,98 +3,98 @@
     {
       "role": "deployer",
       "label": "LAB",
-      "evm": "0x7f48770e8f81a0bA0dd9337DdA52762905fB51a7",
-      "qor1": "qor10ay8wr50sxst5rwexd7a55nk9yzlk5d86nd9lz"
+      "evm": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
+      "qor1": "qor1rejlzyusug4m8kujnwc4z7gv3qtfjqz22l85a6"
     },
     {
       "role": "lab-panel-1",
       "label": "LAB",
-      "evm": "0x274f03F0b466c99E3ea58e2d84701cDf56C19F2d",
-      "qor1": "qor1ya8s8u95vmyeu0493ckcguqumatvr8edf5788a"
+      "evm": "0x6CB75Ad5B07B4c3a38728375A0c74428494a63a4",
+      "qor1": "qor1djm444ds0dxr5wrjsd66p36y9py55cay326d03"
     },
     {
       "role": "lab-panel-2",
       "label": "LAB",
-      "evm": "0x26c0f46A7E405504321e62BA9C781d35E77b066e",
-      "qor1": "qor1ymq0g6n7gp2sgvs7v2afc7qaxhnhkpnwxde0u0"
+      "evm": "0x78744c58B522744561Bf418876Fe62a106b42f9d",
+      "qor1": "qor10p6yck94yf6y2cdlgxy8dlnz5yrtgtuaez5wtm"
     },
     {
       "role": "lab-panel-3",
       "label": "LAB",
-      "evm": "0xb5c59bE3C08a468F1E74cF18EC1D8542E6BcE7c2",
-      "qor1": "qor1khzehc7q3frg78n5euvwc8v9gtntee7zatp93a"
+      "evm": "0x49F0E600036A9913793B197D070F41697AD6d415",
+      "qor1": "qor1f8cwvqqrd2v3x7fmr97swr6pd9add4q429cl4z"
     },
     {
       "role": "lab-applicant-1",
       "label": "LAB",
-      "evm": "0xbc061c9F861fc0316c669d22E9D56253c547d3F7",
-      "qor1": "qor1hsrpe8uxrlqrzmrxn53wn4tz20z505lhssunqp"
+      "evm": "0x922926a324bA512F4B65E7e397e1AE6A29C1aF09",
+      "qor1": "qor1jg5jdgeyhfgj7jm9ul3e0cdwdg5urtcfkueaqf"
     },
     {
       "role": "lab-applicant-2",
       "label": "LAB",
-      "evm": "0xaaeEB6483A3e1b946E07ae322d22892658eDdB26",
-      "qor1": "qor14thtvjp68cdegms84cez6g5fyevwmkexzct7r8"
+      "evm": "0x613B39e8b68B13eF25a191d15Cd8d64F9F969029",
+      "qor1": "qor1vyann69k3vf77fdpj8g4ekxkf70edypfp6vqcx"
     },
     {
       "role": "lab-applicant-3",
       "label": "LAB",
-      "evm": "0x45CA31A2FF43f49f0FF82A3BC2AA89b8471d9eEB",
-      "qor1": "qor1gh9rrghlg06f7rlc9gau925fhpr3m8htnhck5k"
+      "evm": "0x914b2f155D91B4B9aa7913c4D2EdF1B87F0AEd5A",
+      "qor1": "qor1j99j792ajx6tn2nez0zd9m03hpls4m26exllcf"
     },
     {
       "role": "lab-applicant-4",
       "label": "LAB",
-      "evm": "0x14a223376F330190E37e8F4d765047Aa98227ab6",
-      "qor1": "qor1zj3zxdm0xvqepcm73axhv5z842vzy74kzjzz4t"
+      "evm": "0x1Bf2318b244dF00cbe3603825Bb8fE91CC31C148",
+      "qor1": "qor1r0errzeyfhcqe03kqwp9hw87j8xrrs2glfv0ru"
     },
     {
       "role": "lab-applicant-5",
       "label": "LAB",
-      "evm": "0xA2B5fCd704F437A30b6c08f2836C0dc901d66364",
-      "qor1": "qor1526le4cy7sm6xzmvpregxmqdeyqavcmyejl0pk"
+      "evm": "0x332D10e1C087F22F654b22B28742f7148CeBE3f9",
+      "qor1": "qor1xvk3pcwqslez7e2ty2egwshhzjxwhclevtemvr"
     },
     {
       "role": "lab-applicant-6",
       "label": "LAB",
-      "evm": "0xe5E9843cC5B08911F684E6d355eca893237DC32B",
-      "qor1": "qor1uh5cg0x9kzy3ra5yumf4tm9gjv3hmset6kgwfx"
+      "evm": "0xc2F92BBBE3a9259BA39f05CF3f479026Fa9828Df",
+      "qor1": "qor1ctujhwlr4yjehgulqh8n73usymafs2xl07ug7y"
     },
     {
       "role": "lab-applicant-7",
       "label": "LAB",
-      "evm": "0x6efC781BAAC313492036cB3cf9502B1eF1b8796D",
-      "qor1": "qor1dm78sxa2cvf5jgpkev70j5ptrmcms7tdgzvnw0"
+      "evm": "0x1Be9904bC1275641452fDb91316Ec50937AE9a97",
+      "qor1": "qor1r05eqj7pyatyz3f0mwgnzmk9pym6ax5hlj9tr5"
     },
     {
       "role": "lab-applicant-8",
       "label": "LAB",
-      "evm": "0x0C2c367893412Ad8bAdb3a84e72113218a5ACd14",
-      "qor1": "qor1pskrv7yngy4d3wkm82zwwggnyx994ng5mmnp5f"
+      "evm": "0xE3be99e54150809d2C3073558e1B18d1Fbff05e1",
+      "qor1": "qor1uwlfne2p2zqf6tpswd2cuxcc68al7p0phkkjdq"
     },
     {
       "role": "lab-applicant-9",
       "label": "LAB",
-      "evm": "0x4e393bF53508E47F1956983727643A834F084344",
-      "qor1": "qor1fcunhaf4prj87x2knqmjwep6sd8sss6y84g62e"
+      "evm": "0x3AA45deb7CE25BeA327CA2365F03DAf132fa94d5",
+      "qor1": "qor182j9m6muufd75vnu5gm97q767ye049x4m885sm"
     },
     {
       "role": "lab-applicant-10",
       "label": "LAB",
-      "evm": "0x3533480D5D1f937BC63020917Ab36739b14D68e0",
-      "qor1": "qor1x5e5sr2ar7fhh33syzgh4vm88xc5668qxcugww"
+      "evm": "0x631A989074E6B0f8e91B5bc77A1f08C5EfeEE5eB",
+      "qor1": "qor1vvdf3yr5u6c036gmt0rh58cgchh7ae0t6ea3qa"
     },
     {
       "role": "lab-applicant-11",
       "label": "LAB",
-      "evm": "0xC5DdB50095584cE9Df8b050608CC0D470a8Be5D3",
-      "qor1": "qor1chwm2qy4tpxwnhutq5rq3nqdgu9ghewnme3q2z"
+      "evm": "0x04ad1b31208324D04960E290505471305606034b",
+      "qor1": "qor1qjk3kvfqsvjdqjtqu2g9q4r3xptqvq6tw6c0t3"
     },
     {
       "role": "lab-applicant-12",
       "label": "LAB",
-      "evm": "0x1D748e9E6bc941c3e18D79DFFC4B23AbCAd8DE96",
-      "qor1": "qor1r46ga8nte9qu8cvd080lcjer409d3h5kmry476"
+      "evm": "0x5171b74e622c0d880F973F9603Cb7aF29e609fD0",
+      "qor1": "qor129cmwnnz9sxcsruh87tq8jm6720xp87s40cud7"
     }
   ]
 }
