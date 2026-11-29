@@ -194,7 +194,7 @@ export function Apply() {
         const { encodeFunctionData } = await import('viem');
         const { COLDREAD_ABI } = await import('../lib/contract');
         const calldata = encodeFunctionData({
-          abi: COLDREAD_ABI, functionName: 'apply',
+          abi: COLDREAD_ABI, functionName: 'submitApplication',
           args: [jobId, applicant, bytesToHex(skillsEnvelope), bytesToHex(identityCt), kc, sigDeadline, sig],
         });
         tx = (await submitTx(calldata, 'apply')).tx;
