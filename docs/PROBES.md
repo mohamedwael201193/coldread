@@ -28,7 +28,7 @@ without a source: live facts carry a date and a command/output reference.
 | PR-18 | Legacy PoP-false key | DONE (unit) | KeyStatusVectors: PoP-false key → `NotProven`, refused fail-closed |
 | PR-19 | Rate limits | NOT BUILDER 1 | API builder |
 | PR-20 | Bias-research numbers | PENDING | Re-check `https://build.qorechain.io/p/coldread` (404 on 28 Nov) + verify-or-delete every cited number before any doc cites one |
-| PR-21 | Compiler fallback (stack too deep) | DONE 2026-11-29 | `via_ir = true` in `contracts/foundry.toml`; runtime 17,224 B < 24,576 B |
+| PR-21 | Compiler fallback (stack too deep) | DONE 2026-11-29 | `via_ir = true` in `contracts/foundry.toml`; runtime 17,244 B < 24,576 B. Coverage consequence: `forge coverage` cannot compile this contract (legacy: LValue.cpp:50 stack-too-deep at Coldread.sol:594; `--ir-minimum`: Yul too-deep-by-1; env override: coverage forces optimizer/via_ir off). Substitute evidence: `contracts/script/coverage-map.mjs` — 89 items (functions + errors), 0 gaps; see `docs/COVERAGE.md`. |
 | PR-22 | Gateway tx size | PENDING | Measure with the largest live tx (revealScores 32 KB) after deploy |
 
 ## PR-12 — funding (BLOCKED, owner action required)

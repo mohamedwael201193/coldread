@@ -115,6 +115,24 @@ contract PqcLibTest is Base {
         harness.requireKeyExternal(_addr("actors/employer.address"), bytes32(0));
     }
 
+    function testRequireKeyRevertsNotProven() public {
+        // PoP-false key: checkKey returns NotProven (pin is correct, so the
+        // pin check cannot fire first) and requireKey reverts PossessionNotProven.
+        MockPqcKeys(KEYS).setKey(_addr("actors/employer.address"), true, 1, pk, false);
+        vm.expectRevert(PqcLib.PossessionNotProven.selector);
+        harness.requireKeyExternal(_addr("actors/employer.address"), keccak256(pk));
+    }
+
+    function testRequireKeyRevertsUnavailable() public {
+        // Precompile reverts / malformed reply: keyStatus ok=false, checkKey
+        // returns Unavailable, requireKey reverts KeyUnavailable.
+        RawMockPqcKeys raw = new RawMockPqcKeys();
+        vm.etch(KEYS, address(raw).code);
+        RawMockPqcKeys(KEYS).setRevert(true);
+        vm.expectRevert(PqcLib.KeyUnavailable.selector);
+        harness.requireKeyExternal(_addr("actors/employer.address"), bytes32(0));
+    }
+
     function testKeyStatusUnregisteredShort() public view {
         PqcLib.KeyStatus memory st = PqcLib.keyStatus(address(0x9999));
         assertTrue(st.ok); // mock returns a well-formed unregistered tuple
