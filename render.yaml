@@ -1,0 +1,18 @@
+# Render Blueprint for the Coldread API (long-running Node service).
+# Same handlers as the Vercel functions (api/server.entry.ts adapter);
+# build bundles both the funder signer and the server (api/package.json
+# "build"). Free plan; no secrets are required for the read paths —
+# relayer/funder env is unset until the relayer is set up (no contract
+# is deployed yet). Deploy via the Render dashboard (New > Blueprint)
+# or POST /v1/services with the same fields.
+services:
+  - type: web
+    name: coldread-api
+    env: node
+    branch: main
+    rootDir: api
+    buildCommand: npm run build
+    startCommand: node dist/server.mjs
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
