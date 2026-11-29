@@ -65,7 +65,7 @@ export function Proof() {
     <div className="cr-page" data-testid="proof-page">
       <BackLink to="/jobs">Jobs</BackLink>
       <p><Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={`Recorded snapshot · ${SNAPSHOT.capturedAt}`} /></p>
-      <h1 className="cr-h1--sm">Proof — {j.title}</h1>
+      <h1 className="cr-h1--sm cr-h1--long">Proof — {j.title}</h1>
       <p className="cr-lead--sm">
         LAB demo job. No job exists on chain yet, so there is no commit block, no shortlist and no releases
         to show. The rows below are the shape the live page will carry — each with a block number and a tx link.

@@ -129,7 +129,7 @@ export function Employer() {
   return (
     <div className="cr-page" data-testid="employer-page">
       <h1 className="cr-h1--sm">Employer</h1>
-      <p className="cr-lead--sm">Set up the panel, create the job, read released identities. The employer registers PQ and KEM keys with the reviewer kit — never here.</p>
+      <p className="cr-lead--sm">Set up the panel, create the job, read released identities.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
 
