@@ -16,6 +16,7 @@ const ROUTES: [string, string][] = [
   ['/proof', 'proof-index'],
   ['/proof/lab-1', 'proof-page'],
   ['/judges', 'judges-page'],
+  ['/status', 'status-page'],
   ['/lab', 'lab-page'],
 ];
 

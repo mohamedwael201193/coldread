@@ -14,6 +14,7 @@ import { Lab } from './pages/Lab';
 import { Landing } from './pages/Landing';
 import { Me } from './pages/Me';
 import { Proof, ProofIndex } from './pages/Proof';
+import { Status } from './pages/Status';
 import { Reviewer } from './pages/Reviewer';
 
 const qc = new QueryClient();
@@ -51,6 +52,7 @@ export function App() {
               <Route path="/proof" element={<ProofIndex />} />
               <Route path="/proof/:id" element={<Proof />} />
               <Route path="/judges" element={<Judges />} />
+              <Route path="/status" element={<Status />} />
               <Route path="/lab" element={<Lab />} />
               <Route path="/check/:hash" element={<Jobs />} />
             </Route>

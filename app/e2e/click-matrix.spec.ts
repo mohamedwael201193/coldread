@@ -517,7 +517,7 @@ test.describe('screenshots for the user to judge', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'webkit shots covered by pages.spec');
   test('every page, desktop + mobile, full page', async ({ page }) => {
     const c = collectErrors(page);
-    const routes = ['/', '/jobs', '/job/lab-1', '/employer', '/apply/lab-1', '/me', '/reviewer', '/proof/lab-1', '/judges', '/lab'];
+    const routes = ['/', '/jobs', '/job/lab-1', '/employer', '/apply/lab-1', '/me', '/reviewer', '/proof', '/proof/lab-1', '/judges', '/status', '/lab'];
     for (const r of routes) {
       await page.goto(r);
       await page.waitForTimeout(800);

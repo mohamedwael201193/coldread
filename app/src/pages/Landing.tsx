@@ -274,6 +274,8 @@ $ node tools/reverify.mjs --job <id>
             <a href="https://github.com/mohamedwael201193/coldread">Source</a>
             <a href="https://build.qorechain.io">Build Before Q-Day</a>
             <a href="https://evm-testnet.qore.host">Diana testnet</a>
+            <Link to="/status">Status</Link>
+            <a href="https://github.com/mohamedwael201193/coldread/issues">Contact — GitHub issues</a>
             <p className="cr-footer__scope">Process proof, nothing more. Independence signals, not proof of distinct humans.</p>
           </div>
         </div>

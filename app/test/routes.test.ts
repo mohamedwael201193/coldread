@@ -11,7 +11,7 @@ const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, im
 const ROUTES = [
   '/',
  '/jobs', '/job/:id', '/employer', '/apply/:id', '/me', '/reviewer',
-  '/proof', '/proof/:id', '/judges', '/lab', '/check/:hash',
+  '/proof', '/proof/:id', '/judges', '/status', '/lab', '/check/:hash',
 ];
 
 describe('routes', () => {

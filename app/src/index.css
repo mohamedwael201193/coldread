@@ -254,7 +254,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-checkmark__tick { fill: none; stroke: var(--cr-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .cr-receipt { background: var(--cr-inv-bg); color: #D4D4D0; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
 
-.cr-final { padding: 0 0 40px; }
+.cr-final { padding: 0 0 24px; }
 .cr-final__card { margin-inline: 5%; border-radius: 12px; background: var(--cr-inv-bg); color: var(--cr-inv-ink); padding: 64px var(--cr-gut); text-align: center; position: relative; overflow: hidden; }
 .cr-final__seal { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: var(--cr-accent); color: #fff; margin-bottom: 20px; }
 .cr-final__h { font-size: clamp(32px, 5vw, 56px); }
@@ -262,8 +262,8 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 
 /* Footer — complete: brand + CTA, three link columns, bottom status bar.
  * v1 was three bare columns and the page ended abruptly in empty cream. */
-.cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 48px 0 0; }
-.cr-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 48px; }
+.cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 32px 0 0; }
+.cr-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 32px; }
 .cr-footer__brand { font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; }
 .cr-footer__brand p { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
 .cr-footer__brand .cr-btn { margin-top: 20px; }
