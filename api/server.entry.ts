@@ -15,7 +15,7 @@ import indexJob from "./api/index/[jobId].js";
 import panelSig from "./api/panel/sig.js";
 import panelSigs from "./api/panel/sigs/[jobId].js";
 import rest from "./api/rest/[...path].js";
-import { nodeRequestToWebRequest, writeWebResponse } from "./src/http.js";
+import { corsHeaders, nodeRequestToWebRequest, writeWebResponse } from "./src/http.js";
 
 type Handler = (req: Request) => Promise<Response>;
 
@@ -48,6 +48,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     // One-argument call: the web path of dualHandler (handlers stay web
     // shaped); the Node<->Web conversion lives in src/http.ts.
     const request = await nodeRequestToWebRequest(req);
+    // CORS preflight: answer it here so browser POSTs (/api/fund, /api/tx) can start.
+    if (req.method === "OPTIONS") {
+      await writeWebResponse(res, new Response(null, { status: 204, headers: { ...corsHeaders(request), "Access-Control-Max-Age": "600" } }));
+      return;
+    }
     const response = await route.handler(request);
     await writeWebResponse(res, response);
   } catch (err) {
