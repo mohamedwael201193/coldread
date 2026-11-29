@@ -6,7 +6,7 @@
 // fall through to the landing page (no /proof route existed, only
 // /proof/:id) — a judge opening /proof saw the landing, not proof.
 import { Link, useParams } from 'react-router-dom';
-import { LAB_JOB, SNAPSHOT } from '../lib/ledger';
+import { LAB_JOB, SNAPSHOT, normalizeJobId } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 
@@ -44,7 +44,7 @@ export function ProofIndex() {
 
 export function Proof() {
   const { id } = useParams();
-  const isLab = id === 'lab-1';
+  const isLab = normalizeJobId(id) === 'lab-1';
   if (!isLab) {
     return (
       <div className="cr-page" data-testid="proof-page">

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 
-const ATTACKS: [string, string, string, string][] = [
+export const ATTACKS: [string, string, string, string][] = [
   ['A1', 'Reveal scores before the commit window closes', 'RevealNotOpen', 'Planned — LAB job pending'],
   ['A2', 'Reveal with the wrong salt', 'CommitMismatch', 'Planned — LAB job pending'],
   ['A3', 'Commit a shortlist over the cap', 'ShortlistTooLarge', 'Planned — LAB job pending'],
@@ -31,6 +31,23 @@ const ATTACKS: [string, string, string, string][] = [
   ['A22', 'Create a job with an expired signature deadline', 'SigExpired', 'Planned — LAB job pending'],
 ];
 
+// The attack-plan table, shared with the per-job lab detail page
+// (/lab/:id) so the two pages can never drift apart: one table, one source.
+export function LabAttacksTable() {
+  return (
+    <div className="cr-scrollx">
+      <table className="cr-table" data-testid="lab-table">
+        <thead><tr><th>Attack</th><th>Attempt</th><th>Expected revert</th><th>Status</th></tr></thead>
+        <tbody>
+          {ATTACKS.map(([id, a, r, s]) => (
+            <tr key={id}><td className="cr-mono">{id}</td><td>{a}</td><td className="cr-mono">{r}</td><td><Tag kind="ILLUSTRATION" /> {s}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function Lab() {
   return (
     <div className="cr-page" data-testid="lab-page">
@@ -41,16 +58,7 @@ export function Lab() {
         plan of record: each attack, the revert the contract must return, and its status. No row claims a
         mined tx until the lab actually mines it.
       </Banner>
-      <div className="cr-scrollx">
-      <table className="cr-table" data-testid="lab-table">
-        <thead><tr><th>Attack</th><th>Attempt</th><th>Expected revert</th><th>Status</th></tr></thead>
-        <tbody>
-          {ATTACKS.map(([id, a, r, s]) => (
-            <tr key={id}><td className="cr-mono">{id}</td><td>{a}</td><td className="cr-mono">{r}</td><td><Tag kind="ILLUSTRATION" /> {s}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      </div>
+      <LabAttacksTable />
       <p>
         The wrong-K release (A17) is detected off chain only, by the openers’ acks — the chain cannot see
         inside a ciphertext. That limit is stated on the <Link to="/proof/lab-1">proof page</Link>, not hidden.

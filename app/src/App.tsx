@@ -10,8 +10,10 @@ import { JobDetail } from './pages/JobDetail';
 import { Jobs } from './pages/Jobs';
 import { Judges } from './pages/Judges';
 import { Lab } from './pages/Lab';
+import { LabDetail } from './pages/LabDetail';
 import { Landing } from './pages/Landing';
 import { Me } from './pages/Me';
+import { NotFound } from './pages/NotFound';
 import { Proof, ProofIndex } from './pages/Proof';
 import { Release } from './pages/Release';
 import { Status } from './pages/Status';
@@ -88,9 +90,15 @@ export function App() {
             <Route element={<AppShell />}>
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/job/:id" element={<JobDetail />} />
+              {/* D2: the plural deep link /jobs/:id is the same job detail
+                as the canonical /job/:id — a judge typing the plural must
+                land on the job, not the homepage. */}
+              <Route path="/jobs/:id" element={<JobDetail />} />
               <Route path="/employer" element={<Employer />} />
               <Route path="/apply/:id" element={<Suspense fallback={null}><Apply /></Suspense>} />
               <Route path="/me" element={<Me />} />
+              {/* D2: /my-applications is the same page as /me. */}
+              <Route path="/my-applications" element={<Me />} />
               <Route path="/me/release/:appId" element={<Release />} />
               <Route path="/reviewer" element={<Suspense fallback={null}><Reviewer /></Suspense>} />
               <Route path="/proof" element={<ProofIndex />} />
@@ -98,9 +106,17 @@ export function App() {
               <Route path="/judges" element={<Judges />} />
               <Route path="/status" element={<Status />} />
               <Route path="/lab" element={<Lab />} />
+              {/* D2: /lab/:id is the attack-lab detail for one LAB job
+                (lab-1; lab-01 resolves to the same job). Any other id
+                404s inside LabDetail — it has no lab run behind it. */}
+              <Route path="/lab/:id" element={<LabDetail />} />
               <Route path="/check/:hash" element={<Jobs />} />
+              {/* D2: the old catch-all rendered <Landing /> for EVERY
+                unknown path, so /does-not-exist-xyz served the full
+                homepage. Unknown routes now render the real 404 page,
+                inside the app shell (sidebar + footer stay). */}
+              <Route path="*" element={<NotFound />} />
             </Route>
-            <Route path="*" element={<Landing />} />
           </Routes>
         </BrowserRouter>
       </MotionConfig>
