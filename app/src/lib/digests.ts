@@ -3,7 +3,7 @@
 // bytes Coldread.sol hashes. Parity with the contract's public
 // digest* view functions is covered by test/digests.test.ts (vectors) and,
 // once deployed, by a live read of those views.
-import { concat, encodeAbiParameters, keccak256, type Address, type Hex } from 'viem';
+import { concat, encodeAbiParameters, hexToBytes, keccak256, type Address, type Hex } from 'viem';
 import { CHAIN_ID, COLDREAD_ADDRESS } from './config';
 
 export const TAG_CREATE = keccak256(new TextEncoder().encode('coldread/createJob/v1'));
@@ -29,7 +29,12 @@ const enc = (
   values: readonly unknown[],
 ): Hex =>
   keccak256(
-    encodeAbiParameters(types as never, values as never),
+    encodeAbiParameters(
+      // viem 2.58 takes ABI parameter OBJECTS, not bare type strings:
+      // a string has no `.type`, so compile() throws reading `.match`.
+      (types as readonly string[]).map((t) => ({ type: t })) as never,
+      values as never,
+    ),
   );
 
 /** keccak256(abi.encode(panel, panelKemHash, employerKemHash, threshold, maxShortlist, minApplicants, maxApplications, applyDeadline, scoreCommitWindow, reviewDeadline, revealWindow, metaHash, panelMultisig)) */
@@ -202,12 +207,18 @@ export const digestAck = (o: {
 
 /** keccak256(abi.encode(jobId, applicant)) — the application id. */
 export const appIdOf = (jobId: bigint, applicant: Address): Hex =>
-  keccak256(encodeAbiParameters(['uint64', 'address'] as never, [jobId, applicant] as never));
+  keccak256(
+    encodeAbiParameters([{ type: 'uint64' }, { type: 'address' }] as never, [jobId, applicant] as never),
+  );
 
-/** keccak256(abi.encodePacked("coldread/kcommit/v1", appId, K)) — raw concatenation, no padding. */
+/** keccak256(abi.encodePacked("coldread/kcommit/v1", appId, K)) — raw concatenation, no padding.
+ * NOTE: viem's concat() does NOT hex-decode 0x-strings (it UTF-8-encodes them),
+ * so appId must be converted with hexToBytes first — the first version of
+ * this function passed the hex strings and produced a 151-byte input that
+ * could never match the contract. Caught by test/digests.test.ts. */
 export const kCommitOf = (appId: Hex, K: Uint8Array): Hex =>
-  keccak256(concat([new TextEncoder().encode('coldread/kcommit/v1'), appId, `0x${Buffer.from(K).toString('hex')}` as Hex]));
+  keccak256(concat([new TextEncoder().encode('coldread/kcommit/v1'), hexToBytes(appId), K]));
 
 /** keccak256(abi.encode(scoresHash[0..n-1])) — zero for a member who did not reveal. */
 export const scoresRootOf = (hashes: Hex[]): Hex =>
-  keccak256(encodeAbiParameters(['bytes32[]'] as never, [hashes] as never));
+  keccak256(encodeAbiParameters([{ type: 'bytes32[]' }] as never, [hashes] as never));
