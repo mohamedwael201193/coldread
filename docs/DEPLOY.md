@@ -218,11 +218,11 @@ Manual deploys are the exception, not the path.
   Its keys are in a 0600 file outside the repo.
 - PQ key registration `05F147594B793FB725633EBDB3C606BC056EFF9A4DE324BB82D7BAA1D10C324F`;
   EVM window open `6F81C378FD429F0C85AFE2ECB30E2A2641D3361A1125A6A5D245CC939147C981`.
-- Coldread deployed at `0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e`, tx
-  `0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d`, block
-  10981864. Runtime keccak `0x9ddba8e0c5cc8ae3c8e5d260c858100f93a4f5833766c9628b7a2f5142153135`
+- Coldread deployed at `0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`, tx
+  `0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30`, block
+  10993242. Runtime keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`
   equals the local build (`deploy.mjs --check`: MATCH).
-- LAB job #1: tx `0xd19961cfbbf4c25e3f895880a8fa9cee362921bb453ad2efd2227d9884725b55`,
-  block 10981880. Three lab panel accounts were funded and PQ-registered.
-- Env still to set on the backends: `COLDREAD_ADDRESS`, `COLDREAD_DEPLOY_BLOCK=10981864`.
+- LAB job #1: tx `0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357`,
+  block 10993253. Three lab panel accounts were funded and PQ-registered.
+- Env set on the app and the API: `COLDREAD_ADDRESS`, `COLDREAD_DEPLOY_BLOCK=10993242`.
 - Note: LAB job #1 has short deadlines (apply deadline 1795977711, review deadline 1795984911, unix seconds, about 2 h and 4 h after creation). It is a demo job, expected to expire.

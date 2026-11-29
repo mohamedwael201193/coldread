@@ -5,17 +5,16 @@ README; each entry states the impact and the plan.
 
 ## Open (need an external action)
 
-- **Draft deploy done on Diana (2026-11-29).** Contract
-  `0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e`, tx
-  `0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d`,
-  block 10981864; `node contracts/script/deploy.mjs --check` prints MATCH.
-  This is the draft deploy, not the final one (the final deploy needs QCAI
-  Stage 1 and 2). The frontend and API still need `COLDREAD_ADDRESS` and
-  `COLDREAD_DEPLOY_BLOCK` set to leave LAB/snapshot mode.
+- **Deployed on Diana (2026-11-30), with the C1 withdraw lock.** Contract
+  `0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`, tx
+  `0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30`,
+  block 10993242; `node contracts/script/deploy.mjs --check` prints MATCH.
+  The earlier draft contract (without the C1 lock) is kept in
+  `contracts/deployments/diana.json` under `superseded`.
 - **QCAI Stage 1+2 not run.** Dashboard sign-in is owner-gated (PR-15).
   The flattened sources will be produced with `forge flatten` when the owner
   signs in. Impact: Tech evidence only — QCAI is never a PQ point.
-- **Live attack lab A1–A22 not yet mined.** Needs the funded deploy (PR-10).
+- **Live attack lab A1–A22 not yet mined on the new contract.**
   Every attack already has a unit test proving the expected error.
 - **Frontend ABI mismatch (integration) — FIXED 2026-11-29.** `api/src/abi.ts`,
   `app/src/lib/contract.ts`, `tools/lib/abi.json` and the relayer allowlist
