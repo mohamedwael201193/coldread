@@ -24,8 +24,8 @@ contract PqcLibTest is Base {
         harness = new RequireKeyHarness();
         pk = _bytes("actors/employer.pk");
         // A valid triple for the employer over the job-1 create digest.
-        sig = _bytes('jobs/job1.createSig');
-        message = PqcLib.pqMessage(_b32('jobs/job1.createDigest'));
+        sig = _bytes("jobs/job1.createSig");
+        message = PqcLib.pqMessage(_b32("jobs/job1.createDigest"));
         _allow(pk, sig, message);
     }
 
@@ -37,12 +37,12 @@ contract PqcLibTest is Base {
         // Job 2's signature over job 1's message: the triple is NOT
         // registered, so the mock refuses it (this is not a crypto check,
         // the real-crypto suite does that; the mock only allows exact triples).
-        bytes memory bad = _bytes('jobs/job2.createSig');
+        bytes memory bad = _bytes("jobs/job2.createSig");
         assertFalse(PqcLib.verify(pk, bad, message));
     }
 
     function testVerifyUnregisteredTriple() public view {
-        bytes memory other = _bytes('jobs/job2.createSig');
+        bytes memory other = _bytes("jobs/job2.createSig");
         assertFalse(PqcLib.verify(pk, other, message));
     }
 

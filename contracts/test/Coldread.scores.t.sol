@@ -31,7 +31,10 @@ contract ScoresTest is Base {
 
     function testCommitScoreUnknownJob() public {
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (99, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores,
+                (99, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.UnknownJob.selector
         );
     }
@@ -39,7 +42,9 @@ contract ScoresTest is Base {
     function testCommitScoreNotInReview() public {
         _createJob(1); // state Open: apply window still running
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.NotInReview.selector
         );
     }
@@ -48,7 +53,9 @@ contract ScoresTest is Base {
         _job1Review(6);
         vm.warp(COMMIT_END + 1);
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.CommitWindowClosed.selector
         );
     }
@@ -56,7 +63,9 @@ contract ScoresTest is Base {
     function testCommitScoreNotPanelMember() public {
         _job1Review(6);
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (1, 3, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores, (1, 3, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.NotPanelMember.selector
         );
     }
@@ -73,7 +82,9 @@ contract ScoresTest is Base {
         _job1Review(6);
         _commitScore(1, 0);
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.AlreadyCommittedScores.selector
         );
     }
@@ -82,7 +93,9 @@ contract ScoresTest is Base {
         _job1Review(6);
         // sigDeadline T0 is already past; the SigExpired check fires before signature verification.
         _expectRevertSel(
-            abi.encodeCall(cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), T0, _bytes("scores/j1_m0.commitSig"))),
+            abi.encodeCall(
+                cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), T0, _bytes("scores/j1_m0.commitSig"))
+            ),
             Coldread.SigExpired.selector
         );
     }
@@ -98,7 +111,8 @@ contract ScoresTest is Base {
         );
         _expectRevert(
             abi.encodeCall(
-                cold.commitScores, (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("forgeries.scoreCommitOutsider.sig"))
+                cold.commitScores,
+                (1, 0, _b32("scores/j1_m0.commitHash"), COMMIT_END, _bytes("forgeries.scoreCommitOutsider.sig"))
             ),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
         );
@@ -217,8 +231,7 @@ contract ScoresTest is Base {
         bytes memory doc = _bytes("scores/j1_m0.doc");
         doc[0] = bytes1(uint8(doc[0]) ^ 0x01);
         _expectRevertSel(
-            abi.encodeCall(cold.revealScores, (1, 0, doc, _b32("scores/j1_m0.salt"))),
-            Coldread.CommitMismatch.selector
+            abi.encodeCall(cold.revealScores, (1, 0, doc, _b32("scores/j1_m0.salt"))), Coldread.CommitMismatch.selector
         );
     }
 

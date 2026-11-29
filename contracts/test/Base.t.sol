@@ -61,7 +61,9 @@ contract Base is Test {
 
     function _slice(bytes memory b, uint256 start, uint256 len) internal pure returns (bytes memory out) {
         out = new bytes(len);
-        for (uint256 i; i < len; i++) out[i] = b[start + i];
+        for (uint256 i; i < len; i++) {
+            out[i] = b[start + i];
+        }
     }
 
     /// @dev Split a fixture path into (file content, json path).
@@ -199,7 +201,9 @@ contract Base is Test {
     function _createJob(uint256 jobId) internal returns (uint64 id) {
         Coldread.JobParams memory p = _jobParams(jobId);
         string memory base = string.concat("jobs/job", vm.toString(jobId));
-        _allowFixture("actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest")));
+        _allowFixture(
+            "actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest"))
+        );
         id = cold.createJob(p, _meta(jobId), _bytes(string.concat(base, ".createSig")));
     }
 
@@ -209,9 +213,7 @@ contract Base is Test {
 
     function _apply(uint256 jobId, uint256 appIdx) internal returns (bytes32 appId) {
         string memory base = _applyPath(jobId, appIdx, "");
-        _allowFixture(
-            _appPkPath(appIdx), string.concat(base, "applySig"), _b32(string.concat(base, "applyDigest"))
-        );
+        _allowFixture(_appPkPath(appIdx), string.concat(base, "applySig"), _b32(string.concat(base, "applyDigest")));
         appId = cold.submitApplication(
             uint64(jobId),
             _appAddr(appIdx),
@@ -230,8 +232,7 @@ contract Base is Test {
     }
 
     function _commitScore(uint256 jobId, uint256 memberIdx) internal {
-        string memory base =
-            string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
+        string memory base = string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
         _allowFixture(
             _panelPkPath(memberIdx), string.concat(base, ".commitSig"), _b32(string.concat(base, ".commitDigest"))
         );
@@ -246,9 +247,10 @@ contract Base is Test {
     }
 
     function _revealScore(uint256 jobId, uint256 memberIdx) internal {
-        string memory base =
-            string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
-        cold.revealScores(uint64(jobId), uint8(memberIdx), _bytes(string.concat(base, ".doc")), _b32(string.concat(base, ".salt")));
+        string memory base = string.concat("scores/j", vm.toString(jobId), "_m", vm.toString(memberIdx));
+        cold.revealScores(
+            uint64(jobId), uint8(memberIdx), _bytes(string.concat(base, ".doc")), _b32(string.concat(base, ".salt"))
+        );
     }
 
     function _shortlistAppIds(uint256 jobId, uint256[] memory appIdxs) internal view returns (bytes32[] memory ids) {
@@ -270,7 +272,9 @@ contract Base is Test {
 
     function _withdraw(uint256 jobId, uint256 appIdx) internal {
         string memory base = _applyPath(jobId, appIdx, "");
-        _allowFixture(_appPkPath(appIdx), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
+        _allowFixture(
+            _appPkPath(appIdx), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest"))
+        );
         cold.withdraw(_appId(jobId, appIdx), REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
     }
 
@@ -297,8 +301,7 @@ contract Base is Test {
     }
 
     function _commitShortlistFixture(string memory key) internal {
-        (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) =
-            _shortlistParts(key);
+        (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts(key);
         cold.commitShortlist(jobId, appIds, signerIdx, sigs, REVIEW_END);
     }
 
@@ -306,7 +309,9 @@ contract Base is Test {
         string memory base = _applyPath(jobId, appIdx, "");
         bytes32 appId = _appId(jobId, appIdx);
         _allowFixture(_appPkPath(appIdx), string.concat(base, "releaseSig"), _b32(string.concat(base, "releaseDigest")));
-        cold.release(appId, _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")));
+        cold.release(
+            appId, _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig"))
+        );
     }
 
     function _ack(uint256 jobId, uint256 appIdx, uint256 signerIdx, bool ok) internal {

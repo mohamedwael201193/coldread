@@ -99,9 +99,7 @@ contract AckTest is Base {
         _released();
         // Member 1's ack signature presented as member 0's ack.
         _expectRevert(
-            abi.encodeCall(
-                cold.ackRelease, (_appId(1, 2), 0, true, T0 + 30000, _bytes("acks/j1_a2_s1_true.ackSig"))
-            ),
+            abi.encodeCall(cold.ackRelease, (_appId(1, 2), 0, true, T0 + 30000, _bytes("acks/j1_a2_s1_true.ackSig"))),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
         );
     }
@@ -111,9 +109,7 @@ contract AckTest is Base {
         // Member 0's ack signature for ok=false presented with ok=true: the
         // digest binds the ok flag, so verification must fail.
         _expectRevert(
-            abi.encodeCall(
-                cold.ackRelease, (_appId(1, 2), 0, true, T0 + 30000, _bytes("acks/j1_a2_s0_false.ackSig"))
-            ),
+            abi.encodeCall(cold.ackRelease, (_appId(1, 2), 0, true, T0 + 30000, _bytes("acks/j1_a2_s0_false.ackSig"))),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
         );
     }

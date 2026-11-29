@@ -31,7 +31,9 @@ contract FuzzTest is Base {
         bytes32[] memory appIds = new bytes32[](nApps);
         {
             uint256[] memory slice = new uint256[](nApps);
-            for (uint256 i; i < nApps; i++) slice[i] = appIdxs[i];
+            for (uint256 i; i < nApps; i++) {
+                slice[i] = appIdxs[i];
+            }
             appIds = _shortlistAppIds(1, slice);
         }
 
@@ -43,7 +45,7 @@ contract FuzzTest is Base {
             return;
         }
         if (nApps > 3) {
-            (, , uint8[] memory sIdx, bytes[] memory sSigs) = _shortlistParts("j1_full");
+            (,, uint8[] memory sIdx, bytes[] memory sSigs) = _shortlistParts("j1_full");
             _expectRevertSel(
                 abi.encodeCall(cold.commitShortlist, (1, appIds, sIdx, sSigs, REVIEW_END)),
                 Coldread.ShortlistTooLarge.selector
@@ -67,9 +69,8 @@ contract FuzzTest is Base {
         // Success path: sign the exact digest the contract will compute.
         (, bytes32[] memory docs) = cold.scoreStatus(1);
         bytes32 scoresRoot = keccak256(abi.encode(docs));
-        bytes32 digest =
-            cold.digestShortlist(1, 12, keccak256(abi.encodePacked(appIds)), scoresRoot, REVIEW_END);
-        (, , , bytes[] memory fixtureSigs) = _shortlistParts("j1_full");
+        bytes32 digest = cold.digestShortlist(1, 12, keccak256(abi.encodePacked(appIds)), scoresRoot, REVIEW_END);
+        (,,, bytes[] memory fixtureSigs) = _shortlistParts("j1_full");
         uint8[] memory sIdx = new uint8[](nSigners);
         bytes[] memory sigs = new bytes[](nSigners);
         for (uint256 i; i < nSigners; i++) {
@@ -91,12 +92,18 @@ contract FuzzTest is Base {
         // Two independent permutations of [0,1,2]: commit order and reveal order.
         uint8[3] memory commitOrder = _permute(seed);
         uint8[3] memory revealOrder = _permute(uint8((uint256(seed) * 37 + 11) % 256));
-        for (uint256 i; i < 3; i++) _commitScore(1, commitOrder[i]);
-        for (uint256 i; i < 3; i++) _revealScore(1, revealOrder[i]);
+        for (uint256 i; i < 3; i++) {
+            _commitScore(1, commitOrder[i]);
+        }
+        for (uint256 i; i < 3; i++) {
+            _revealScore(1, revealOrder[i]);
+        }
         assertEq(cold.getJob(1).commitCount, 3);
         assertEq(cold.getJob(1).revealCount, 3);
         (, bytes32[] memory docs) = cold.scoreStatus(1);
-        for (uint256 i; i < 3; i++) assertEq(docs[i], _b32(string.concat("scores/j1_m", vm.toString(i), ".docHash")));
+        for (uint256 i; i < 3; i++) {
+            assertEq(docs[i], _b32(string.concat("scores/j1_m", vm.toString(i), ".docHash")));
+        }
     }
 
     function _permute(uint8 seed) internal pure returns (uint8[3] memory order) {
@@ -154,7 +161,9 @@ contract FuzzTest is Base {
         bytes memory callData =
             abi.encodeCall(cold.withdraw, (_appId(1, 1), REVIEW_END, _bytes(string.concat(base, "withdrawSig"))));
         if (t <= REVIEW_END) {
-            _allowFixture(_appPkPath(1), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
+            _allowFixture(
+                _appPkPath(1), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest"))
+            );
             cold.withdraw(_appId(1, 1), REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
             assertEq(uint256(cold.getApp(_appId(1, 1)).status), uint256(Coldread.AppStatus.Withdrawn));
         } else {
@@ -162,9 +171,7 @@ contract FuzzTest is Base {
         }
     }
 
-    function testFuzzDeadlineOrdering(uint64 applyOff, uint64 commitWin, uint64 reviewOff, uint64 revealWin)
-        public
-    {
+    function testFuzzDeadlineOrdering(uint64 applyOff, uint64 commitWin, uint64 reviewOff, uint64 revealWin) public {
         applyOff = uint64(bound(applyOff, 0, 7200));
         commitWin = uint64(bound(commitWin, 0, 7200));
         reviewOff = uint64(bound(reviewOff, 3600, 14400));
@@ -180,9 +187,7 @@ contract FuzzTest is Base {
             && revealWin <= 30 days;
         bytes memory sig = _bytes("jobs/job1.createSig");
         if (!valid) {
-            _expectRevertSel(
-                abi.encodeCall(cold.createJob, (p, _meta(1), sig)), Coldread.BadDeadlines.selector
-            );
+            _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), sig)), Coldread.BadDeadlines.selector);
         } else if (!changed) {
             uint64 id = cold.createJob(p, _meta(1), sig);
             assertEq(id, 1);
@@ -220,9 +225,7 @@ contract FuzzTest is Base {
             _expectRevert(callData, abi.encodeWithSelector(Coldread.BadSize.selector, uint8(2)));
         } else {
             // Sizes valid but the hashes differ from the signed ones.
-            _expectRevert(
-                callData, abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1))
-            );
+            _expectRevert(callData, abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1)));
         }
     }
 
@@ -233,16 +236,13 @@ contract FuzzTest is Base {
         envLen = bound(envLen, 0, 20000);
         bytes memory env = new bytes(envLen);
         string memory base = _applyPath(1, 2, "");
-        bytes memory callData = abi.encodeCall(
-            cold.release, (_appId(1, 2), env, T0 + 20000, _bytes(string.concat(base, "releaseSig")))
-        );
+        bytes memory callData =
+            abi.encodeCall(cold.release, (_appId(1, 2), env, T0 + 20000, _bytes(string.concat(base, "releaseSig"))));
         if (envLen < 56 + 4 * 1632 || envLen > 14 * 1024) {
             _expectRevert(callData, abi.encodeWithSelector(Coldread.BadSize.selector, uint8(6)));
         } else {
             // Size valid but the envelope hash differs from the signed one.
-            _expectRevert(
-                callData, abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(2))
-            );
+            _expectRevert(callData, abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(2)));
         }
     }
 }

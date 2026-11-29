@@ -65,8 +65,7 @@ contract CommitTest is Base {
         _ready();
         (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
-            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, T0)),
-            Coldread.SigExpired.selector
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, T0)), Coldread.SigExpired.selector
         );
     }
 
@@ -90,10 +89,7 @@ contract CommitTest is Base {
     function testCommitShortlistEmpty() public {
         _ready();
         _expectRevertSel(
-            abi.encodeCall(
-                cold.commitShortlist,
-                (1, new bytes32[](0), new uint8[](0), new bytes[](0), REVIEW_END)
-            ),
+            abi.encodeCall(cold.commitShortlist, (1, new bytes32[](0), new uint8[](0), new bytes[](0), REVIEW_END)),
             Coldread.ShortlistEmpty.selector
         );
     }
@@ -106,7 +102,7 @@ contract CommitTest is Base {
         idxs[2] = 3;
         idxs[3] = 4;
         bytes32[] memory appIds = _shortlistAppIds(1, idxs); // 4 > maxShortlist 3
-        (, , uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
+        (,, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
             abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
             Coldread.ShortlistTooLarge.selector
@@ -121,7 +117,7 @@ contract CommitTest is Base {
         if (uint256(appIds[0]) < uint256(appIds[1])) {
             (appIds[0], appIds[1]) = (appIds[1], appIds[0]); // force descending
         }
-        (, , uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
+        (,, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
             abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
             Coldread.NotAscending.selector
@@ -143,7 +139,7 @@ contract CommitTest is Base {
         appIds[0] = a;
         appIds[1] = b;
         appIds[2] = b; // duplicate: must revert NotAscending
-        (, , uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
+        (,, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
             abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
             Coldread.NotAscending.selector
@@ -154,10 +150,9 @@ contract CommitTest is Base {
         _ready();
         bytes32[] memory appIds = new bytes32[](1);
         appIds[0] = bytes32(uint256(0x1234)); // no such application
-        (, , uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
+        (,, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
-            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
-            Coldread.NotJobApp.selector
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)), Coldread.NotJobApp.selector
         );
     }
 
@@ -166,8 +161,7 @@ contract CommitTest is Base {
         _withdraw(1, 2); // app 2 is in the j1_full shortlist
         (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
-            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
-            Coldread.NotApplied.selector
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)), Coldread.NotApplied.selector
         );
     }
 
@@ -188,7 +182,7 @@ contract CommitTest is Base {
 
     function testCommitShortlistNotEnoughSigners() public {
         _ready();
-        (, bytes32[] memory appIds, , bytes[] memory sigs) = _shortlistParts("j1_full");
+        (, bytes32[] memory appIds,, bytes[] memory sigs) = _shortlistParts("j1_full");
         uint8[] memory signerIdx = new uint8[](1);
         signerIdx[0] = 0;
         bytes[] memory one = new bytes[](1);
@@ -201,7 +195,7 @@ contract CommitTest is Base {
 
     function testCommitShortlistSignerNotAscending() public {
         _ready();
-        (, bytes32[] memory appIds, , bytes[] memory sigs) = _shortlistParts("j1_full");
+        (, bytes32[] memory appIds,, bytes[] memory sigs) = _shortlistParts("j1_full");
         uint8[] memory signerIdx = new uint8[](2);
         signerIdx[0] = 1;
         signerIdx[1] = 0;
@@ -216,7 +210,7 @@ contract CommitTest is Base {
 
     function testCommitShortlistNotPanelMember() public {
         _ready();
-        (, bytes32[] memory appIds, , bytes[] memory sigs) = _shortlistParts("j1_full");
+        (, bytes32[] memory appIds,, bytes[] memory sigs) = _shortlistParts("j1_full");
         uint8[] memory signerIdx = new uint8[](2);
         signerIdx[0] = 0;
         signerIdx[1] = 3; // n is 3
@@ -238,7 +232,7 @@ contract CommitTest is Base {
         _commitScore(1, 2);
         _revealScore(1, 0);
         _revealScore(1, 1); // member 2 committed but did not reveal
-        (, bytes32[] memory appIds, , bytes[] memory sigs) = _shortlistParts("j1_full");
+        (, bytes32[] memory appIds,, bytes[] memory sigs) = _shortlistParts("j1_full");
         uint8[] memory signerIdx = new uint8[](2);
         signerIdx[0] = 0;
         signerIdx[1] = 2;

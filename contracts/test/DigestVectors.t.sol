@@ -10,15 +10,13 @@ contract DigestVectorsTest is Base {
     function testDigestCreateParity() public view {
         Coldread.JobParams memory p = _jobParams(1);
         bytes32 paramsHash = cold.paramsHashOf(p);
-        assertEq(paramsHash, _b32('jobs/job1.paramsHash'));
-        assertEq(
-            cold.digestCreate(p.employer, p.nonce, p.sigDeadline, paramsHash), _b32('jobs/job1.createDigest')
-        );
+        assertEq(paramsHash, _b32("jobs/job1.paramsHash"));
+        assertEq(cold.digestCreate(p.employer, p.nonce, p.sigDeadline, paramsHash), _b32("jobs/job1.createDigest"));
         Coldread.JobParams memory p2 = _jobParams(2);
-        assertEq(cold.paramsHashOf(p2), _b32('jobs/job2.paramsHash'));
+        assertEq(cold.paramsHashOf(p2), _b32("jobs/job2.paramsHash"));
         assertEq(
-            cold.digestCreate(p2.employer, p2.nonce, p2.sigDeadline, _b32('jobs/job2.paramsHash')),
-            _b32('jobs/job2.createDigest')
+            cold.digestCreate(p2.employer, p2.nonce, p2.sigDeadline, _b32("jobs/job2.paramsHash")),
+            _b32("jobs/job2.createDigest")
         );
     }
 
@@ -42,23 +40,25 @@ contract DigestVectorsTest is Base {
 
     function testDigestScoreCommitParity() public view {
         assertEq(
-            cold.digestScoreCommit(1, 0, _panelAddr(0), _b32('scores/j1_m0.commitHash'), COMMIT_END),
-            _b32('scores/j1_m0.commitDigest')
+            cold.digestScoreCommit(1, 0, _panelAddr(0), _b32("scores/j1_m0.commitHash"), COMMIT_END),
+            _b32("scores/j1_m0.commitDigest")
         );
     }
 
     function testScoreCommitHashParity() public view {
         assertEq(
-            cold.scoreCommitHashOf(1, 0, _b32('scores/j1_m0.docHash'), _b32('scores/j1_m0.salt')),
-            _b32('scores/j1_m0.commitHash')
+            cold.scoreCommitHashOf(1, 0, _b32("scores/j1_m0.docHash"), _b32("scores/j1_m0.salt")),
+            _b32("scores/j1_m0.commitHash")
         );
     }
 
     function testDigestShortlistParity() public view {
         bytes32[] memory ids = _shortlistAppIds(1, _shortlistAppIdxs("j1_full"));
         assertEq(
-            cold.digestShortlist(1, 12, keccak256(abi.encodePacked(ids)), _b32('shortlists/j1_full.scoresRoot'), REVIEW_END),
-            _b32('shortlists/j1_full.shortDigest')
+            cold.digestShortlist(
+                1, 12, keccak256(abi.encodePacked(ids)), _b32("shortlists/j1_full.scoresRoot"), REVIEW_END
+            ),
+            _b32("shortlists/j1_full.shortDigest")
         );
     }
 
@@ -74,7 +74,7 @@ contract DigestVectorsTest is Base {
     function testDigestAckParity() public view {
         assertEq(
             cold.digestAck(_appId(1, 2), _b32(_applyPath(1, 2, "envHash")), 0, true, T0 + 30000),
-            _b32('acks/j1_a2_s0_true.ackDigest')
+            _b32("acks/j1_a2_s0_true.ackDigest")
         );
     }
 

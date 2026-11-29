@@ -7,7 +7,7 @@ import "./Base.t.sol";
 contract ReleaseTest is Base {
     function testReleaseSuccess() public {
         _job1Committed();
-        (uint64 appliedBlock, uint64 committedBlock, , bool okBefore) = cold.orderingProof(_appId(1, 2));
+        (uint64 appliedBlock, uint64 committedBlock,, bool okBefore) = cold.orderingProof(_appId(1, 2));
         assertFalse(okBefore);
         _release(1, 2);
         Coldread.App memory app = cold.getApp(_appId(1, 2));
@@ -25,7 +25,12 @@ contract ReleaseTest is Base {
         _expectRevertSel(
             abi.encodeCall(
                 cold.release,
-                (bytes32(uint256(0x9999)), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                (
+                    bytes32(uint256(0x9999)),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.UnknownApp.selector
         );
@@ -36,7 +41,13 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.BeforeCommit.selector
         );
@@ -47,7 +58,13 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 1, ""); // app 1 is Applied, not shortlisted
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 1), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 1),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.NotShortlisted.selector
         );
@@ -59,7 +76,13 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.RevealWindowClosed.selector
         );
@@ -77,7 +100,13 @@ contract ReleaseTest is Base {
         vm.roll(committedBlock - 1);
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.BeforeCommit.selector
         );
@@ -95,7 +124,13 @@ contract ReleaseTest is Base {
         vm.roll(committedBlock);
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.BeforeCommit.selector
         );
@@ -106,7 +141,8 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0, _bytes(string.concat(base, "releaseSig")))
             ),
             Coldread.SigExpired.selector
         );
@@ -117,9 +153,7 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         bytes memory tiny = new bytes(100); // min is 56 + 4*1632 = 6584
         _expectRevert(
-            abi.encodeCall(
-                cold.release, (_appId(1, 2), tiny, T0 + 20000, _bytes(string.concat(base, "releaseSig")))
-            ),
+            abi.encodeCall(cold.release, (_appId(1, 2), tiny, T0 + 20000, _bytes(string.concat(base, "releaseSig")))),
             abi.encodeWithSelector(Coldread.BadSize.selector, uint8(6))
         );
     }
@@ -129,9 +163,7 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         bytes memory huge = new bytes(14 * 1024 + 1); // max is 14 KB
         _expectRevert(
-            abi.encodeCall(
-                cold.release, (_appId(1, 2), huge, T0 + 20000, _bytes(string.concat(base, "releaseSig")))
-            ),
+            abi.encodeCall(cold.release, (_appId(1, 2), huge, T0 + 20000, _bytes(string.concat(base, "releaseSig")))),
             abi.encodeWithSelector(Coldread.BadSize.selector, uint8(6))
         );
     }
@@ -155,7 +187,13 @@ contract ReleaseTest is Base {
         string memory base = _applyPath(1, 2, "");
         _expectRevertSel(
             abi.encodeCall(
-                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             ),
             Coldread.NotShortlisted.selector
         );

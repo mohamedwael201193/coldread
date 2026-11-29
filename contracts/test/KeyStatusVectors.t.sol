@@ -34,16 +34,14 @@ contract KeyStatusVectorsTest is Base {
 
     function _copy(bytes memory data) internal pure returns (bytes memory out) {
         out = new bytes(data.length);
-        for (uint256 i; i < data.length; i++) out[i] = data[i];
+        for (uint256 i; i < data.length; i++) {
+            out[i] = data[i];
+        }
     }
 
     /// @dev Replace head word `wordIndex` (0 registered, 1 algo, 2 offset,
     ///      3 possession, 4 length) with `value`.
-    function _mutateWord(bytes memory data, uint256 wordIndex, bytes32 value)
-        internal
-        pure
-        returns (bytes memory out)
-    {
+    function _mutateWord(bytes memory data, uint256 wordIndex, bytes32 value) internal pure returns (bytes memory out) {
         out = _copy(data);
         assembly {
             mstore(add(add(out, 32), mul(wordIndex, 32)), value)
@@ -52,7 +50,9 @@ contract KeyStatusVectorsTest is Base {
 
     function _truncate(bytes memory data, uint256 len) internal pure returns (bytes memory out) {
         out = new bytes(len);
-        for (uint256 i; i < len; i++) out[i] = data[i];
+        for (uint256 i; i < len; i++) {
+            out[i] = data[i];
+        }
     }
 
     function _setRaw(bytes memory data) internal {

@@ -47,26 +47,35 @@ contract CreateTest is Base {
     function testCreateSigExpired() public {
         vm.warp(T0 + 601);
         Coldread.JobParams memory p = _jobParams(1);
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.SigExpired.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.SigExpired.selector
+        );
     }
 
     function testCreateNonceUsed() public {
         _createJob(1);
         // Re-submit job 1's params: nonce 0 was already consumed.
         Coldread.JobParams memory p = _jobParams(1);
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.NonceUsed.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.NonceUsed.selector
+        );
     }
 
     function testCreateMetaTooLarge() public {
         Coldread.JobParams memory p = _jobParams(1);
         bytes memory big = new bytes(8 * 1024 + 1);
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, big, _bytes('jobs/job1.createSig'))), Coldread.MetaTooLarge.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, big, _bytes("jobs/job1.createSig"))), Coldread.MetaTooLarge.selector
+        );
     }
 
     function testCreateMetaHashMismatch() public {
         Coldread.JobParams memory p = _jobParams(1);
         bytes memory other = bytes('{"v":1,"label":"LAB","title":"other"}');
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, other, _bytes('jobs/job1.createSig'))), Coldread.MetaHashMismatch.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, other, _bytes("jobs/job1.createSig"))),
+            Coldread.MetaHashMismatch.selector
+        );
     }
 
     function testCreatePanelTooSmall() public {
@@ -79,20 +88,26 @@ contract CreateTest is Base {
         kem[0] = _b32("actors/panel0.kemHash");
         kem[1] = _b32("actors/panel1.kemHash");
         p.panelKemHash = kem;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.PanelSize.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.PanelSize.selector
+        );
     }
 
     function testCreateBadThreshold() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.threshold = 1; // k must be >= 2
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadThreshold.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.BadThreshold.selector
+        );
     }
 
     function testCreateBadThresholdMajority() public {
         Coldread.JobParams memory p = _jobParams(2); // n=5
         p.threshold = 2; // 2k=4 <= 5
         p.nonce = 0; // job 2's fixture nonce is 1; use 0 to reach the threshold check
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(2), _bytes('jobs/job2.createSig'))), Coldread.BadThreshold.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(2), _bytes("jobs/job2.createSig"))), Coldread.BadThreshold.selector
+        );
     }
 
     /// @dev Job-1 params rebuilt with a 4-member panel (for the exact-half
@@ -133,13 +148,18 @@ contract CreateTest is Base {
         // Exact half k=2 is NOT a strict majority (2k == n) and must revert.
         p.threshold = 2; // 2*2 == 4 == n
         p.nonce = 0;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadThreshold.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.BadThreshold.selector
+        );
     }
 
     function testCreateBadShortlistCap() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.maxShortlist = 11;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadShortlistCap.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.BadShortlistCap.selector
+        );
     }
 
     function testCreateMaxShortlistCeilingAccepted() public {
@@ -156,75 +176,110 @@ contract CreateTest is Base {
     function testCreateBadMinApplicants() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.minApplicants = 3; // must be >= maxShortlist+1 = 4
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadMinApplicants.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.BadMinApplicants.selector
+        );
     }
 
     function testCreateBadMaxApplications() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.maxApplications = 251;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadMaxApplications.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.BadMaxApplications.selector
+        );
     }
 
     function testCreateBadDeadlines() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.applyDeadline = T0 + 59; // less than MIN_PERIOD ahead
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadDeadlines.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))), Coldread.BadDeadlines.selector
+        );
     }
 
     function testCreatePanelDuplicate() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.panel[1] = p.panel[0];
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.PanelDuplicate.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.PanelDuplicate.selector
+        );
     }
 
     function testCreateEmployerInPanel() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.panel[1] = p.employer;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.EmployerInPanel.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.EmployerInPanel.selector
+        );
     }
 
     function testCreatePanelKeyReuse() public {
         // Panel member 2 registered with member 1's key: same pk hash.
         MockPqcKeys(KEYS).setKey(_panelAddr(1), true, 1, _bytes("actors/panel0.pk"), true);
         Coldread.JobParams memory p = _jobParams(1);
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.PanelKeyReuse.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.PanelKeyReuse.selector
+        );
     }
 
     function testCreateKemHashInvalidZero() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.panelKemHash[1] = bytes32(0);
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.KemHashInvalid.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.KemHashInvalid.selector
+        );
     }
 
     function testCreateKemHashDuplicate() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.panelKemHash[1] = p.panelKemHash[0];
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.KemHashInvalid.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.KemHashInvalid.selector
+        );
     }
 
     function testCreateKemHashEqualsEmployer() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.panelKemHash[1] = p.employerKemHash;
-                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.KemHashInvalid.selector);
+        _expectRevertSel(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            Coldread.KemHashInvalid.selector
+        );
     }
 
     function testCreateUnregisteredEmployerKey() public {
         MockPqcKeys(KEYS).clearKey(_addr("actors/employer.address"));
         Coldread.JobParams memory p = _jobParams(1);
-                _expectRevert(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _addr("actors/employer.address"), uint8(2)));
+        _expectRevert(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _addr("actors/employer.address"), uint8(2))
+        );
     }
 
     function testCreateLegacyPoPFalseEmployer() public {
         MockPqcKeys(KEYS).setKey(_addr("actors/employer.address"), true, 1, _bytes("actors/employer.pk"), false);
         Coldread.JobParams memory p = _jobParams(1);
-                _expectRevert(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _addr("actors/employer.address"), uint8(4)));
+        _expectRevert(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job1.createSig"))),
+            abi.encodeWithSelector(Coldread.KeyNotUsable.selector, _addr("actors/employer.address"), uint8(4))
+        );
     }
 
     function testCreateBadSignatureWrongJobSig() public {
         // Job 2's create signature used on job 1's params.
         Coldread.JobParams memory p = _jobParams(1);
-        _allowFixture("actors/employer.pk", 'jobs/job2.createSig', _b32('jobs/job2.createDigest'));
-                _expectRevert(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job2.createSig'))), abi.encodeWithSelector(Coldread.BadSignature.selector, _addr("actors/employer.address")));
+        _allowFixture("actors/employer.pk", "jobs/job2.createSig", _b32("jobs/job2.createDigest"));
+        _expectRevert(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("jobs/job2.createSig"))),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _addr("actors/employer.address"))
+        );
     }
 
     function testCreateEvent() public {
@@ -301,7 +356,9 @@ contract CreateTest is Base {
         assertEq(panelKemHash, _jobParams(1).panelKemHash);
         assertEq(employerKemHash, _b32("actors/employer.kemHash"));
         bytes32[] memory wantPkHash = new bytes32[](3);
-        for (uint256 i; i < 3; i++) wantPkHash[i] = keccak256(_bytes(_panelPkPath(i)));
+        for (uint256 i; i < 3; i++) {
+            wantPkHash[i] = keccak256(_bytes(_panelPkPath(i)));
+        }
         assertEq(panelPkHash, wantPkHash);
         assertEq(employerPkHash, keccak256(_bytes("actors/employer.pk")));
         assertEq(panelMultisig, address(0));

@@ -14,7 +14,9 @@ contract ReplayTest is Base {
         // as a withdraw signature: the withdraw digest differs, so the
         // (mock) precompile must not accept it.
         _allow(
-            _bytes(_appPkPath(1)), _bytes(string.concat(base, "applySig")), PqcLib.pqMessage(_b32(string.concat(base, "applyDigest")))
+            _bytes(_appPkPath(1)),
+            _bytes(string.concat(base, "applySig")),
+            PqcLib.pqMessage(_b32(string.concat(base, "applyDigest")))
         );
         _expectRevert(
             abi.encodeCall(cold.withdraw, (_appId(1, 1), REVIEW_END, _bytes(string.concat(base, "applySig")))),
@@ -33,7 +35,12 @@ contract ReplayTest is Base {
         _expectRevert(
             abi.encodeCall(
                 cold.release,
-                (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "withdrawSig")))
+                (
+                    _appId(1, 2),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "withdrawSig"))
+                )
             ),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(2))
         );
@@ -51,9 +58,7 @@ contract ReplayTest is Base {
             PqcLib.pqMessage(_b32("jobs/job2.createDigest"))
         );
         _expectRevert(
-            abi.encodeCall(
-                cold.createJob, (_jobParams(1), _meta(1), _bytes("forgeries.createJob2SigOnJob1.sig"))
-            ),
+            abi.encodeCall(cold.createJob, (_jobParams(1), _meta(1), _bytes("forgeries.createJob2SigOnJob1.sig"))),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _addr("actors/employer.address"))
         );
     }
@@ -77,7 +82,7 @@ contract ReplayTest is Base {
         _revealScore(2, 4);
         // Job 1's shortlist sigs (registered for job 1's digest) used for job 2.
         // Job 2's k is 3, so pad to 3 signers; member 0's check fails first.
-        (, , uint8[] memory signerIdx2, bytes[] memory sigs2) = _shortlistParts("j1_full");
+        (,, uint8[] memory signerIdx2, bytes[] memory sigs2) = _shortlistParts("j1_full");
         uint8[] memory signerIdx = new uint8[](3);
         signerIdx[0] = signerIdx2[0];
         signerIdx[1] = signerIdx2[1];
@@ -116,7 +121,9 @@ contract ReplayTest is Base {
         Coldread other = new Coldread();
         assertTrue(address(other) != address(cold));
         string memory base = "jobs/job1";
-        _allowFixture("actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest")));
+        _allowFixture(
+            "actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest"))
+        );
         Coldread.JobParams memory p = _jobParams(1);
         bytes memory meta = _meta(1);
         bytes memory sig = _bytes(string.concat(base, ".createSig"));
@@ -153,9 +160,7 @@ contract ReplayTest is Base {
             PqcLib.pqMessage(_b32("acks/j1_a2_s0_true.ackDigest"))
         );
         _expectRevert(
-            abi.encodeCall(
-                cold.ackRelease, (_appId(1, 5), 0, true, T0 + 30000, _bytes("acks/j1_a2_s0_true.ackSig"))
-            ),
+            abi.encodeCall(cold.ackRelease, (_appId(1, 5), 0, true, T0 + 30000, _bytes("acks/j1_a2_s0_true.ackSig"))),
             abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
         );
     }

@@ -90,8 +90,7 @@ contract ViewsTest is Base {
 
     function testOrderingProofUnreleased() public {
         _job1Committed();
-        (uint64 appliedBlock, uint64 committedBlock, uint64 releasedBlock, bool ok) =
-            cold.orderingProof(_appId(1, 2));
+        (uint64 appliedBlock, uint64 committedBlock, uint64 releasedBlock, bool ok) = cold.orderingProof(_appId(1, 2));
         assertGt(appliedBlock, 0);
         assertGt(committedBlock, appliedBlock);
         assertEq(releasedBlock, 0);

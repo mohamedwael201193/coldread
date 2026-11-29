@@ -92,7 +92,9 @@ contract InvariantHandler is Base {
         if (jobCreated) return;
         Coldread.JobParams memory p = _jobParams(1);
         string memory base = "jobs/job1";
-        _allowFixture("actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest")));
+        _allowFixture(
+            "actors/employer.pk", string.concat(base, ".createSig"), _b32(string.concat(base, ".createDigest"))
+        );
         bool ok = _call(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes(string.concat(base, ".createSig")))));
         if (ok) jobCreated = true;
     }
@@ -122,7 +124,9 @@ contract InvariantHandler is Base {
         _sync();
         uint256 appIdx = uint256(seed) % 12 + 1;
         string memory base = _applyPath(1, appIdx, "");
-        _allowFixture(_appPkPath(appIdx), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
+        _allowFixture(
+            _appPkPath(appIdx), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest"))
+        );
         _call(
             abi.encodeCall(cold.withdraw, (_appId(1, appIdx), REVIEW_END, _bytes(string.concat(base, "withdrawSig"))))
         );
@@ -138,7 +142,13 @@ contract InvariantHandler is Base {
         bool ok = _call(
             abi.encodeCall(
                 cold.commitScores,
-                (1, uint8(memberIdx), _b32(string.concat(base, ".commitHash")), COMMIT_END, _bytes(string.concat(base, ".commitSig")))
+                (
+                    1,
+                    uint8(memberIdx),
+                    _b32(string.concat(base, ".commitHash")),
+                    COMMIT_END,
+                    _bytes(string.concat(base, ".commitSig"))
+                )
             )
         );
         if (ok) commitTime[uint8(memberIdx)] = uint64(block.timestamp);
@@ -148,8 +158,8 @@ contract InvariantHandler is Base {
         _sync();
         uint256 memberIdx = uint256(seed) % 3;
         Coldread.Job memory job = cold.getJob(1);
-        bool gateOpen = job.commitCount == job.n
-            || block.timestamp > uint256(job.applyDeadline) + uint256(job.scoreCommitWindow);
+        bool gateOpen =
+            job.commitCount == job.n || block.timestamp > uint256(job.applyDeadline) + uint256(job.scoreCommitWindow);
         string memory base = string.concat("scores/j1_m", vm.toString(memberIdx));
         bool ok = _call(
             abi.encodeCall(
@@ -166,11 +176,12 @@ contract InvariantHandler is Base {
     function commitShortlist(uint8 seed) external {
         _sync();
         string memory key = seed % 3 == 0 ? "j1_full" : seed % 3 == 1 ? "j1_full_02" : "j1_full_12";
-        (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) =
-            _shortlistParts(key);
+        (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts(key);
         (, bytes32[] memory docs) = cold.scoreStatus(1);
         bool[] memory revealed = new bool[](signerIdx.length);
-        for (uint256 i; i < signerIdx.length; i++) revealed[i] = docs[signerIdx[i]] != bytes32(0);
+        for (uint256 i; i < signerIdx.length; i++) {
+            revealed[i] = docs[signerIdx[i]] != bytes32(0);
+        }
         bool ok = _call(abi.encodeCall(cold.commitShortlist, (jobId, appIds, signerIdx, sigs, REVIEW_END)));
         if (ok) {
             delete commitSigners;
@@ -190,7 +201,13 @@ contract InvariantHandler is Base {
         _allowFixture(_appPkPath(appIdx), string.concat(base, "releaseSig"), _b32(string.concat(base, "releaseDigest")));
         _call(
             abi.encodeCall(
-                cold.release, (_appId(1, appIdx), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+                cold.release,
+                (
+                    _appId(1, appIdx),
+                    _bytes(string.concat(base, "envelope")),
+                    T0 + 20000,
+                    _bytes(string.concat(base, "releaseSig"))
+                )
             )
         );
     }
@@ -200,15 +217,15 @@ contract InvariantHandler is Base {
         uint256[3] memory shortlisted = [uint256(2), uint256(5), uint256(9)];
         uint256 appIdx = shortlisted[(uint256(seed) / 4) % 3];
         uint256 signerIdx = uint256(seed) % 4;
-        string memory key = string.concat(
-            "j1_a", vm.toString(appIdx), "_s", vm.toString(signerIdx), "_", okFlag ? "true" : "false"
-        );
+        string memory key =
+            string.concat("j1_a", vm.toString(appIdx), "_s", vm.toString(signerIdx), "_", okFlag ? "true" : "false");
         string memory base = string.concat("acks/", key);
         string memory pkPath = signerIdx == 3 ? "actors/employer.pk" : _panelPkPath(signerIdx);
         _allowFixture(pkPath, string.concat(base, ".ackSig"), _b32(string.concat(base, ".ackDigest")));
         _call(
             abi.encodeCall(
-                cold.ackRelease, (_appId(1, appIdx), uint8(signerIdx), okFlag, T0 + 30000, _bytes(string.concat(base, ".ackSig")))
+                cold.ackRelease,
+                (_appId(1, appIdx), uint8(signerIdx), okFlag, T0 + 30000, _bytes(string.concat(base, ".ackSig")))
             )
         );
     }
@@ -253,7 +270,9 @@ contract InvariantTest is Base {
     ///         random walk's coverage of I1/I7/I8 is not vacuous.
     function testHandlerReachesRelease() public {
         handler.createJob();
-        for (uint8 i = 1; i <= 12; i++) handler.applyToJob(i);
+        for (uint8 i = 1; i <= 12; i++) {
+            handler.applyToJob(i);
+        }
         vm.warp(APPLY_END + 1); // handler.warpTime caps at +3600s per call
         handler.commitScore(0);
         handler.commitScore(1);
@@ -267,9 +286,7 @@ contract InvariantTest is Base {
         handler.rollBlocks(1);
         handler.release(0);
         assertEq(
-            uint256(cold.getApp(_appId(1, 2)).status),
-            uint256(Coldread.AppStatus.Released),
-            "handler did not release"
+            uint256(cold.getApp(_appId(1, 2)).status), uint256(Coldread.AppStatus.Released), "handler did not release"
         );
         handler.ack(0, true);
         assertEq(cold.acks(_appId(1, 2), 0), 1, "handler ack not recorded");
@@ -284,7 +301,9 @@ contract InvariantTest is Base {
     function _apps() internal view returns (bytes32[] memory ids, Coldread.App[] memory apps) {
         ids = cold.jobAppIds(1, 0, 250);
         apps = new Coldread.App[](ids.length);
-        for (uint256 i; i < ids.length; i++) apps[i] = cold.getApp(ids[i]);
+        for (uint256 i; i < ids.length; i++) {
+            apps[i] = cold.getApp(ids[i]);
+        }
     }
 
     /// I1: Released implies committed, releasedBlock > committedBlock,
