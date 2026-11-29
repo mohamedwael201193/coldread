@@ -107,6 +107,156 @@ contract RealCryptoTest is RealBase {
         );
     }
 
+    /// @dev Accept-all mutation (M00) must fail each of these: every one
+    ///      reaches PqcLib.verify with a bad signature and expects the
+    ///      revert. Together with the two tests above this suite has 12
+    ///      contract-level negative proofs (plan §6.2.5 needs >= 10).
+    function testRealRejectsWrongWithdrawSig() public {
+        _createJob(1);
+        _apply(1, 1);
+        // Applicant 2's apply signature presented as applicant 1's
+        // withdraw signature: valid ML-DSA-87, wrong message.
+        _expectRevert(
+            abi.encodeCall(cold.withdraw, (_appId(1, 1), REVIEW_END, _bytes("applies/j1_a2.applySig"))),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1))
+        );
+    }
+
+    function testRealRejectsWrongScoreCommitSig() public {
+        _createJob(1);
+        _applyMany(1, 6);
+        vm.warp(APPLY_END + 1);
+        // Member 1's commit signature presented for member 0's commit.
+        uint64 deadline = uint64(_uint("jobs/job1.applyDeadline"))
+            + uint64(_uint("jobs/job1.scoreCommitWindow"));
+        _expectRevert(
+            abi.encodeCall(
+                cold.commitScores,
+                (1, 0, _b32("scores/j1_m0.commitHash"), deadline, _bytes("scores/j1_m1.commitSig"))
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
+        );
+    }
+
+    function testRealRejectsWrongShortlistSig() public {
+        _job1Revealed();
+        (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) =
+            _shortlistParts("j1_full");
+        // Member 1's signature presented as member 0's (the digest binds
+        // the signer index, so the swap must fail verification).
+        sigs[0] = sigs[1];
+        _expectRevert(
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
+        );
+    }
+
+    function testRealRejectsWrongReleaseSig() public {
+        _job1Committed();
+        // Applicant 1's release signature presented for applicant 2's release.
+        _expectRevert(
+            abi.encodeCall(
+                cold.release,
+                (
+                    _appId(1, 2),
+                    _bytes("applies/j1_a2.envelope"),
+                    T0 + 20000,
+                    _bytes("applies/j1_a1.releaseSig")
+                )
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(2))
+        );
+    }
+
+    function testRealRejectsWrongAckSig() public {
+        _job1Committed();
+        _release(1, 2);
+        // Member 1's ack signature presented for member 0's ack.
+        _expectRevert(
+            abi.encodeCall(
+                cold.ackRelease,
+                (_appId(1, 2), 0, true, T0 + 30000, _bytes("acks/j1_a2_s1_true.ackSig"))
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
+        );
+    }
+
+    function testRealRejectsWrongEmployerAckSig() public {
+        _job1Committed();
+        _release(1, 2);
+        // Member 0's ack signature presented for the employer's ack
+        // (signerIdx == n): verified against the employer's key, must fail.
+        _expectRevert(
+            abi.encodeCall(
+                cold.ackRelease,
+                (_appId(1, 2), 3, true, T0 + 30000, _bytes("acks/j1_a2_s0_true.ackSig"))
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _addr("actors/employer.address"))
+        );
+    }
+
+    function testRealRejectsOutsiderApplySig() public {
+        _createJob(1);
+        // The outsider's signature over the apply digest, presented for
+        // applicant 1: verified against applicant 1's registered key.
+        string memory base = _applyPath(1, 1, "");
+        _expectRevert(
+            abi.encodeCall(
+                cold.submitApplication,
+                (
+                    1,
+                    _appAddr(1),
+                    _bytes(string.concat(base, "skillsEnvelope")),
+                    _bytes(string.concat(base, "identityCt")),
+                    _b32(string.concat(base, "kCommit")),
+                    uint64(_uint("jobs/job1.applyDeadline")),
+                    _bytes("forgeries.applyOutsider.sig")
+                )
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _appAddr(1))
+        );
+    }
+
+    function testRealRejectsOutsiderScoreCommitSig() public {
+        _createJob(1);
+        _applyMany(1, 6);
+        vm.warp(APPLY_END + 1);
+        // The outsider's signature over the score-commit digest, presented
+        // for member 0's commit.
+        uint64 deadline = uint64(_uint("jobs/job1.applyDeadline"))
+            + uint64(_uint("jobs/job1.scoreCommitWindow"));
+        _expectRevert(
+            abi.encodeCall(
+                cold.commitScores,
+                (1, 0, _b32("scores/j1_m0.commitHash"), deadline, _bytes("forgeries.scoreCommitOutsider.sig"))
+            ),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
+        );
+    }
+
+    function testRealRejectsOutsiderShortlistSig() public {
+        _job1Revealed();
+        (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) =
+            _shortlistParts("j1_full");
+        // The outsider's signature over the shortlist digest, presented as
+        // member 0's signature.
+        sigs[0] = _bytes("forgeries.shortlistOutsider.sig");
+        _expectRevert(
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0))
+        );
+    }
+
+    function testRealRejectsJob2SigOnJob1() public {
+        // Job 2's create signature presented for job 1's parameters: the
+        // signed digest is job 2's, the contract verifies job 1's.
+        Coldread.JobParams memory p = _jobParams(1);
+        _expectRevert(
+            abi.encodeCall(cold.createJob, (p, _meta(1), _bytes("forgeries.createJob2SigOnJob1.sig"))),
+            abi.encodeWithSelector(Coldread.BadSignature.selector, _addr("actors/employer.address"))
+        );
+    }
+
     function testRealVerifyDirect() public {
         RealPqcVerify verifier = RealPqcVerify(VERIFY);
         bytes memory pk = _bytes("actors/employer.pk");

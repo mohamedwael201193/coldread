@@ -128,6 +128,28 @@ contract CommitTest is Base {
         );
     }
 
+    function testCommitShortlistDuplicateAppIds() public {
+        _ready();
+        // Duplicate at the END, ids sorted ascending first: with the
+        // mutated `<` check the duplicate (equal, not less) must NOT
+        // revert, so the call proceeds to a signature failure and this
+        // test fails. (An earlier version put the duplicate in the middle
+        // with a smaller third id, and the mutated check fired at i=2
+        // for the wrong reason, so the mutation survived.)
+        bytes32 a = _appId(1, 1);
+        bytes32 b = _appId(1, 2);
+        if (uint256(a) > uint256(b)) (a, b) = (b, a); // a < b
+        bytes32[] memory appIds = new bytes32[](3);
+        appIds[0] = a;
+        appIds[1] = b;
+        appIds[2] = b; // duplicate: must revert NotAscending
+        (, , uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
+        _expectRevertSel(
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
+            Coldread.NotAscending.selector
+        );
+    }
+
     function testCommitShortlistNotJobApp() public {
         _ready();
         bytes32[] memory appIds = new bytes32[](1);

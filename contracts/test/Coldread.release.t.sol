@@ -70,10 +70,29 @@ contract ReleaseTest is Base {
         uint64 committedBlock = cold.getJob(1).committedBlock;
         string memory base = _applyPath(1, 2, "");
         _allowFixture(_appPkPath(2), string.concat(base, "releaseSig"), _b32(string.concat(base, "releaseDigest")));
-        // Roll to committedBlock - 1: the release call itself lands in the
-        // commit block (Foundry mines one block per call), so the
-        // block.number <= committedBlock rule must fire either way.
+        // Roll to committedBlock - 1: the release call lands strictly
+        // before the commit block, so the block.number <= committedBlock
+        // rule must fire. (Foundry does not advance block.number per call;
+        // the call lands exactly at the rolled-to block.)
         vm.roll(committedBlock - 1);
+        _expectRevertSel(
+            abi.encodeCall(
+                cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))
+            ),
+            Coldread.BeforeCommit.selector
+        );
+    }
+
+    function testReleaseAtCommitBlock() public {
+        _job1Committed();
+        uint64 committedBlock = cold.getJob(1).committedBlock;
+        string memory base = _applyPath(1, 2, "");
+        _allowFixture(_appPkPath(2), string.concat(base, "releaseSig"), _b32(string.concat(base, "releaseDigest")));
+        // Roll to exactly committedBlock: the release call lands IN the
+        // commit block, so the <= rule must fire here too (the < variant
+        // would let it through). This is the boundary the previous test
+        // (committedBlock - 1) never exercised.
+        vm.roll(committedBlock);
         _expectRevertSel(
             abi.encodeCall(
                 cold.release, (_appId(1, 2), _bytes(string.concat(base, "envelope")), T0 + 20000, _bytes(string.concat(base, "releaseSig")))

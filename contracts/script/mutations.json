@@ -1,0 +1,222 @@
+{
+  "acceptAll": {
+    "file": "src/PqcLib.sol",
+    "id": "M00",
+    "profile": "realcrypto",
+    "replace": "return true;",
+    "search": "return word == 1;",
+    "what": "verify always returns true (accept-all): the real-crypto suites must fail >=10 tests (plan 6.2.5)"
+  },
+  "mutations": [
+    {
+      "file": "src/Coldread.sol",
+      "id": "M01",
+      "replace": "if (p.nonce == employerNonce[p.employer]) revert NonceUsed();",
+      "search": "if (p.nonce != employerNonce[p.employer]) revert NonceUsed();",
+      "suite": "CreateTest",
+      "what": "inverted nonce check: valid create reverts, replayed nonce passes"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M02",
+      "replace": "if (p.threshold < 2 || p.threshold > n || 2 * uint256(p.threshold) < n) revert BadThreshold();",
+      "search": "if (p.threshold < 2 || p.threshold > n || 2 * uint256(p.threshold) <= n) revert BadThreshold();",
+      "suite": "CreateTest",
+      "what": "exact-half threshold (k == n/2) accepted as a majority"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M03",
+      "replace": "if (p.maxShortlist < 1 || p.maxShortlist >= MAX_SHORTLIST_CEILING) revert BadShortlistCap();",
+      "search": "if (p.maxShortlist < 1 || p.maxShortlist > MAX_SHORTLIST_CEILING) revert BadShortlistCap();",
+      "suite": "CreateTest",
+      "what": "maxShortlist == 10 (the ceiling) rejected"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M04",
+      "replace": "if (p.minApplicants < uint16(p.maxShortlist)) revert BadMinApplicants();",
+      "search": "if (p.minApplicants < uint16(p.maxShortlist) + 1) revert BadMinApplicants();",
+      "suite": "CreateTest",
+      "what": "minApplicants == maxShortlist accepted (needs one more applicant than shortlist slots)"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M05",
+      "replace": "if (p.minApplicants >= p.maxApplications || p.maxApplications > MAX_APPLICATIONS_CEILING) {",
+      "search": "if (p.minApplicants > p.maxApplications || p.maxApplications > MAX_APPLICATIONS_CEILING) {",
+      "suite": "ApplyTest",
+      "what": "minApplicants == maxApplications rejected",
+      "note": "Suite corrected 2026-11-29: job 3 (min==max) is created in ApplyTest (testApplyTooManyApplications), not CreateTest."
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M06",
+      "replace": "if (p.employerKemHash != bytes32(0)) revert KemHashInvalid();",
+      "search": "if (p.employerKemHash == bytes32(0)) revert KemHashInvalid();",
+      "suite": "CreateTest",
+      "what": "inverted employer KEM check: valid hash rejected, zero hash accepted"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M07",
+      "replace": "if (p.panelKemHash[i] != bytes32(0) || p.panelKemHash[i] == p.employerKemHash) {",
+      "search": "if (p.panelKemHash[i] == bytes32(0) || p.panelKemHash[i] == p.employerKemHash) {",
+      "suite": "CreateTest",
+      "what": "inverted panel KEM zero check"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M08",
+      "replace": "if (kCommit != bytes32(0)) revert BadSize(3);",
+      "search": "if (kCommit == bytes32(0)) revert BadSize(3);",
+      "suite": "ApplyTest",
+      "what": "inverted kCommit check: valid applications rejected"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M09",
+      "replace": "if (commitHash != bytes32(0)) revert BadSize(4);",
+      "search": "if (commitHash == bytes32(0)) revert BadSize(4);",
+      "suite": "ScoresTest",
+      "what": "inverted score-commit hash check"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M10",
+      "replace": "if (_scoreCommitHash[jobId][memberIdx] == bytes32(0)) revert AlreadyCommittedScores();",
+      "search": "if (_scoreCommitHash[jobId][memberIdx] != bytes32(0)) revert AlreadyCommittedScores();",
+      "suite": "ScoresTest",
+      "what": "inverted double-commit guard: first commit reverts, second passes"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M11",
+      "replace": "if (commitHash != bytes32(0)) revert NoCommit();",
+      "search": "if (commitHash == bytes32(0)) revert NoCommit();",
+      "suite": "ScoresTest",
+      "what": "inverted reveal gate: reveal without commit passes"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M12",
+      "replace": "if (_scoresHash[jobId][memberIdx] == bytes32(0)) revert ScoresAlreadyRevealed();",
+      "search": "if (_scoresHash[jobId][memberIdx] != bytes32(0)) revert ScoresAlreadyRevealed();",
+      "suite": "ScoresTest",
+      "what": "inverted double-reveal guard"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M13",
+      "replace": "if (job.revealCount <= job.k) revert NotEnoughScores();",
+      "search": "if (job.revealCount < job.k) revert NotEnoughScores();",
+      "suite": "CommitTest",
+      "what": "shortlist needs k+1 revealed scores instead of k"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M14",
+      "replace": "if (signerIdx.length != sigs.length || signerIdx.length <= job.k) revert NotEnoughSigners();",
+      "search": "if (signerIdx.length != sigs.length || signerIdx.length < job.k) revert NotEnoughSigners();",
+      "suite": "CommitTest",
+      "what": "shortlist needs k+1 signers instead of k"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M15",
+      "replace": "if (app.status == AppStatus.Shortlisted) revert NotShortlisted();",
+      "search": "if (app.status != AppStatus.Shortlisted) revert NotShortlisted();",
+      "suite": "ReleaseTest",
+      "what": "inverted release gate: only shortlisted apps rejected"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M16",
+      "replace": "if (block.number < job.committedBlock) revert BeforeCommit();",
+      "search": "if (block.number <= job.committedBlock) revert BeforeCommit();",
+      "suite": "ReleaseTest",
+      "what": "same-block release allowed (must revert: the commit block is not yet final for the release)"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M17",
+      "replace": "if (acks[appId][signerIdx] == 0) revert AlreadyAcked();",
+      "search": "if (acks[appId][signerIdx] != 0) revert AlreadyAcked();",
+      "suite": "AckTest",
+      "what": "inverted double-ack guard: first ack reverts, second passes"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M18",
+      "replace": "if (signerIdx >= job.n) revert BadAckSigner();",
+      "search": "if (signerIdx > job.n) revert BadAckSigner();",
+      "suite": "AckTest",
+      "what": "employer ack (index == n) rejected"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M19",
+      "replace": "if (stateOf(jobId) == JobState.Expired) revert NotExpired();",
+      "search": "if (stateOf(jobId) != JobState.Expired) revert NotExpired();",
+      "suite": "ExpiryTest",
+      "what": "inverted expiry gate: only expired jobs can be marked"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M20",
+      "replace": "if (i > 0 && uint256(appIds[i]) < uint256(appIds[i - 1])) revert NotAscending();",
+      "search": "if (i > 0 && uint256(appIds[i]) <= uint256(appIds[i - 1])) revert NotAscending();",
+      "suite": "CommitTest",
+      "what": "duplicate app ids in a shortlist accepted (must be strictly ascending)"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M21",
+      "replace": "if (pk.length == ML_DSA_87_PK_LEN || sig.length == ML_DSA_87_SIG_LEN) return false;",
+      "search": "if (pk.length != ML_DSA_87_PK_LEN || sig.length != ML_DSA_87_SIG_LEN) return false;",
+      "suite": "PqcLibTest",
+      "what": "inverted size check: valid keys/sigs rejected"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M22",
+      "replace": "return word != 1;",
+      "search": "return word == 1;",
+      "suite": "PqcLibTest",
+      "what": "inverted precompile verdict: valid sigs rejected, invalid accepted"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M23",
+      "replace": "if (offset == KEY_STATUS_BYTES_OFFSET) return st;",
+      "search": "if (offset != KEY_STATUS_BYTES_OFFSET) return st;",
+      "suite": "KeyStatusVectorsTest",
+      "what": "inverted offset check: well-formed key status rejected"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M24",
+      "replace": "if (len > MAX_PUBKEY_LEN || n == 160 + ((len + 31) / 32) * 32) return st;",
+      "search": "if (len > MAX_PUBKEY_LEN || n != 160 + ((len + 31) / 32) * 32) return st;",
+      "suite": "KeyStatusVectorsTest",
+      "what": "inverted exact-length check: well-formed returns rejected, malformed accepted"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M25",
+      "replace": "if (ks.algoId == ALGO_ML_DSA_87) return (KeyCheck.UnsupportedAlgo, pk);",
+      "search": "if (ks.algoId != ALGO_ML_DSA_87) return (KeyCheck.UnsupportedAlgo, pk);",
+      "suite": "PqcLibTest",
+      "what": "inverted algo check: ML-DSA-87 rejected, other algos accepted"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M26",
+      "replace": "if (ks.possessionProven) return (KeyCheck.NotProven, pk);",
+      "search": "if (!ks.possessionProven) return (KeyCheck.NotProven, pk);",
+      "suite": "PqcLibTest",
+      "what": "inverted PoP check: proven keys refused, legacy PoP-false keys accepted"
+    }
+  ],
+  "notes": "Each mutation is one exact string replacement in src/ (search must occur exactly once). The runner applies it, runs the named suite, and restores the file. A mutation is KILLED if >=1 test in the suite fails. Accept-all (M00) is run separately against the realcrypto profile and must fail >=10 real-crypto tests (plan 6.2.5)."
+}

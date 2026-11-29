@@ -158,3 +158,27 @@ built at deploy time, so the delta does not affect MATCH).
   all fixed and verified (api ABI == build ABI; txAllow 4/4, digests 11,
   chain 6 green). The digest tag `coldread/apply/v1` is NOT the function
   name and is unchanged.
+- **Mutation run 1 (2026-11-29): 21/26 killed, 5 survived; accept-all 2 failed (needs >= 10).**
+  The survivors were all genuine test gaps, not contract bugs:
+  M02 (exact-half threshold k == n/2) — no even-`n` job in fixtures;
+  M03 (maxShortlist == 10 rejected) — no ceiling-value job; M05
+  (minApplicants == maxApplications rejected) — suite-mapping artifact:
+  job 3 (min == max) is created in ApplyTest, not CreateTest; M16
+  (same-block release) — the existing test rolled to committedBlock - 1,
+  never exercising `==`; M20 (duplicate app ids in a shortlist) — only
+  descending order was tested. All five closed with new tests
+  (testCreateBadThresholdExactHalf, testCreateMaxShortlistCeilingAccepted,
+  testReleaseAtCommitBlock, testCommitShortlistDuplicateAppIds; M05's suite
+  corrected to ApplyTest) — re-run pending. Accept-all failed only 2
+  because the real-crypto suite had only 2 contract-level negative tests
+  (direct-verifier checks bypass PqcLib.verify, so they cannot fail it);
+  10 more contract-level negative real-crypto tests were added
+  (RealCrypto.t.sol, 12 total) — M00 re-run pending.
+- **via-IR Yul stack limit in tests (2026-11-29).** `testCreateBadThresholdExactHalf`
+  in its inline form (panel/KEM loop + `vm.toString` + `encodePacked` +
+  a struct `abi.encodeCall` in one function) fails compilation with
+  "Variable value_23 is 1 too deep in the stack". Fix: loop-free helper
+  (`_jobParams4Panel`, straight assignments + a constant 4th KEM hash)
+  and a separate `_fabricatedCreateSig` helper. Test-only limitation;
+  the contract itself compiles. Rule: keep test functions shallow;
+  split array-building and sig fabrication into helpers.

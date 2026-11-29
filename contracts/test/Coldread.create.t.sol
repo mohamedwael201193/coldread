@@ -95,10 +95,62 @@ contract CreateTest is Base {
                 _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(2), _bytes('jobs/job2.createSig'))), Coldread.BadThreshold.selector);
     }
 
+    /// @dev Job-1 params rebuilt with a 4-member panel (for the exact-half
+    ///      threshold boundary). No loop / no string formatting: the via-IR
+    ///      Yul stack limit bites when those are combined with the struct
+    ///      in one function. The 4th KEM hash is an arbitrary distinct
+    ///      constant — _checkJobParams only checks the array length here.
+    function _jobParams4Panel() internal view returns (Coldread.JobParams memory p) {
+        p = _jobParams(1); // n=3
+        address[] memory panel = new address[](4);
+        panel[0] = _panelAddr(0);
+        panel[1] = _panelAddr(1);
+        panel[2] = _panelAddr(2);
+        panel[3] = _panelAddr(3);
+        bytes32[] memory kem = _b32Array("jobs/job1.panelKemHash");
+        bytes32[] memory kem4 = new bytes32[](4);
+        kem4[0] = kem[0];
+        kem4[1] = kem[1];
+        kem4[2] = kem[2];
+        kem4[3] = bytes32(uint256(0xC01D4));
+        p.panel = panel;
+        p.panelKemHash = kem4;
+    }
+
+    /// @dev Fabricate a signature over a create digest and register it in
+    ///      the mock verifier, so a createJob with custom params can pass
+    ///      signature verification without a fixture. Split out so the
+    ///      calling test stays shallow for the via-IR Yul stack limit.
+    function _fabricatedCreateSig(Coldread.JobParams memory p) internal returns (bytes memory sig) {
+        bytes32 paramsHash = cold.paramsHashOf(p);
+        bytes32 digest = cold.digestCreate(p.employer, p.nonce, p.sigDeadline, paramsHash);
+        sig = new bytes(4627);
+        _allow(_bytes("actors/employer.pk"), sig, PqcLib.pqMessage(digest));
+    }
+
+    function testCreateBadThresholdExactHalf() public {
+        Coldread.JobParams memory p = _jobParams4Panel();
+        // Exact half k=2 is NOT a strict majority (2k == n) and must revert.
+        p.threshold = 2; // 2*2 == 4 == n
+        p.nonce = 0;
+                _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadThreshold.selector);
+    }
+
     function testCreateBadShortlistCap() public {
         Coldread.JobParams memory p = _jobParams(1);
         p.maxShortlist = 11;
                 _expectRevertSel(abi.encodeCall(cold.createJob, (p, _meta(1), _bytes('jobs/job1.createSig'))), Coldread.BadShortlistCap.selector);
+    }
+
+    function testCreateMaxShortlistCeilingAccepted() public {
+        Coldread.JobParams memory p = _jobParams(1);
+        p.maxShortlist = 10; // the ceiling: valid, must be accepted
+        p.minApplicants = 11; // must be >= maxShortlist + 1
+        p.nonce = 0;
+        bytes memory sig = _fabricatedCreateSig(p);
+        uint64 id = cold.createJob(p, _meta(1), sig);
+        assertEq(id, 1);
+        assertEq(uint256(cold.stateOf(1)), uint256(Coldread.JobState.Open));
     }
 
     function testCreateBadMinApplicants() public {
