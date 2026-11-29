@@ -52,15 +52,33 @@ contract MockPqcKeys {
 
 /// @notice Mock returning caller-controlled raw bytes from pqcKeyStatus,
 ///         for malformed-layout tests (short, bad offset, trailing bytes).
+/// @dev Returns `ret` VERBATIM via a fallback (no ABI re-encoding), so the
+///      decoder sees exactly the bytes the test set. `setReturn` takes the
+///      full returndata: abi.encode(registered, algoId, pubkey,
+///      possessionProven) for a well-formed reply. `doRevert` makes the
+///      precompile call fail (staticcall success == false).
 contract RawMockPqcKeys {
     bytes public ret;
+    bool public doRevert;
 
     function setReturn(bytes calldata data) external {
         ret = data;
     }
 
-    function pqcKeyStatus(address) external view returns (bytes memory) {
-        return ret;
+    function setRevert(bool r) external {
+        doRevert = r;
+    }
+
+    fallback() external {
+        bytes memory d = ret;
+        if (doRevert) {
+            assembly {
+                revert(0, 0)
+            }
+        }
+        assembly {
+            return(add(d, 32), mload(d))
+        }
     }
 }
 
