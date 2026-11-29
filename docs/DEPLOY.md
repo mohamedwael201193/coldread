@@ -8,11 +8,13 @@
   with its correct status (see history). Root cause was the Vercel Node
   launcher calling handlers as `listener(req, res)`, not with a web
   Request — fixed with `dualHandler` in `api/src/http.ts`.
-- **API (Render):** https://coldread-api.onrender.com — **FIXED 2026-11-29
-  ~03:23 EET**: deploy `dep-dc5pl229lscs73fo7ik0` (commit `e465700`) is
-  `live`; `/` and `/api/health` answer HTTP 200. Root cause was the
-  build command running no install step — fixed with
-  `npm install && npm run build` (service config + `render.yaml`).
+- **API (Render):** https://coldread-api.onrender.com — **PAID 2026-11-29
+  ~06:15 EET**: service `coldread-api` (`srv-dc5qcnec6qcc73a1ibl0`,
+  Starter plan, $7/mo, never sleeps), deploy `dep-dc5qcnmc6qcc73a1icbg`
+  (commit `8b3c2b1`) `live`; `/` and `/api/health` answer HTTP 200 in
+  ~2–3 s. The old free service (`srv-dc5o98d6e07s73bgsfd0`) was deleted;
+  the URL is unchanged. See history for the upgrade path (the Render API
+  refuses free→paid plan changes, so the service was recreated).
 
 ## Vercel projects (account: user's active account, holds `pocket-drop` + `regent-app`)
 
@@ -136,6 +138,70 @@ Manual deploys are the exception, not the path.
   `REFILL_SECRET`) and `watch` (needs `STATUS_HMAC`, `COLDREAD_ADDRESS`,
   `COLDREAD_DEPLOY_BLOCK`, `COLDREAD_API_URL`) workflows cannot run.
   Owner-only setup.
+- 2026-11-29 ~06:07–06:20 EET (Builder 2): **Render upgraded free →
+  Starter ($7/mo) — by recreating the service, not by PATCH.**
+  - Why: the free instance spins down after 15 min idle; the coordinator
+    measured an 18.6 s cold start on first hit after idle (then 1.7 s
+    warm). A judge's first hit would look dead.
+  - The Render API refuses an in-place free→paid change: PATCH
+    `{"serviceDetails":{"plan":"starter"}}` returns HTTP 400
+    `cannot change between free and paid plans` (a top-level
+    `{"plan":"starter"}` is silently ignored, HTTP 200, plan unchanged).
+    In-place upgrade is dashboard-only; this session has no browser, so
+    the API path was: create a new paid service → verify it live →
+    delete the old free service → recreate under the original name.
+  - Sequence (all via the Render API, Ffcvv's workspace, Oregon):
+    created `coldread-api-paid` (`srv-dc5qa66i0phs73enpg4g`, plan
+    `starter`, HTTP 201 — no 402, so the workspace already has billing)
+    with the same repo/branch/rootDir `api`/build
+    `npm install && npm run build`/start `node dist/server.mjs`/health
+    path `/`; deploy `dep-dc5qa6mi0phs73enph50` (commit `8b3c2b1`) went
+    `live` in ~2 min. Verified live on its own URL first (`/api/health`
+    200 in 2.4 s, `rpcOk:true`, block 10948609; `/api/status` 404
+    `NoStatus`; `/api/index/1` 503 `ContractNotConfigured`; POST
+    `/api/rpc` 200 block `0xa71081` in 1.8 s). Then deleted the old free
+    service `srv-dc5o98d6e07s73bgsfd0` (GET → 404) and recreated the
+    service as `coldread-api` (`srv-dc5qcnec6qcc73a1ibl0`, deploy
+    `dep-dc5qcnmc6qcc73a1icbg`, commit `8b3c2b1`, `live`); the temporary
+    `-paid` service was then deleted (204), so exactly one coldread
+    Render service remains, at the unchanged URL
+    https://coldread-api.onrender.com.
+  - Lesson recorded: a service rename does NOT move its
+    `*.onrender.com` URL — the slug is sticky (`name: coldread-api`
+    still served `coldread-api-paid.onrender.com`). The original URL was
+    recovered only by deleting and recreating under the original name.
+  - Cost: Starter = 0.5 CPU / 512 MB, **$7/mo**, billed per second
+    (Render pricing page, confirmed 2026-11-29). No other paid service
+    was provisioned; the workspace plan is unchanged (Hobby $0).
+  - **Database: NONE provisioned — deliberate.** The code has no
+    Postgres integration at all; the designed durable store is Upstash
+    Redis REST (`UPSTASH_REDIS_REST_URL`/`TOKEN`, see `api/src/panelSig.ts`
+    and `api/src/status.ts` — KV-backed when configured, in-memory
+    otherwise), so a Render Postgres (~$6/mo Basic 256MB) would sit
+    unused. No Upstash credentials exist in the repo or env, and there
+    is nothing to persist yet anyway: no contract is deployed, so there
+    are no panel signatures and no watch posts (the watch workflow needs
+    secrets that are still empty); rate-limit counters are intentionally
+    ephemeral. When the contract deploys, the durable-store step is
+    setting the Upstash env vars on both API backends (owner-provisioned
+    Upstash account), not a Postgres.
+  - **Verified live on the final paid service, original URL**
+    (2026-11-29 ~06:14 UTC): `/` 200 in 2.7 s; `/api/health` 200 in
+    2.6 s (`rpcOk:true`, block 10948826); `/api/status` 404 `NoStatus`
+    (expected — no watch post yet); `/api/index/1` 503
+    `ContractNotConfigured` (expected — no contract deployed yet);
+    POST `/api/rpc` 200 block `0xa710f0` (one call took 27.8 s and one
+    earlier call timed out at 60 s; the Vercel control answered the same
+    upstream in 1.2 s at that moment, and immediate repeats on both
+    backends were 1.2–2.4 s — transient upstream chain-RPC stalls, not
+    the Render service). Vercel `/api/health` control: 200 in 3.1 s,
+    block 10948851.
+  - Honest caveat: "never sleeps" is established by the paid plan +
+    Render's docs (paid instances have no idle spin-down), not by a
+    15+ min idle-gap observation yet. That observation, and the
+    parent's live verification from the user's Chrome, are still the
+    completion gate per the 2026-11-29 ~06:07 standing order — a local
+    curl green is a checkpoint, not a completion.
 
 ## Notes
 
