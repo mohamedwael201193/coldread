@@ -406,6 +406,31 @@ contract ApplyTest is Base {
         );
     }
 
+    /// C1: once k panel members revealed, the shortlist digest can be signed, so
+    /// withdrawals are closed (they would change activeCount under the signatures).
+    function testWithdrawLockedOnceKScoresRevealed() public {
+        _createJob(1);
+        _applyMany(1, 6);
+        vm.warp(APPLY_END + 1);
+        _commitScore(1, 0);
+        _commitScore(1, 1);
+        _commitScore(1, 2);
+        _revealScore(1, 0);
+        _revealScore(1, 1);
+        // k - 1 reveals: withdraw still allowed.
+        _withdraw(1, 6);
+        assertEq(cold.getJob(1).activeCount, 5);
+        _revealScore(1, 2);
+        bytes32 appId = _appId(1, 5);
+        string memory base = _applyPath(1, 5, "");
+        _allowFixture(_appPkPath(5), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
+        _expectRevertSel(
+            abi.encodeCall(cold.withdraw, (appId, REVIEW_END, _bytes(string.concat(base, "withdrawSig")))),
+            Coldread.WithdrawLocked.selector
+        );
+        assertEq(cold.getJob(1).activeCount, 5);
+    }
+
     function testWithdrawUnknownApp() public {
         _expectRevertSel(
             abi.encodeCall(cold.withdraw, (bytes32(uint256(12345)), REVIEW_END, new bytes(4627))),

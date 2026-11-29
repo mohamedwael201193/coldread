@@ -78,6 +78,7 @@ const SIGNATURES: string[] = [
   'error BadSize(uint8 field)',
   'error UnknownApp()',
   'error NotApplied()',
+  'error WithdrawLocked()',
   'error NotShortlisted()',
   'error BeforeCommit()',
   'error RevealWindowClosed()',

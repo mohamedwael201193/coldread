@@ -212,6 +212,10 @@ contract Coldread {
     error BadSize(uint8 field);
     error UnknownApp();
     error NotApplied();
+    /// @dev Withdrawals close once k panel members have revealed scores: from then on the
+    ///      shortlist digest (which carries activeCount) can be signed, and a withdrawal
+    ///      must not be able to invalidate collected signatures.
+    error WithdrawLocked();
     error NotShortlisted();
     error BeforeCommit();
     error RevealWindowClosed();
@@ -485,6 +489,7 @@ contract Coldread {
         if (job.committed) revert AlreadyCommitted();
         if (block.timestamp > job.reviewDeadline) revert NotInReview();
         if (app.status != AppStatus.Applied) revert NotApplied();
+        if (job.revealCount >= job.k) revert WithdrawLocked();
         if (block.timestamp > sigDeadline) revert SigExpired();
 
         (PqcLib.KeyCheck code, bytes memory pk) = PqcLib.checkKey(app.applicant, bytes32(0));
