@@ -19,7 +19,24 @@
 // disagreed with its own cited curl hex 0xa6e402 (= 10,937,346), so the
 // clamp hid the live value permanently. The snapshot anchor was refreshed
 // to a fresh real read (10,952,050 at 2026-11-29T05:33:05Z) in the same fix.
-import { useEffect, useState } from 'react';
+//
+// D3 (parent Round 4 re-test, 2026-11-29): the poll existed, but each page
+// mounted its own hook instance with its own state, no shared cache, and
+// the first read was deferred to requestIdleCallback behind a 706 kB chunk
+// import — so /jobs could still show the snapshot (10,952,050, 05:33 UTC)
+// while the landing, polled seconds later, already showed live
+// (10,958,323): a stale value next to a live one. And a failed read waited
+// the full 30 s poll before retrying. Fix (Round 4, Builder 3): the last
+// live value is shared module-wide, so every later mount starts live the
+// moment any instance has read it; the first read starts on mount, not on
+// idle (the dynamic import is async and never blocks paint — the snapshot
+// still renders instantly meanwhile); a failed read retries in 5 s instead
+// of waiting for the next 30 s tick. Choice: live polling, strengthened —
+// NOT a build-time-only snapshot, because the RPC is CORS-enabled and the
+// API fallback both answer from the browser. The snapshot stays only as
+// the honestly-labelled fallback, refreshed at deploy time (see
+// src/data/snapshot.json) so the clamp window stays minutes, not hours.
+import { useEffect, useRef, useState } from 'react';
 import { fetchHealth } from './api';
 import { displayBlock, SNAPSHOT } from './ledger';
 
@@ -29,11 +46,36 @@ export interface LiveBlock {
   source: 'rpc' | 'api' | 'snapshot';
 }
 
+// Shared across every hook instance in the tab (AppShell sidebar/footer,
+// landing hero, /status): once any instance has a live value, a later
+// mount — e.g. navigating landing → /jobs — starts live instead of
+// re-showing the snapshot until its own first read lands. D3.
+let sharedLive: number | null = null;
+let sharedViaApi = false;
+
+const RETRY_MS = 5_000;
+
 export function useLiveBlock(pollMs = 30_000): LiveBlock {
-  const [live, setLive] = useState<number | null>(null);
-  const [viaApi, setViaApi] = useState(false);
+  const [live, setLive] = useState<number | null>(() => sharedLive);
+  const [viaApi, setViaApi] = useState(() => sharedViaApi);
+  const retryId = useRef<number | undefined>(undefined);
+
   useEffect(() => {
     let alive = true;
+    const clearRetry = () => {
+      if (retryId.current !== undefined) {
+        clearTimeout(retryId.current);
+        retryId.current = undefined;
+      }
+    };
+    const noteLive = (b: number, api: boolean) => {
+      sharedLive = b;
+      sharedViaApi = api;
+      if (!alive) return;
+      clearRetry();
+      setLive(b);
+      setViaApi(api);
+    };
     const read = async () => {
       try {
         // The chain reader is viem (the 706 kB qore chunk): dynamic-import
@@ -42,37 +84,38 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
         // arrives, exactly as when the RPC is unreachable.
         const { latestBlock } = await import('./chain');
         const b = await latestBlock();
-        if (!alive) return;
-        setLive(Number(b));
-        setViaApi(false);
+        noteLive(Number(b), false);
       } catch {
         try {
           const h = await fetchHealth();
-          if (alive && h.lastBlock) {
-            setLive(Number(h.lastBlock));
-            setViaApi(true);
+          if (h.lastBlock) {
+            noteLive(Number(h.lastBlock), true);
+            return;
           }
+          throw new Error('API health has no lastBlock');
         } catch {
-          // Snapshot fallback below — the page never blanks.
+          // Snapshot fallback below — the page never blanks. Retry soon
+          // (5 s), not at the next 30 s poll: a transient failure must not
+          // leave a page on the snapshot for half a minute. D3.
+          if (alive && retryId.current === undefined) {
+            retryId.current = window.setTimeout(() => {
+              retryId.current = undefined;
+              void read();
+            }, RETRY_MS);
+          }
         }
       }
     };
-    // First read off the critical path: the qore chunk parses after first
-    // paint, on idle (2 s cap), not during boot. The 30 s poll keeps the
-    // block advancing once the import is cached.
-    let idleId: number | undefined;
-    let fallbackId: number | undefined;
-    if (typeof requestIdleCallback !== 'undefined') {
-      idleId = requestIdleCallback(() => void read(), { timeout: 2000 });
-    } else {
-      fallbackId = window.setTimeout(() => void read(), 1500);
-    }
+    // First read on mount, not on idle: the import + fetch are async, so
+    // first paint is unaffected, and the page goes live ~2 s sooner than
+    // the old requestIdleCallback deferral. The 30 s poll keeps the block
+    // advancing once the import is cached.
+    void read();
     const timer = setInterval(() => void read(), pollMs);
     return () => {
       alive = false;
       clearInterval(timer);
-      if (idleId !== undefined) cancelIdleCallback(idleId);
-      if (fallbackId !== undefined) clearTimeout(fallbackId);
+      clearRetry();
     };
   }, [pollMs]);
   const shown = displayBlock(live, SNAPSHOT.chain.latestBlock ?? 0);

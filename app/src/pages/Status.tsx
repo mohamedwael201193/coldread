@@ -1,8 +1,12 @@
 // Status page (/status): whether Coldread's moving parts are up right now.
-// Live rows are read now (API health + Diana RPC block, both polled);
-// anything the API does not answer falls back to the recorded snapshot
-// and says so. No loading state: the snapshot rows render instantly and
-// live values swap in when they arrive (standing no-loading rule).
+// D5 (parent Round 4): the intro used to say "Live rows are read now"
+// while every row showed RECORDED SNAPSHOT whenever Diana/API had not
+// answered (yet) — intro and rows disagreed. The intro is now derived from
+// the same state as the rows, so it can never disagree: it names exactly
+// which of the two variable rows (relayer API, Diana RPC) is live right
+// now and which is the recorded snapshot + timestamp. No loading state:
+// the snapshot rows render instantly and live values swap in when they
+// arrive (standing no-loading rule).
 import { useQuery } from '@tanstack/react-query';
 import { fetchHealth } from '../lib/api';
 import { contractAddress, deployed } from '../lib/config';
@@ -15,11 +19,23 @@ export function Status() {
   const q = useQuery({ queryKey: ['health'], queryFn: fetchHealth, retry: 1, staleTime: 30_000 });
   const blk = useLiveBlock();
   const api = q.data;
+  // D5: intro derived from the same state as the rows — it names exactly
+  // which rows are live right now and which are the recorded snapshot, so
+  // intro and rows always agree (including while a live value is still on
+  // its way in: "right now" describes what is displayed, not a verdict).
+  const apiLive = !!api;
+  const intro = apiLive && blk.live
+    ? 'The relayer API and Diana RPC rows below were read just now.'
+    : apiLive
+      ? `The relayer API row below was read just now; the Diana RPC row is the recorded snapshot from ${SNAPSHOT.capturedAt}.`
+      : blk.live
+        ? `The Diana RPC row below was read just now; the relayer API row is the recorded snapshot from ${SNAPSHOT.capturedAt}.`
+        : `Right now the rows below are the recorded snapshot from ${SNAPSHOT.capturedAt}; live values swap in when Diana and the relayer answer.`;
   return (
     <div className="cr-page" data-testid="status-page">
       <h1 className="cr-h1--sm">Status</h1>
-      <p className="cr-lead--sm">
-        Whether Coldread&rsquo;s moving parts are up right now. Live rows are read now; snapshot rows say so.
+      <p className="cr-lead--sm" data-testid="status-intro">
+        Whether Coldread&rsquo;s moving parts are up right now. {intro}
       </p>
       {q.isError && (
         <Banner kind="warn">
