@@ -22,8 +22,10 @@ import { requestReview } from '../components/SignReviewHost';
 
 const b64ToBytes = (s: string) => new Uint8Array(Buffer.from(s, 'base64'));
 
-function labMldsaSecret(idx: number): Uint8Array {
-  // Deterministic LAB demo ML-DSA secret (demo only, labelled LAB).
+function labMldsaSeed(idx: number): Uint8Array {
+  // Deterministic LAB demo ML-DSA SEED (demo only, labelled LAB). The 32-byte
+  // seed is NOT a signing key: sign with mldsa.keygen(seed).secretKey
+  // (4,896 bytes) — signing with the raw seed throws in @qorechain/pqc.
   return new Uint8Array(Buffer.from(sha256(new TextEncoder().encode(`coldread/lab-reviewer/v1|${idx}`)).slice(2), 'hex'));
 }
 
@@ -84,7 +86,7 @@ export function Reviewer() {
       const digest = digestScoreCommit({
         contract: '0x0000000000000000000000000000000000000000' as Hex, jobId, memberIdx, member, commitHash, sigDeadline,
       });
-      const sig = bytesToHex(mldsa.sign(labMldsaSecret(memberIdx), pqMessage(digest)));
+      const sig = bytesToHex(mldsa.sign(mldsa.keygen(labMldsaSeed(memberIdx)).secretKey, pqMessage(digest)));
       const ok = await requestReview({
         title: 'Commit your scores (blind)',
         rows: [
@@ -141,7 +143,7 @@ export function Reviewer() {
       });
       const { mldsa } = await import('@qorechain/pqc');
       const { pqMessage } = await import('../lib/digests');
-      const sigs = revealedIdx.map((i) => ({ idx: i, sig: bytesToHex(mldsa.sign(labMldsaSecret(i), pqMessage(digest))) }));
+      const sigs = revealedIdx.map((i) => ({ idx: i, sig: bytesToHex(mldsa.sign(mldsa.keygen(labMldsaSeed(i)).secretKey, pqMessage(digest))) }));
       setShortlistSigs(sigs);
       setMsg(`Shortlist signed (LAB) by ${sigs.length} member(s): ${top.length} application(s). Commit on chain is enabled once the contract is deployed — the payload is ready below.`);
     } catch (e) {

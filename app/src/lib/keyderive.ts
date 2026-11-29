@@ -76,7 +76,9 @@ export function masterSecpKey(master: Uint8Array): Uint8Array {
   throw new Error('unreachable: no valid secp256k1 key');
 }
 
-/** The 32-byte ML-DSA-87 secret (passed to the SDK as `pqcSecret`). */
+/** The 32-byte ML-DSA-87 SEED (passed to the SDK as `pqcSecret`, and to
+ * `mldsa.keygen(seed)` to derive the 4,896-byte signing key). It is NOT
+ * itself a signing key — `mldsa.sign` with the raw seed throws. */
 export const masterPqcSecret = (master: Uint8Array) => h(cat(enc.encode(MLDSA_TAG), master));
 
 /** The identity key K for one job: HKDF over the master, bound to the job id. */

@@ -129,7 +129,7 @@ export function Apply() {
       });
       const { mldsa } = await import('@qorechain/pqc');
       const { pqMessage } = await import('../lib/digests');
-      const sig = bytesToHex(mldsa.sign(pqcSecret, pqMessage(digest)));
+      const sig = bytesToHex(mldsa.sign(mldsa.keygen(pqcSecret).secretKey, pqMessage(digest)));
       const ok = await requestReview({
         title: 'Review your application',
         rows: [
