@@ -296,7 +296,9 @@ test.describe('jobs + job detail', () => {
     await page.getByRole('link', { name: /Read the proof/ }).click();
     await expect(page).toHaveURL(/\/proof\/lab-1$/);
     await page.goto('/jobs');
-    await page.getByRole('link', { name: /Check the judges page|For judges/ }).click();
+    // Scoped to the StartHere block: the app footer (R2-05) also carries a
+    // "For judges" link, so a page-global lookup is ambiguous.
+    await page.getByTestId('start-here').getByRole('link', { name: /For judges/ }).click();
     await expect(page).toHaveURL(/\/judges$/);
     await page.goto('/jobs');
     await page.locator('[data-testid="jobs-list"] a').first().click();
@@ -538,7 +540,9 @@ test.describe('proof, judges, lab, me', () => {
     await expect(page.locator('h1')).toContainText('For judges');
     await expect(page.getByTestId('requirements-table')).toBeVisible();
     await expect(page.getByTestId('claims-table')).toBeVisible();
-    await page.getByRole('link', { name: 'attack lab' }).click();
+    // Scoped to the page: the app footer (R2-05) also carries an
+    // "Attack lab" link, so a page-global lookup is ambiguous.
+    await page.getByTestId('judges-page').getByRole('link', { name: 'attack lab' }).click();
     await expect(page).toHaveURL(/\/lab$/);
     expectClean(c);
   });
