@@ -1,7 +1,8 @@
 // routes + labels + honesty-wording tests (plan §4): every route the plan
 // requires is registered, every label kind exists, and the banned hype words
 // never appear in app source.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -41,8 +42,6 @@ describe('label kinds', () => {
 describe('honesty wording', () => {
   const BANNED = ['bias-free', 'proof of no bias', 'unbreakable', 'quantum-safe hiring', '10x'];
   it('no banned hype word in app source (excluding this test file)', () => {
-    const { readdirSync, statSync } = require('node:fs') as typeof import('node:fs');
-    const { join } = require('node:path') as typeof import('node:path');
     const walk = (dir: string): string[] => {
       const out: string[] = [];
       for (const name of readdirSync(dir)) {
