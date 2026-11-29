@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import heroSignature from '../data/heroSignature.json';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
+import { totalLocalApps } from '../lib/progress';
 import { Rise, SvgCheck, Tag } from '../components/bits';
 import { EnvelopeField } from '../components/EnvelopeField';
 import { FlowDiagram } from '../components/FlowDiagram';
@@ -63,6 +64,11 @@ export function Landing() {
   // go backwards. The live read is primed pre-paint in main.tsx, so the
   // snapshot window is one fetch, not the old ~10–15 s viem import.
   const shown = useLiveBlock();
+  // Local LAB applications sealed in this browser (progress.ts — the same
+  // store the apply flow writes). On chain the count is still 0; the local
+  // figure is labelled LAB wherever it is shown, never as on-chain.
+  const [localApps] = useState(() => totalLocalApps());
+  const localAppsText = localApps === 1 ? '1 local application' : `${localApps} local applications`;
 
   return (
     <div className="cr-landing" id="top">
@@ -127,7 +133,7 @@ export function Landing() {
         </div>
         <div className="cr-wrap">
           <p className="cr-status cr-hero__docket" data-testid="hero-status">
-            <Tag kind="LAB" /> LAB demo — contract deploying · 0 live jobs · 1 LAB job · 0 applications
+            <Tag kind="LAB" /> LAB demo — contract deploying · 0 live jobs · 1 LAB job · {localAppsText} (LAB, not on chain yet)
             {' · '}
             {shown.live ? (
               <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <Tag kind="LIVE" /></>
@@ -152,7 +158,11 @@ export function Landing() {
               The contract is being deployed. One LAB demo job is open — the full local crypto runs in your
               browser, no chain transaction — and there are no live applications, no signed shortlists and no
               releases to count. This is the recorded snapshot from {SNAPSHOT.capturedAt}; no invented users,
-              no invented counts. <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
+              no invented counts.
+              {localApps > 0 && (
+                <> You have {localAppsText} sealed in this browser — LAB, not on chain yet.</>
+              )}{' '}
+              <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
             </p>
             <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
           </div>
