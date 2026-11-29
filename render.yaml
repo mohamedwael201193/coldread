@@ -11,7 +11,13 @@ services:
     env: node
     branch: main
     rootDir: api
-    buildCommand: npm run build
+    # Render runs ONLY the build command — there is no automatic install
+    # step. The previous `npm run build` alone died in ~7 s in a clean
+    # checkout with ERR_MODULE_NOT_FOUND (esbuild) because node_modules
+    # was never installed (proven in a fresh clone 2026-11-29; all three
+    # deploys failed the same way). Install first: npm resolves the
+    # workspace from the api/ member dir using the root lockfile.
+    buildCommand: npm install && npm run build
     startCommand: node dist/server.mjs
     plan: free
     healthCheckPath: /
