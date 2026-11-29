@@ -48,10 +48,14 @@ export function rpcMethodAllowed(method: string): boolean {
  * (broadcast_tx_* and abci_*). Returns the upstream JSON verbatim. */
 export async function forwardRpc(payload: unknown): Promise<{ status: number; body: unknown }> {
   const body = payload as { method?: string; jsonrpc?: string; id?: unknown; params?: unknown };
-  if (!body || typeof body.method !== "string" || !rpcMethodAllowed(body.method)) {
+  // cosmjs confirms a broadcast with tx_search on one tx hash. Only that exact query shape is allowed.
+  const hashLookup = body?.method === "tx_search"
+    && typeof (body.params as { query?: unknown } | undefined)?.query === "string"
+    && /^tx\.hash='[0-9A-Fa-f]{64}'$/.test((body.params as { query: string }).query);
+  if (!body || typeof body.method !== "string" || !(rpcMethodAllowed(body.method) || hashLookup)) {
     return { status: 403, body: { error: { code: "MethodNotAllowed", message: "rpc method not allowlisted" } } };
   }
-  const isComet = body.method.startsWith("broadcast_tx") || body.method.startsWith("abci_") || body.method === "status" || body.method === "health" || body.method === "tx";
+  const isComet = body.method.startsWith("broadcast_tx") || body.method.startsWith("abci_") || body.method === "status" || body.method === "health" || body.method === "tx" || hashLookup;
   const url = isComet ? config.cometRpc : config.evmRpc;
   const res = await fetch(url, {
     method: "POST",

@@ -29,18 +29,21 @@ describe("proxy allowlist", () => {
 });
 
 describe("proxy tx lookup", () => {
-  it("allows the Comet tx method, routes it to the Comet host and keeps tx_search refused", async () => {
+  it("allows the Comet tx method, routes it to the Comet host and allows only the single-hash tx_search lookup", async () => {
     expect(rpcMethodAllowed("tx")).toBe(true);
-    expect(rpcMethodAllowed("tx_search")).toBe(false);
+    expect(rpcMethodAllowed("tx_search")).toBe(false); // only the hash-lookup query shape is let through in forwardRpc
     const urls: string[] = [];
     const real = globalThis.fetch;
     globalThis.fetch = vi.fn(async (u: unknown) => { urls.push(String(u)); return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { status: 200 }); }) as unknown as typeof fetch;
     try {
       await forwardRpc({ jsonrpc: "2.0", id: 1, method: "tx", params: { hash: "AA" } });
-      const refused = await forwardRpc({ jsonrpc: "2.0", id: 2, method: "tx_search", params: {} });
+      const refused = await forwardRpc({ jsonrpc: "2.0", id: 2, method: "tx_search", params: { query: "tx.height>0" } });
       expect(refused.status).toBe(403);
+      const broad = await forwardRpc({ jsonrpc: "2.0", id: 4, method: "tx_search", params: { query: "tx.hash='" + "A".repeat(64) + "' OR tx.height>0" } });
+      expect(broad.status).toBe(403);
+      await forwardRpc({ jsonrpc: "2.0", id: 3, method: "tx_search", params: { query: "tx.hash='" + "A".repeat(64) + "'" } });
     } finally { globalThis.fetch = real; }
-    expect(urls.length).toBe(1);
-    expect(urls[0]).toContain("rpc-testnet.qore.host");
+    expect(urls.length).toBe(2);
+    expect(urls.every((u) => u.includes("rpc-testnet.qore.host"))).toBe(true);
   });
 });
