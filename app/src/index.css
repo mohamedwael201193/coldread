@@ -147,9 +147,17 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * overflowing the page by 174px (which also broke the mobile Menu button
  * hit-test). Short-mobile keeps the wrapping strip. */
 @media (max-height: 900px) and (min-width: 901px) {
-  .cr-hero { padding: 88px 0 32px; }
-  .cr-envelope { max-width: 360px; margin-inline: auto; }
+  .cr-hero { padding: 76px 0 16px; }
+  .cr-envelope { max-width: 300px; margin-inline: auto; }
   .cr-hero__under .cr-mono { white-space: nowrap; }
+  /* v3 display type is 116px max — at 842px tall the CTAs and the docket
+   * ran below the fold. Shrink the display and tighten the hero stack so
+   * the first screen holds headline + CTAs + docket. */
+  .cr-display { font-size: clamp(48px, 6.4vw, 72px); }
+  .cr-hero__deck { margin-top: 12px; }
+  .cr-hero__ctas { margin-top: 20px; }
+  .cr-hero__docket { margin-top: 20px; }
+  .cr-hero-panel { padding: 16px 16px 12px; }
 }
 /* Hero specimen panel: the one card system (radius 12, surface, hairline) —
  * it holds the envelope artefact, the flow diagram and the signature strip. */
