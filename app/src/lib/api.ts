@@ -115,6 +115,31 @@ export interface JobSummary {
   fee: string;
 }
 export async function fetchJobs(): Promise<JobSummary[]> {
-  const j = (await getJson('/api/jobs')) as { jobs?: JobSummary[] };
-  return j.jobs ?? [];
+  // The API has no jobs-list route. The list is read straight from the
+  // contract (nextJobId + getJob per id), so every row is a real on-chain job.
+  const { nextJobId, readJob } = await import('./chain');
+  const { JOB_STATE } = await import('./contract');
+  const last = Number(await nextJobId()); // the counter holds the last job id created
+  const out: JobSummary[] = [];
+  for (let id = 1; id <= last; id++) {
+    const { job: raw, state } = await readJob(BigInt(id));
+    // viem returns the getJob struct as a named object; fall back to tuple order.
+    const job = raw as unknown as Record<string, number | bigint> & ArrayLike<number | bigint>;
+    const f = (name: string, i: number) => Number(job[name] ?? job[i]);
+    out.push({
+      jobId: String(id),
+      label: 'ON-CHAIN',
+      title: `On-chain job #${id}`,
+      state: JOB_STATE[state] ?? 'Unknown',
+      n: f('n', 3),
+      k: f('k', 4),
+      maxShortlist: f('maxShortlist', 5),
+      applicationCount: f('applicationCount', 15),
+      activeCount: f('activeCount', 16),
+      applyDeadline: f('applyDeadline', 8),
+      reviewDeadline: f('reviewDeadline', 10),
+      fee: 'No fee set by the owner',
+    });
+  }
+  return out;
 }

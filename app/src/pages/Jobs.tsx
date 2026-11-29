@@ -20,7 +20,7 @@ export function Jobs() {
     retry: 1,
     staleTime: 60_000,
   });
-  const jobs = q.data ?? SNAPSHOT.jobs;
+  const jobs = q.data ? [...SNAPSHOT.jobs, ...q.data] : SNAPSHOT.jobs;
   const live = !!q.data;
   // START HERE progress reads the SAME local store the apply flow writes
   // (progress.ts): step 1 is done when a sealed application exists in this
@@ -69,7 +69,7 @@ export function Jobs() {
 
       {q.isError && (
         <Banner kind="warn">
-          The jobs API did not answer — showing the recorded snapshot from {SNAPSHOT.capturedAt}. {snapshotLabel(SNAPSHOT)}
+          The chain read for the jobs list failed — showing the recorded snapshot from {SNAPSHOT.capturedAt}. {snapshotLabel(SNAPSHOT)}
         </Banner>
       )}
       {/* No skeleton here, ever: the snapshot list below renders instantly
@@ -105,7 +105,7 @@ export function Jobs() {
               <p className="cr-jobcard__fee">Fee: {j.fee}</p>
             </div>
             <div className="cr-jobcard__end">
-              <Tag kind={live ? 'LIVE' : j.label === 'LAB' ? 'LAB' : 'SNAPSHOT'} />
+              <Tag kind={j.label === 'LAB' ? 'LAB' : live ? 'LIVE' : 'SNAPSHOT'} />
               <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/apply/${j.jobId}`}><span>Apply</span></Link>
             </div>
           </li>
