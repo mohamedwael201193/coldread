@@ -204,7 +204,7 @@ export function Landing() {
 [LAB] 0 applications on chain — contract deploying
 [LAB] digest parity: local == contract views (pending deploy)
 $ curl https://evm-testnet.qore.host -d '{"method":"eth_blockNumber"}'
-{"result":"0xa6e402"}  # block 10,973,698 · 2026-11-28`}</pre>
+{"result":"0xa6e402"}  # block 10,937,346 · 2026-11-28`}</pre>
           <p className="cr-stage__note"><Tag kind="RECORDED" /> The block number above was read live from Diana on 2026-11-28. The reverify lines are the LAB run — no chain data invented.</p>
           <Link className="cr-btn cr-btn--light" to="/jobs"><span>Open the app</span></Link>
         </div>
