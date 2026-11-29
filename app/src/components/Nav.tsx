@@ -1,9 +1,9 @@
-// Fixed pill navbar — always the pill, from first paint. The earlier morphing
-// bar (framer-motion `layout` + spring toggling a full-width bar into a
-// centered pill) was broken live: framer-motion writes its own inline
+// Fixed full-width bar nav (64px) + ink menu sheet on mobile. The earlier
+// morphing pill (framer-motion `layout` + spring toggling a full-width bar
+// into a centered pill) was broken live: framer-motion writes its own inline
 // transform, overriding the CSS translateX(-50%) centering, so the pill
 // settled shifted right with its CTA cut off the viewport at both 1440 and
-// 390. No scroll state, no layout animation: the pill is the nav identity.
+// 390. No scroll state, no layout animation: the bar is the nav identity.
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';

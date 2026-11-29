@@ -169,6 +169,28 @@ test.describe('landing', () => {
     expectClean(c);
   });
 
+  test('mobile menu CTA label is visible, not a blank pill (R2-01)', async ({ page }) => {
+    test.skip(!isMobile(), 'mobile menu only');
+    const c = collectErrors(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('.cr-sheet')).toBeVisible();
+    // Wait for the sheet animation to settle, then assert CONTRAST, not
+    // just presence: the R2-01 defect was parchment text on a parchment
+    // pill (color == background), invisible to sighted users.
+    await page.waitForTimeout(1000);
+    const cta = page.locator('.cr-sheet .cr-btn--light');
+    await expect(cta).toContainText('Open the app');
+    const style = await cta.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { color: cs.color, background: cs.backgroundColor, fontSize: cs.fontSize };
+    });
+    expect(style.color).not.toBe(style.background);
+    expect(style.color).toBe('rgb(27, 24, 21)');
+    await shot(page, 'click-menu-cta');
+    expectClean(c);
+  });
+
   test('copy spot-check: hero and strip read exactly as written', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/');
