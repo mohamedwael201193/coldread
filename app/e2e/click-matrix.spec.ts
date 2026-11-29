@@ -174,20 +174,25 @@ test.describe('landing', () => {
     await page.goto('/');
     await expect(page.locator('h1').first()).toHaveText('Judge the work cold.');
     await expect(page.getByText('Names unlock only after the shortlist is signed on chain.').first()).toBeVisible();
-    // The block number lives in the hero status bar now (v2), not the strip.
-    await expect(page.getByTestId('hero-status')).toContainText('Diana block 10,973,698');
+    // The block number lives in the hero docket bar now (v3), not the strip.
+    // It is polled live (Round 3): the live head when the RPC answers, else
+    // the recorded snapshot with its label — either way a Diana block
+    // number. Never pin the frozen snapshot value here: that was the bug.
+    await expect(page.getByTestId('hero-status')).toContainText(/Diana block [\d,]+/);
     await expect(page.getByTestId('hero-status')).toContainText('LAB demo — contract deploying');
     await expect(page.getByTestId('live-strip')).toContainText('snapshot');
     await shot(page, 'click-landing-hero');
     expectClean(c);
   });
 
-  test('hero v3: specimen panel, flow diagram, pause control, bg image', async ({ page }) => {
+  test('hero v3: dark poster, specimen panel, flow diagram, pause control', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/');
-    // The photo ground is a generated, text-free image, self-hosted.
-    const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.cr-hero')!).backgroundImage);
-    expect(bg).toContain('hero-bg.webp');
+    // The hero is ink-dark (v3 identity rebuild) — no photograph ground.
+    const bg = await page.evaluate(() => getComputedStyle(document.querySelector('.cr-hero')!).backgroundColor);
+    expect(bg).toBe('rgb(27, 24, 21)');
+    const bgImg = await page.evaluate(() => getComputedStyle(document.querySelector('.cr-hero')!).backgroundImage);
+    expect(bgImg).toBe('none');
     // The specimen panel holds the real artefact + the flow diagram.
     const panel = page.getByTestId('hero-specimen');
     await expect(panel).toBeVisible();
@@ -204,8 +209,9 @@ test.describe('landing', () => {
     // pause assertions only apply where the loop runs.
     const vw = page.viewportSize()?.width ?? 0;
     if (vw >= 640) {
-      // The envelope breathes on its own 8s cycle: two canvas snapshots
-      // taken apart must differ, and pausing must freeze the frame.
+      // The envelope breathes on its own 8s cycle — and the flap lifts and
+      // closes on the same cycle (Round 3): two canvas snapshots taken
+      // apart must differ, and pausing must freeze the frame.
       const snap = () => page.evaluate(() => (document.querySelector('.cr-envelope canvas') as HTMLCanvasElement).toDataURL());
       await page.waitForTimeout(1500);
       const a = await snap();
