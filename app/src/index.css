@@ -117,17 +117,27 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 
 /* Landing */
 .cr-landing { position: relative; z-index: 1; }
-/* Hero v3: the bg is a generated, text-free atmospheric photograph
- * (public/hero-bg.webp, 1600px, 28KB — sealed envelopes + one wax seal,
- * palette-locked to parchment/wax/ink, calm parchment on the left half).
- * The fade is a LEGIBILITY edge fade, not brand decoration: parchment solid
- * over the copy, opening to the photograph on the right (taste-skill
- * backgrounds.md: "linear only as an edge fade inside a visual"). The
- * specimen panel carries the real artefact; the photo never sits behind text
- * unprotected. */
-.cr-hero { position: relative; padding: 128px 0 48px; background-image: url('/hero-bg.webp'); background-size: cover; background-position: 72% center; background-repeat: no-repeat; }
-.cr-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--cr-bg) 0%, rgba(247,243,234,0.94) 40%, rgba(247,243,234,0.55) 62%, rgba(247,243,234,0.08) 100%); pointer-events: none; }
+/* Hero v3 (2026-11-29): DARK POSTER. Ink background, no photograph — v2's
+ * desert-dune photo is retired (public/hero-bg.webp stays on disk,
+ * unused). Giant grotesque display type (Inter 800 uppercase, serif-italic
+ * wax "cold."), the sealed envelope on dark at right, and the honest state
+ * as a full-width mono docket bar under the grid. A judge who saw the v2
+ * parchment hero sees a different page. */
+.cr-hero { position: relative; padding: 112px 0 40px; background: var(--cr-inv-bg); color: var(--cr-inv-ink); }
 .cr-hero__grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+/* Display type: grotesque poster, not the editorial serif. The muted word
+ * ("cold.") is Instrument Serif italic in wax-on-ink — the one serif
+ * accent in the hero. */
+.cr-display { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(54px, 8.2vw, 116px); line-height: 0.94; letter-spacing: -0.02em; text-transform: uppercase; color: var(--cr-inv-ink); }
+.cr-display .cr-muted { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--cr-accent-on-ink); }
+.cr-hero[data-dark] .cr-kicker { color: var(--cr-accent-on-ink); }
+.cr-hero[data-dark] .cr-hero__deck { color: var(--cr-inv-ink); }
+.cr-hero[data-dark] .cr-lead { color: var(--cr-inv-muted); }
+.cr-hero[data-dark] .cr-btn--ghost { background: transparent; border-color: #3A352F; color: var(--cr-inv-ink); }
+.cr-hero[data-dark] .cr-btn--ghost:hover { background: var(--cr-inv-surface); }
+/* Docket bar: the honest state as a full-width mono strip with a top
+ * hairline — not a card inside the copy column. */
+.cr-hero__docket { margin-top: 48px; padding: 16px 0 0; border-top: 1px solid #3A352F; border-radius: 0; background: transparent; color: var(--cr-inv-muted); }
 /* Short DESKTOP viewports (the parent's 842px-tall Chrome): the hero must
  * fit the first screen — no status bar or panel running below the fold.
  * Tighten the padding, cap the envelope (it is the tallest panel child),
@@ -146,6 +156,21 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-hero-panel { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 20px 20px 16px; box-shadow: 0 1px 2px rgba(27,24,21,0.05); }
 .cr-hero-panel__title { font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
 .cr-hero-panel__sig { font-size: 11px; color: var(--cr-muted); margin-top: 12px; overflow-wrap: anywhere; }
+/* Dark panel (hero v3): ink surface, parchment ink, flow diagram re-inked
+ * for dark — the pulse nodes flash wax on ink, never on light surface. */
+.cr-hero-panel--dark { background: var(--cr-inv-surface); border-color: #3A352F; box-shadow: none; }
+.cr-hero-panel--dark .cr-hero-panel__title { color: var(--cr-inv-ink); }
+.cr-hero-panel--dark .cr-hero-panel__sig { color: var(--cr-inv-muted); }
+.cr-hero-panel--dark .cr-hero__cap p { color: var(--cr-inv-muted); }
+.cr-hero-panel--dark .cr-hero__cap .cr-mono { color: var(--cr-inv-ink); }
+.cr-hero-panel--dark .cr-hero__under { background: var(--cr-inv-bg); border-color: #3A352F; }
+.cr-hero-panel--dark .cr-hero__under .cr-mono { color: var(--cr-inv-muted); }
+.cr-hero-panel--dark .cr-flow__track { stroke: rgba(247,243,234,0.25); }
+.cr-hero-panel--dark .cr-flow__node { fill: var(--cr-inv-surface); stroke: var(--cr-inv-ink); animation-name: cr-flow-node-dark; }
+.cr-hero-panel--dark .cr-flow__label { fill: var(--cr-inv-muted); }
+.cr-hero-panel--dark .cr-flow__pause { background: transparent; border-color: #3A352F; color: var(--cr-inv-ink); }
+.cr-hero-panel--dark .cr-flow__pause:hover { background: var(--cr-inv-bg); }
+@keyframes cr-flow-node-dark { 0% { fill: var(--cr-inv-surface); } 8% { fill: var(--cr-wax); } 28% { fill: var(--cr-wax); } 36% { fill: var(--cr-inv-surface); } 100% { fill: var(--cr-inv-surface); } }
 /* Flow diagram (see FlowDiagram.tsx): one 3.2s cycle, the diagram-cycle
  * range in taste-skill diagrams.md. The pulse travels 504 units (first to
  * last node); each node lights as the pulse passes (delay = index x 0.64s).
@@ -186,10 +211,12 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-hero__cap p { font-size: 14px; color: var(--cr-muted); line-height: 1.5; }
 .cr-hero__under { margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--cr-line-2); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--cr-surface); }
 
-/* Recorded state — the counts as a quiet data table, not a stat band. */
+/* Recorded state — a two-column docket (v3): the verdict on the left, the
+ * provenance and the CTA on the right. Not a stat band, not a lead-in. */
 .cr-strip { border-top: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); padding: 32px 0; }
+.cr-strip__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
 .cr-strip__lead { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-top: 12px; }
-.cr-strip__note { margin: 12px 0 20px; font-size: 15px; color: var(--cr-muted); line-height: 1.6; max-width: 72ch; }
+.cr-strip__note { margin: 4px 0 20px; font-size: 15px; color: var(--cr-muted); line-height: 1.6; max-width: 72ch; }
 
 /* How it works — FLOWING, not pinned. v1's 300vh pin was the scroll-jack:
  * three steps needed several full scrolls to pass. Each step carries its OWN
@@ -197,13 +224,16 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * repeated the step's title and paragraph verbatim. */
 .cr-story { padding: 96px 0; }
 .cr-story__grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.cr-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
-.cr-step { border: 1px solid var(--cr-line); border-radius: 12px; background: var(--cr-surface); padding: 28px; display: flex; flex-direction: column; }
-.cr-step__n { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-accent); }
-.cr-step h3 { font-size: 28px; margin: 12px 0 8px; }
-.cr-step p { color: var(--cr-ink-2); line-height: 1.6; }
-.cr-step__art { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--cr-line); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--cr-muted); line-height: 1.7; word-break: break-all; }
-.cr-step__art strong { color: var(--cr-ink-2); font-weight: 500; }
+/* Ledger (v3): the three steps are full-width ruled rows — big index,
+ * serif title + body, mono evidence facts right-aligned — not three cards.
+ * Same words, different structure: a ledger, not a grid. */
+.cr-ledger { margin-top: 48px; border-top: 1px solid var(--cr-line); }
+.cr-ledger__row { display: grid; grid-template-columns: 72px 1fr 320px; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--cr-line); align-items: start; }
+.cr-ledger__n { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.08em; color: var(--cr-accent); padding-top: 8px; }
+.cr-ledger__main h3 { font-size: 28px; margin: 0 0 8px; }
+.cr-ledger__main p { color: var(--cr-ink-2); line-height: 1.6; max-width: 56ch; }
+.cr-ledger__art { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--cr-muted); line-height: 1.7; word-break: break-all; padding-top: 8px; }
+.cr-ledger__art strong { color: var(--cr-ink-2); font-weight: 500; }
 
 .cr-shatter { padding: 96px 0; }
 .cr-shatter__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
@@ -396,10 +426,12 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-nav__links, .cr-nav__net { display: none; }
   .cr-nav .cr-btn--sm { display: none; }
   .cr-nav__menu { display: flex; }
-  .cr-hero { padding-top: 96px; background-position: 82% 22%; }
+  .cr-hero { padding-top: 96px; }
   .cr-hero-panel { padding: 16px 16px 12px; }
   .cr-hero__grid, .cr-shatter__grid, .cr-checks__grid, .cr-jobgrid { grid-template-columns: 1fr; }
-  .cr-steps { grid-template-columns: 1fr; }
+  .cr-ledger__row { grid-template-columns: 48px 1fr; }
+  .cr-ledger__art { grid-column: 2; padding-top: 0; }
+  .cr-strip__grid { grid-template-columns: 1fr; gap: 16px; }
   .cr-start__grid { grid-template-columns: 1fr; }
   .cr-footer__grid { grid-template-columns: 1fr; }
   .cr-words { columns: 2; }

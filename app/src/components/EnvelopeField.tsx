@@ -19,10 +19,13 @@
 // off-screen. DPR capped.
 import { useEffect, useRef } from 'react';
 
-export function EnvelopeField({ bytes, onInspect, paused }: {
+export function EnvelopeField({ bytes, onInspect, paused, dark }: {
   bytes: Uint8Array;
   onInspect?: (index: number, hex: string) => void;
   paused?: boolean;
+  // Dark hero (Landing v3): cells read parchment -> wax red on ink instead
+  // of ink -> wax red on parchment; outline and rings go parchment-faint.
+  dark?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused ?? false);
@@ -70,9 +73,14 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       cells.push({ x, y, flap, dx: x - cx, dy: y - cy });
     }
     const shade = (b: number) => {
-      // Byte value -> wax/ink duotone: ink #1B1815 at 0, wax red #9E2B1E at 255.
+      // Byte value -> duotone. Light: ink #1B1815 at 0, wax red #9E2B1E at
+      // 255. Dark: parchment #F7F3EA at 0, wax red #C04532 at 255.
       const t = b / 255;
-      return {
+      return dark ? {
+        r: Math.round(247 + (192 - 247) * t),
+        g: Math.round(243 + (69 - 243) * t),
+        b: Math.round(234 + (50 - 234) * t),
+      } : {
         r: Math.round(27 + (158 - 27) * t),
         g: Math.round(24 + (43 - 24) * t),
         b: Math.round(21 + (30 - 21) * t),
@@ -114,7 +122,7 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.scale(s, s);
-      ctx.strokeStyle = 'rgba(24,24,27,0.35)';
+      ctx.strokeStyle = dark ? 'rgba(247,243,234,0.4)' : 'rgba(24,24,27,0.35)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(body.x, body.y, body.w, body.h);
       // The flap (triangle outline + wax seal) lifts as one rigid group:
@@ -145,7 +153,7 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
       // commit radiates from the seal like ripples/target rings). Drawn
       // before the cells, so the bytes sit on top; very faint, so they read
       // as atmosphere, not as a second diagram.
-      ctx.strokeStyle = 'rgba(27,24,21,0.07)';
+      ctx.strokeStyle = dark ? 'rgba(247,243,234,0.09)' : 'rgba(27,24,21,0.07)';
       ctx.lineWidth = 1.5;
       for (const r of [80, 140, 200]) {
         ctx.beginPath();
@@ -170,7 +178,9 @@ export function EnvelopeField({ bytes, onInspect, paused }: {
         const c3 = shade(b);
         const hot = i === hover;
         if (c.flap) {
-          ctx.fillStyle = hot ? `rgba(192,69,50,${a})` : `rgba(27,24,21,${(0.55 + (b / 255) * 0.35) * a})`;
+          ctx.fillStyle = hot ? `rgba(192,69,50,${a})` : dark
+            ? `rgba(247,243,234,${(0.55 + (b / 255) * 0.35) * a})`
+            : `rgba(27,24,21,${(0.55 + (b / 255) * 0.35) * a})`;
         } else {
           ctx.fillStyle = hot ? `rgba(192,69,50,${a})` : `rgba(${c3.r},${c3.g},${c3.b},${(0.45 + (b / 255) * 0.5) * a})`;
         }

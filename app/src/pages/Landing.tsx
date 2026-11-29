@@ -1,9 +1,13 @@
-// Landing v2 (2026-11-29 rebuild): editorial hero with the sealed-envelope
-// artefact, flowing (unpinned) How-it-works, the name-first argument, the dark
-// stage, a static specimen list (no marquee), verify checklist, ink final CTA,
-// complete footer. v1 was a Pocket Drop template (pill nav, mesh, marquee,
-// pinned story, green panel) — the parent rejected it live; every copied form
-// is deleted here. Sections follow SKILL.md §3, restyled to IDENTITY_BRIEF v2.
+// Landing v3 (2026-11-29 rebuild): DARK POSTER hero — ink background, giant
+// grotesque display type, the sealed-envelope artefact on dark, mono docket
+// bar. v2 was a parchment editorial hero (serif headline, hero-left /
+// card-right, desert photo, three step cards) — the parent rejected it live
+// as the same site recoloured, not rebuilt. v3 changes the layout, the type
+// system and the structure: display type is Inter 800 uppercase with a
+// serif-italic wax "cold.", the steps are a full-width ledger, the recorded
+// state is a two-column docket. The wax-red/parchment/ink palette stays —
+// the structure, not the palette, is what changed. Sections follow SKILL.md
+// §3, restyled to IDENTITY_BRIEF v3.
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -61,11 +65,11 @@ export function Landing() {
     <div className="cr-landing" id="top">
       <Nav links={[['How it works', '#story'], ['Proof', '#proof'], ['For judges', '/judges']]} appHref="/jobs" />
 
-      <section className="cr-hero" data-testid="hero">
+      <section className="cr-hero" data-testid="hero" data-dark>
         <div className="cr-wrap cr-hero__grid">
           <div className="cr-hero__copy">
             <span className="cr-kicker">Encrypted hiring · QoreChain Diana testnet</span>
-            <Rise as="h1" className="cr-h1" text="Judge the work cold." />
+            <Rise as="h1" className="cr-display" text="Judge the work" muted="cold." />
             <p className="cr-hero__deck">Names unlock only after the shortlist is signed on chain.</p>
             <p className="cr-lead">
               Candidates apply from throwaway keys with their skills sealed to an independent panel and their
@@ -76,20 +80,11 @@ export function Landing() {
               <Link className="cr-btn cr-btn--primary" to="/apply/lab-1"><span>Apply cold — LAB demo</span><span aria-hidden> →</span></Link>
               <Link className="cr-btn cr-btn--ghost" to="/jobs"><span>Browse open jobs</span><span aria-hidden> →</span></Link>
             </div>
-            <p className="cr-status" data-testid="hero-status">
-              <Tag kind="LAB" /> LAB demo — contract deploying · 0 live jobs · 1 LAB job · 0 applications
-              {' · '}
-              {shown.live ? (
-                <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <Tag kind="LIVE" /></>
-              ) : (
-                <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <span className="cr-nowrap">(snapshot {SNAPSHOT.capturedAt.slice(0, 10)})</span> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></>
-              )}
-            </p>
           </div>
           <div className="cr-hero__art">
-            <div className="cr-hero-panel" data-testid="hero-specimen">
+            <div className="cr-hero-panel cr-hero-panel--dark" data-testid="hero-specimen">
               <h2 className="cr-hero-panel__title">Sealed, scored, signed</h2>
-              <EnvelopeField bytes={HERO_BYTES} onInspect={(i, hex) => setByte({ i, hex })} paused={motionPaused} />
+              <EnvelopeField bytes={HERO_BYTES} onInspect={(i, hex) => setByte({ i, hex })} paused={motionPaused} dark />
               <FlowDiagram paused={motionPaused} onToggle={() => setMotionPaused((p) => !p)} />
               <p className="cr-mono cr-hero-panel__sig">
                 ML-DSA-87 · 4,627 bytes · {SIG_HEAD}…
@@ -111,19 +106,34 @@ export function Landing() {
             </div>
           </div>
         </div>
+        <div className="cr-wrap">
+          <p className="cr-status cr-hero__docket" data-testid="hero-status">
+            <Tag kind="LAB" /> LAB demo — contract deploying · 0 live jobs · 1 LAB job · 0 applications
+            {' · '}
+            {shown.live ? (
+              <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <Tag kind="LIVE" /></>
+            ) : (
+              <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <span className="cr-nowrap">(snapshot {SNAPSHOT.capturedAt.slice(0, 10)})</span> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></>
+            )}
+          </p>
+        </div>
       </section>
 
       <section className="cr-strip" data-testid="live-strip">
-        <div className="cr-wrap">
-          <p className="cr-kicker">Recorded state</p>
-          <p className="cr-strip__lead">No live jobs yet.</p>
-          <p className="cr-strip__note">
-            The contract is being deployed. One LAB demo job is open — the full local crypto runs in your
-            browser, no chain transaction — and there are no live applications, no signed shortlists and no
-            releases to count. This is the recorded snapshot from {SNAPSHOT.capturedAt}; no invented users,
-            no invented counts. <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
-          </p>
-          <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
+        <div className="cr-wrap cr-strip__grid">
+          <div>
+            <p className="cr-kicker">Recorded state</p>
+            <p className="cr-strip__lead">No live jobs yet.</p>
+          </div>
+          <div>
+            <p className="cr-strip__note">
+              The contract is being deployed. One LAB demo job is open — the full local crypto runs in your
+              browser, no chain transaction — and there are no live applications, no signed shortlists and no
+              releases to count. This is the recorded snapshot from {SNAPSHOT.capturedAt}; no invented users,
+              no invented counts. <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
+            </p>
+            <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
+          </div>
         </div>
       </section>
 
@@ -131,13 +141,15 @@ export function Landing() {
         <div className="cr-wrap">
           <p className="cr-kicker">How it works</p>
           <h2 className="cr-h2" style={{ marginTop: 12 }}>Three steps. No names until the last one.</h2>
-          <div className="cr-steps">
+          <div className="cr-ledger">
             {STEPS.map((s) => (
-              <div key={s.n} className="cr-step">
-                <span className="cr-step__n">Step {s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-                <div className="cr-step__art">
+              <div key={s.n} className="cr-ledger__row">
+                <span className="cr-ledger__n">{s.n}</span>
+                <div className="cr-ledger__main">
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </div>
+                <div className="cr-ledger__art">
                   {s.art.map(([k, v]) => (
                     <div key={k}><strong>{k}</strong> — {v}</div>
                   ))}
