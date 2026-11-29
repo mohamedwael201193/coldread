@@ -1908,4 +1908,9 @@ export const COLDREAD_ABI = [
     name: "UnknownJob",
     inputs: []
   },
+  {
+    type: "error",
+    name: "WithdrawLocked",
+    inputs: []
+  },
 ] as const;

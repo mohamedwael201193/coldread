@@ -66,6 +66,10 @@ contract InvariantHandler is Base {
             snapPanelPkHash = pkHash;
             snapPanelKemHash = kemHash;
         }
+        if (job.revealCount >= job.k && !activeLocked) {
+            activeLocked = true;
+            activeAtLock = job.activeCount;
+        }
         if (job.committed && !seenCommitted) {
             seenCommitted = true;
             seenCommittedBlock = job.committedBlock;
@@ -119,6 +123,10 @@ contract InvariantHandler is Base {
             )
         );
     }
+
+    /// I13 ghost state: activeCount observed once revealCount >= k.
+    bool public activeLocked;
+    uint16 public activeAtLock;
 
     function withdraw(uint8 seed) external {
         _sync();
@@ -390,6 +398,13 @@ contract InvariantTest is Base {
         assertEq(job.activeCount, job.applicationCount - withdrawn, "I6: activeCount mismatch");
         if (job.committed) {
             assertGe(job.activeCount, job.minApplicants, "I6: committed below minApplicants");
+        }
+    }
+
+    /// I13: once revealCount >= k (shortlist digest signable), activeCount never changes.
+    function invariant_I13() public view {
+        if (handler.activeLocked()) {
+            assertEq(cold.getJob(1).activeCount, handler.activeAtLock(), "I13: activeCount changed after k reveals");
         }
     }
 

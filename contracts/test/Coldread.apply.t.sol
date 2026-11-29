@@ -406,7 +406,7 @@ contract ApplyTest is Base {
         );
     }
 
-    /// C1: once k panel members revealed, the shortlist digest can be signed, so
+    /// C1: once k (= 2) panel members revealed, the shortlist digest can be signed, so
     /// withdrawals are closed (they would change activeCount under the signatures).
     function testWithdrawLockedOnceKScoresRevealed() public {
         _createJob(1);
@@ -416,11 +416,10 @@ contract ApplyTest is Base {
         _commitScore(1, 1);
         _commitScore(1, 2);
         _revealScore(1, 0);
-        _revealScore(1, 1);
         // k - 1 reveals: withdraw still allowed.
         _withdraw(1, 6);
         assertEq(cold.getJob(1).activeCount, 5);
-        _revealScore(1, 2);
+        _revealScore(1, 1);
         bytes32 appId = _appId(1, 5);
         string memory base = _applyPath(1, 5, "");
         _allowFixture(_appPkPath(5), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));

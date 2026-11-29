@@ -157,8 +157,16 @@ contract CommitTest is Base {
     }
 
     function testCommitShortlistNotApplied() public {
-        _ready();
-        _withdraw(1, 2); // app 2 is in the j1_full shortlist
+        _createJob(1);
+        _applyMany(1, 12);
+        vm.warp(APPLY_END + 1);
+        _commitScore(1, 0);
+        _commitScore(1, 1);
+        _commitScore(1, 2);
+        _withdraw(1, 2); // app 2 is in the j1_full shortlist; withdraw while fewer than k scores are revealed
+        _revealScore(1, 0);
+        _revealScore(1, 1);
+        _revealScore(1, 2);
         (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_full");
         _expectRevertSel(
             abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)), Coldread.NotApplied.selector

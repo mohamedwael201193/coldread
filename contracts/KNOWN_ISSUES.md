@@ -31,6 +31,13 @@ README; each entry states the impact and the plan.
 
 ## Accepted limitations (by design)
 
+- **Withdrawals close once k scores are revealed.** The signed shortlist digest
+  carries `activeCount`, so a late withdrawal could invalidate collected panel
+  signatures. `withdraw` now reverts with `WithdrawLocked` once `revealCount >= k`.
+  Tradeoff: an applicant can no longer withdraw after the panel starts
+  revealing; before that point withdrawal works as before. Invariant I13 holds
+  `activeCount` fixed after that point.
+
 - **`block.timestamp` drives the windows.** Application, ack and decision
   windows use block time, which a block producer can shift by a few seconds.
   Windows are minutes to days long, so this is accepted and stated here.

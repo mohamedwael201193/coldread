@@ -1899,5 +1899,10 @@
     "type": "error",
     "name": "UnknownJob",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WithdrawLocked",
+    "inputs": []
   }
 ]
