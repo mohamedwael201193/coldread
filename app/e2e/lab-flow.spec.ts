@@ -3,9 +3,9 @@
 // context so the LAB envelopes and vault survive between tests.
 // Also records every network request of the whole chain and proves no
 // secret (recovery words, master) ever left the browser.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { collectErrors, expectClean, shot, type Collected } from './helpers';
 
-const SHOTS = '../evidence/screenshots';
 const Q1 = 'Open on the workbench, hold two seconds, then cut to the hands. Keep every shot under three seconds and end on the finished film, not on a logo.';
 const Q2 = 'ffmpeg\nDaVinci Resolve\nAudacity';
 const NAME = 'Test Person';
@@ -14,24 +14,15 @@ const CONTACT = 'test-person@example.invalid';
 let words: string[] = [];
 let appId = '';
 const requests: string[] = [];
-
-async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `${SHOTS}/lab-${test.info().project.name}-${name}.png` });
-}
+let collected: Collected;
 
 test.describe.serial('LAB chain', () => {
   test.beforeEach(async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
-    });
+    collected = collectErrors(page);
     page.on('request', (r) => requests.push(`${r.method()} ${r.url()} ${(r.postData() ?? '').slice(0, 500)}`));
-    (page as unknown as { __errors: string[] }).__errors = errors;
   });
-  test.afterEach(async ({ page }) => {
-    const errors = (page as unknown as { __errors: string[] }).__errors ?? [];
-    expect(errors, `page/console errors: ${errors.join('\n')}`).toEqual([]);
+  test.afterEach(() => {
+    expectClean(collected);
   });
 
   test('apply cold on the LAB job, seal and issue a receipt', async ({ page }) => {

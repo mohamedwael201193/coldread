@@ -1,9 +1,9 @@
 // Page matrix (plan §8.9): every route loads with zero page/console errors,
 // screenshots at each viewport, reduced-motion load, and a 4x CPU-throttled
-// mobile scroll of the landing.
-import { expect, test, type Page } from '@playwright/test';
-
-const SHOTS = '../evidence/screenshots';
+// mobile scroll of the landing. External fetch failures (Diana RPC / API)
+// are environment noise in this VM — see e2e/helpers.ts.
+import { expect, test } from '@playwright/test';
+import { collectErrors, expectClean, shot } from './helpers';
 
 const ROUTES: [string, string][] = [
   ['/#/', 'hero'],
@@ -18,63 +18,54 @@ const ROUTES: [string, string][] = [
   ['/#/lab', 'lab-page'],
 ];
 
-async function expectClean(page: Page) {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
-  });
-  return errors;
-}
-
 test.describe('routes load clean', () => {
   for (const [route, testid] of ROUTES) {
     test(`route ${route} loads with zero errors`, async ({ page }) => {
-      const errors = await expectClean(page);
+      const c = collectErrors(page);
       await page.goto(route);
       await expect(page.getByTestId(testid)).toBeVisible();
       await expect(page.locator('h1').first()).toBeVisible();
-      expect(errors).toEqual([]);
+      expectClean(c);
     });
   }
 
   test('landing screenshot at this viewport', async ({ page }) => {
-    const errors = await expectClean(page);
+    const c = collectErrors(page);
     await page.goto('/#/');
     await expect(page.getByTestId('hero')).toBeVisible();
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${SHOTS}/landing-${test.info().project.name}.png`, fullPage: false });
-    expect(errors).toEqual([]);
+    await shot(page, 'landing');
+    expectClean(c);
   });
 
   test('jobs + reviewer screenshots', async ({ page }) => {
-    const errors = await expectClean(page);
+    const c = collectErrors(page);
     await page.goto('/#/jobs');
     await expect(page.getByTestId('jobs-list')).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/jobs-${test.info().project.name}.png` });
+    await shot(page, 'jobs');
     await page.goto('/#/reviewer');
     await expect(page.getByTestId('reviewer-key')).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/reviewer-${test.info().project.name}.png` });
-    expect(errors).toEqual([]);
+    await shot(page, 'reviewer');
+    expectClean(c);
   });
 
   test('proof page shows the LAB state honestly', async ({ page }) => {
-    const errors = await expectClean(page);
+    const c = collectErrors(page);
     await page.goto('/#/proof/lab-1');
     await expect(page.getByTestId('proof-page')).toBeVisible();
     await expect(page.getByText(/Contract not deployed yet|LAB/i).first()).toBeVisible();
-    expect(errors).toEqual([]);
+    expectClean(c);
   });
 });
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('landing loads with reduced motion and no errors', async ({ page }) => {
-    const errors = await expectClean(page);
+    const c = collectErrors(page);
     await page.goto('/#/');
     await expect(page.getByTestId('hero')).toBeVisible();
     await expect(page.getByTestId('live-strip')).toBeVisible();
-    expect(errors).toEqual([]);
+    expectClean(c);
   });
 });
 
@@ -82,7 +73,7 @@ test.describe('mobile scroll under 4x CPU throttle', () => {
   test('landing scrolls end to end without errors', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'CDP CPU throttling is Chromium-only');
     test.skip(!test.info().project.name.includes('390'), 'mobile viewport only');
-    const errors = await expectClean(page);
+    const c = collectErrors(page);
     await page.goto('/#/');
     await expect(page.getByTestId('hero')).toBeVisible();
     const cdp = await page.context().newCDPSession(page);
@@ -94,6 +85,6 @@ test.describe('mobile scroll under 4x CPU throttle', () => {
     }
     await expect(page.locator('footer').first()).toBeVisible();
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    expect(errors).toEqual([]);
+    expectClean(c);
   });
 });
