@@ -48,6 +48,21 @@
 // snapshot is still rendered instantly meanwhile, but now every surface
 // labels it visibly with its time ("snapshot · recorded 08:11 UTC"),
 // never as a current value.
+//
+// Round 6, Fix (parent re-test 2026-11-29 12:19–12:25 EET, finding 2):
+// the block still did not advance in-session — it sat at 10,963,925 for
+// 60 s idle on /jobs and at 10,963,801 for ~2 min of tab clicks, moving
+// only on a full reload. Root cause: every poll tick called
+// primeLiveBlock(), which returns the cached first value forever once set
+// (sharedLive !== null → return it; the in-flight promise is consumed on
+// the first resolution). So the 30 s interval fired but re-read nothing —
+// the fresh fetch ran exactly once per page load, and the viem/API
+// fallback paths were dead code after a successful prime. The interval
+// was never the defect; the cadence stays 30 s. Fix: the first read still
+// uses the prime (reusing the pre-paint in-flight fetch), but every poll
+// tick and every retry does a FRESH bare RPC fetch (readBlockDirect),
+// bypassing the prime cache. The shared module-wide cache still seeds
+// later mounts instantly — it is a seed, never a substitute for a read.
 import { useEffect, useRef, useState } from 'react';
 import { fetchHealth } from './api';
 import { EVM_RPC } from './config';
@@ -96,6 +111,9 @@ async function readBlockDirect(): Promise<number | null> {
  * so the fetch is in flight (or already answered) when the first hook
  * mounts. Idempotent: a live value or an in-flight read is reused, never
  * re-fired. A failed prime leaves nothing behind; the hook retries.
+ * ONE-SHOT ONLY: never call this from a poll tick — it returns the cached
+ * first value forever and the block freezes in-session (Round 6). Poll
+ * ticks must fetch fresh via readBlockDirect() (see useLiveBlock).
  */
 export function primeLiveBlock(): Promise<number | null> {
   if (sharedLive !== null) return Promise.resolve(sharedLive);
@@ -133,10 +151,14 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
       setLive(b);
       setViaApi(api);
     };
-    const read = async () => {
-      // Fast path first: the bare RPC fetch (primed pre-paint by main.tsx).
-      // Only if it fails do we pay for the viem chunk, then the API.
-      const direct = await primeLiveBlock();
+    const read = async (usePrime: boolean) => {
+      // First read (usePrime): reuse the pre-paint prime — the fetch is
+      // already in flight or answered, so no duplicate call. Every poll
+      // tick and retry (usePrime: false): a FRESH bare RPC fetch. The
+      // prime is a one-shot seed, never a substitute for a read — calling
+      // primeLiveBlock() on a tick returns the cached first value forever
+      // and the block freezes in-session (Round 6 finding 2).
+      const direct = usePrime ? await primeLiveBlock() : await readBlockDirect();
       if (direct !== null) {
         noteLive(direct, false);
         return;
@@ -164,7 +186,7 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
           if (alive && retryId.current === undefined) {
             retryId.current = window.setTimeout(() => {
               retryId.current = undefined;
-              void read();
+              void read(false);
             }, RETRY_MS);
           }
         }
@@ -173,9 +195,10 @@ export function useLiveBlock(pollMs = 30_000): LiveBlock {
     // First read on mount, not on idle: the import + fetch are async, so
     // first paint is unaffected, and the page goes live ~2 s sooner than
     // the old requestIdleCallback deferral. The 30 s poll keeps the block
-    // advancing once the import is cached.
-    void read();
-    const timer = setInterval(() => void read(), pollMs);
+    // advancing once the import is cached — each tick re-fetches fresh
+    // (Round 6: a tick that re-reads the prime cache never advances).
+    void read(true);
+    const timer = setInterval(() => void read(false), pollMs);
     return () => {
       alive = false;
       clearInterval(timer);
