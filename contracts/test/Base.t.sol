@@ -262,23 +262,38 @@ contract Base is Test {
         }
     }
 
-    function _commitShortlistFixture(string memory key) internal {
+    function _withdraw(uint256 jobId, uint256 appIdx) internal {
+        string memory base = _applyPath(jobId, appIdx, "");
+        _allowFixture(_appPkPath(appIdx), string.concat(base, "withdrawSig"), _b32(string.concat(base, "withdrawDigest")));
+        cold.withdraw(_appId(jobId, appIdx), REVIEW_END, _bytes(string.concat(base, "withdrawSig")));
+    }
+
+    /// @dev Load a fixture shortlist's call parts (and register the signers'
+    ///      triples in the mock) so tests can call commitShortlist directly.
+    function _shortlistParts(string memory key)
+        internal
+        returns (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs)
+    {
         string memory base = string.concat("shortlists/", key);
-        uint256 jobId = _uint(string.concat(base, ".jobId"));
+        jobId = uint64(_uint(string.concat(base, ".jobId")));
         uint256[] memory appIdxs = _uintArray(string.concat(base, ".appIdxs"));
         uint256[] memory signerIdxs = _uintArray(string.concat(base, ".signerIdxs"));
-        uint256 nSigners = signerIdxs.length;
-        bytes32[] memory appIds = _shortlistAppIds(jobId, appIdxs);
-        uint8[] memory signerIdx = new uint8[](nSigners);
-        bytes[] memory sigs = new bytes[](nSigners);
-        for (uint256 i; i < nSigners; i++) {
+        appIds = _shortlistAppIds(jobId, appIdxs);
+        signerIdx = new uint8[](signerIdxs.length);
+        sigs = new bytes[](signerIdxs.length);
+        for (uint256 i; i < signerIdxs.length; i++) {
             uint256 s = signerIdxs[i];
             signerIdx[i] = uint8(s);
             string memory sigPath = string.concat(base, ".sigs[", vm.toString(s), "]");
             sigs[i] = _bytes(sigPath);
             _allow(_bytes(_panelPkPath(s)), sigs[i], PqcLib.pqMessage(_b32(string.concat(base, ".shortDigest"))));
         }
-        cold.commitShortlist(uint64(jobId), appIds, signerIdx, sigs, REVIEW_END);
+    }
+
+    function _commitShortlistFixture(string memory key) internal {
+        (uint64 jobId, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) =
+            _shortlistParts(key);
+        cold.commitShortlist(jobId, appIds, signerIdx, sigs, REVIEW_END);
     }
 
     function _release(uint256 jobId, uint256 appIdx) internal {
