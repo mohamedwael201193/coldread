@@ -38,9 +38,17 @@ export function Me() {
       <p className="cr-lead--sm">Applications made in this browser. Your master keys never leave this browser’s encrypted vault.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {apps.length === 0 && (
-        <Banner kind="info">
-          No applications in this browser yet. <Link to="/apply/lab-1">Apply cold — LAB demo</Link>
-        </Banner>
+        <section className="cr-empty" data-testid="me-empty">
+          <span className="cr-empty__icon" aria-hidden>
+            <svg viewBox="0 0 48 48" width="44" height="44"><rect x="5" y="11" width="38" height="27" rx="4" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M5 14l19 14 19-14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg>
+          </span>
+          <h2>No applications in this browser yet</h2>
+          <p>When you apply, the sealed application and its keys stay here. Nothing is uploaded until you release your name.</p>
+          <div className="cr-empty__actions">
+            <Link className="cr-btn cr-btn--primary cr-btn--sm" to="/apply/lab-1"><span>Apply cold — LAB</span></Link>
+            <Link className="cr-btn cr-btn--ghost cr-btn--sm" to="/jobs"><span>Browse jobs</span></Link>
+          </div>
+        </section>
       )}
       <ul className="cr-jobs">
         {apps.map((a) => (

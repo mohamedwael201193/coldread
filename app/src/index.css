@@ -331,8 +331,8 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-footer { border-top: 1px solid var(--cr-line); background: var(--cr-surface); padding: 32px 0 0; }
 .cr-footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 32px; }
 .cr-footer__brand { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 28px; }
-.cr-footer__brand p { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
-.cr-footer__brand .cr-btn { margin-top: 20px; }
+.cr-footer__blurb { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
+.cr-footer__blurb + .cr-btn { margin-top: 20px; }
 .cr-footer__col h3 { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 16px; }
 .cr-footer__col a { display: block; color: var(--cr-ink-2); text-decoration: none; margin-bottom: 10px; font-size: 15px; }
 .cr-footer__col a:hover { color: var(--cr-accent); }
@@ -385,7 +385,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * The page block takes auto block margins, so the slack splits evenly
  * above/below the content instead. Long pages are untouched: with no free
  * space the auto margins collapse to 0. */
-.cr-main > .cr-page { margin-block: auto; }
+.cr-main > .cr-page { margin-block: 0; }
 
 /* Pages — one card system (ban 3): radius 12px, hairline border, paper surface. */
 .cr-page { max-width: 960px; }
@@ -535,3 +535,24 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 @media (prefers-reduced-motion: reduce) {
   .cr-dot { animation: none; }
 }
+
+/* Judge pass: title/subtitle spacing, slim app footer, empty state, job card. */
+.cr-h1--sm { margin-bottom: 12px; }
+.cr-footer__blurb { margin: 12px 0 0; }
+.cr-footer--slim { padding: 0; background: transparent; margin-top: 8px; }
+.cr-footer--slim .cr-footer__bar { padding: 16px var(--cr-gut); max-width: 1100px; margin-inline: auto; gap: 8px 24px; }
+.cr-footer--slim a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cr-footer--slim a:hover { color: var(--cr-accent); }
+.cr-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin: 32px 0; padding: 48px 24px; border: 1px dashed var(--cr-line-2); border-radius: 12px; background: var(--cr-surface); }
+.cr-empty__icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--cr-fill); color: var(--cr-accent); }
+.cr-empty h2 { font-size: 26px; }
+.cr-empty p { color: var(--cr-ink-2); max-width: 46ch; line-height: 1.55; }
+.cr-empty__actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.cr-jobcard { align-items: center; padding: 24px 28px; }
+.cr-jobcard h2 { margin-bottom: 4px; }
+.cr-jobcard .cr-mono { margin-top: 4px; }
+.cr-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.cr-chips li { font-size: 14px; color: var(--cr-ink-2); background: var(--cr-fill); border-radius: 999px; padding: 5px 12px; }
+.cr-chips b { font-weight: 700; color: var(--cr-ink); font-variant-numeric: tabular-nums; }
+.cr-chips__note { color: var(--cr-muted); }
+.cr-jobcard .cr-jobcard__fee { font-size: 14px; color: var(--cr-muted); margin-top: 10px; }

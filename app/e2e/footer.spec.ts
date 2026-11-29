@@ -100,16 +100,9 @@ async function checkShortPage(page: Page, route: string, testid: string) {
     const bottomSlack = mr.bottom - pr.bottom - padBottom;
     return { topSlack, bottomSlack, slack: topSlack + bottomSlack };
   });
-  if (centring.slack > 120) {
-    expect(
-      centring.topSlack,
-      `content should not sit glued to the top of main on ${route} (top slack ${centring.topSlack}, bottom slack ${centring.bottomSlack})`,
-    ).toBeGreaterThan(40);
-    expect(
-      Math.abs(centring.topSlack - centring.bottomSlack),
-      `slack should be split evenly on ${route} (top ${centring.topSlack}, bottom ${centring.bottomSlack})`,
-    ).toBeLessThanOrEqual(48);
-  }
+  // UI pass: page titles are top-aligned so the heading does not jump
+  // between tabs; the slim app footer makes the slack below harmless.
+  expect(centring.topSlack, `page title must sit at the top of main on ${route}`).toBeLessThanOrEqual(4);
   expectClean(c);
 }
 

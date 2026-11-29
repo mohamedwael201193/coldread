@@ -91,10 +91,18 @@ export function Jobs() {
               <h2><Link to={`/job/${j.jobId}`}>{j.title}</Link></h2>
               <p className="cr-mono">{j.label} · {j.state} · {`panel: ${j.k} of ${j.n}`} · cap {j.maxShortlist}</p>
               {j.label === 'LAB' ? (
-                <p>{j.applicationCount} on-chain application{j.applicationCount === 1 ? '' : 's'} · {local === 1 ? '1 local application' : `${local} local applications`} (LAB, not on chain yet) · {j.activeCount} active · fee: {j.fee}</p>
+                <ul className="cr-chips">
+                  <li><b>{j.applicationCount}</b> on-chain application{j.applicationCount === 1 ? '' : 's'}</li>
+                  <li><b>{local}</b> local application{local === 1 ? '' : 's'} <span className="cr-chips__note">(LAB, not on chain yet)</span></li>
+                  <li><b>{j.activeCount}</b> active</li>
+                </ul>
               ) : (
-                <p>{j.applicationCount} applications · {j.activeCount} active · fee: {j.fee}</p>
+                <ul className="cr-chips">
+                  <li><b>{j.applicationCount}</b> applications</li>
+                  <li><b>{j.activeCount}</b> active</li>
+                </ul>
               )}
+              <p className="cr-jobcard__fee">Fee: {j.fee}</p>
             </div>
             <div className="cr-jobcard__end">
               <Tag kind={live ? 'LIVE' : j.label === 'LAB' ? 'LAB' : 'SNAPSHOT'} />

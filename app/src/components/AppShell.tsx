@@ -6,7 +6,7 @@
 // both in the DOM, so every data-testid appears once.
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Footer } from './Footer';
+import { AppFooter } from './Footer';
 import { SNAPSHOT } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
 
@@ -122,7 +122,7 @@ export function AppShell() {
         fixed tab bar from covering it. */}
       <div className="cr-content">
         <main className="cr-main" id="main"><Outlet /></main>
-        <Footer block={blk.block} live={blk.live} />
+        <AppFooter block={blk.block} live={blk.live} />
       </div>
     </div>
   );
