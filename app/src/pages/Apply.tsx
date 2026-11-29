@@ -204,6 +204,7 @@ export function Apply() {
       <h1 className="cr-h1--sm">Apply cold</h1>
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
+        You apply without a wallet so nobody can link you.
         This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
