@@ -54,6 +54,7 @@ const EAGER = [
   'lib/liveBlock.ts',
   'lib/localApps.ts',
   'lib/nativeTx.ts',
+  'lib/progress.ts',
   'lib/store.ts',
 ];
 

@@ -402,6 +402,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-jobcard__end { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none; }
 .cr-start { border: 1px solid var(--cr-line); background: var(--cr-surface); border-radius: 12px; padding: 28px; margin: 24px 0; }
 .cr-start__k { font-size: 12px; letter-spacing: 0.08em; color: var(--cr-accent); font-weight: 700; }
+.cr-start__done { display: block; color: var(--cr-accent); font-weight: 700; font-size: 13px; margin: -2px 0 8px; }
 .cr-start h2 { font-size: 26px; margin: 8px 0 20px; }
 .cr-start__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .cr-start__step { background: var(--cr-bg); border: 1px solid var(--cr-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; }

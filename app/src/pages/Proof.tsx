@@ -5,12 +5,16 @@
 // Proof index (/proof): the real list of proofs. The bare route used to
 // fall through to the landing page (no /proof route existed, only
 // /proof/:id) — a judge opening /proof saw the landing, not proof.
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LAB_JOB, SNAPSHOT, normalizeJobId } from '../lib/ledger';
+import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 
 export function ProofIndex() {
+  // START HERE step 2: opening a proof page is the step.
+  useEffect(() => { markStartStep('proof'); }, []);
   return (
     <div className="cr-page" data-testid="proof-index">
       <BackLink to="/jobs">Jobs</BackLink>
@@ -44,6 +48,8 @@ export function ProofIndex() {
 
 export function Proof() {
   const { id } = useParams();
+  // START HERE step 2: opening a proof page is the step.
+  useEffect(() => { markStartStep('proof'); }, []);
   const isLab = normalizeJobId(id) === 'lab-1';
   if (!isLab) {
     return (

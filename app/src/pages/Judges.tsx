@@ -1,8 +1,10 @@
 // /judges — requirements table, claim-to-tx table, reverify output,
 // independence evidence, threat model link, label legend, relayer status.
 // Every row is honest about what exists and what does not yet.
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { SNAPSHOT } from '../lib/ledger';
+import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 
@@ -32,6 +34,8 @@ const CLAIMS: [string, string, string][] = [
 ];
 
 export function Judges() {
+  // START HERE step 3: opening the judges page is the step.
+  useEffect(() => { markStartStep('judges'); }, []);
   return (
     <div className="cr-page" data-testid="judges-page">
       <h1 className="cr-h1--sm">For judges</h1>
