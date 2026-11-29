@@ -1,13 +1,13 @@
 // Public job page: description, rubric, fee wording exactly as in meta.fee,
 // panel with registration and independence signals, deadlines, state, Apply button.
 import { Link, useParams } from 'react-router-dom';
-import { LAB_JOB, SNAPSHOT, feeLine } from '../lib/ledger';
+import { LAB_JOB, SNAPSHOT, feeLine, normalizeJobId } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
 
 export function JobDetail() {
   const { id } = useParams();
-  const isLab = id === 'lab-1';
+  const isLab = normalizeJobId(id) === 'lab-1';
   if (!isLab) {
     return (
       <div className="cr-page" data-testid="job-page">

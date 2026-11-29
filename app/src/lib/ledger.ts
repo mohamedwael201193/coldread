@@ -55,6 +55,17 @@ export const LAB_JOB = labJob as {
 
 export const snapshotLabel = (s: Snapshot) => `Recorded snapshot · ${s.capturedAt}`;
 
+// Deep-link ids: a zero-padded job id (lab-01) is the same job as lab-1,
+// and ids are case-insensitive. Normalise before comparing against known
+// job ids so /job/lab-01, /jobs/lab-01, /lab/lab-01 and /proof/lab-01 all
+// resolve to the LAB job. Anything else passes through unchanged, so an
+// unknown id still 404s (or shows its honest unknown state) instead of
+// silently matching the wrong job.
+export function normalizeJobId(id: string | undefined): string {
+  const raw = (id ?? '').trim().toLowerCase();
+  return raw.replace(/-0+(\d+)$/, '-$1');
+}
+
 // Block number rule (parent Round 2, finding 9): a live block below the
 // recorded snapshot is a stale/lagging node, never a rewind — a live number
 // must never move backwards. Show the live value only when it is at or
