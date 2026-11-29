@@ -454,8 +454,20 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-nav__links, .cr-nav__net { display: none; }
   .cr-nav .cr-btn--sm { display: none; }
   .cr-nav__menu { display: flex; }
-  .cr-hero { padding-top: 96px; }
-  .cr-hero-panel { padding: 16px 16px 12px; }
+  /* Mobile hero: the envelope sat ~10px below the fold (hero 1714px at
+   * 390x844; the copy stack alone filled the first screen). Tighten the
+   * copy stack so the envelope's top ~150px is visible on first paint.
+   * Desktop hero untouched — every rule here is inside max-width: 900px. */
+  .cr-hero { padding-top: 72px; }
+  .cr-display { font-size: clamp(40px, 10vw, 54px); }
+  .cr-hero__copy .cr-kicker { margin-bottom: 12px; }
+  .cr-hero__deck { margin-top: 12px; font-size: 18px; }
+  .cr-hero .cr-lead { font-size: 16px; line-height: 1.55; }
+  .cr-hero__ctas { margin-top: 16px; }
+  .cr-hero__grid { gap: 24px; }
+  .cr-hero-panel { padding: 12px 12px 10px; }
+  .cr-hero-panel__title { font-size: 19px; }
+  .cr-envelope { max-width: 300px; margin-inline: auto; }
   .cr-hero__grid, .cr-shatter__grid, .cr-checks__grid, .cr-jobgrid { grid-template-columns: 1fr; }
   .cr-ledger__row { grid-template-columns: 48px 1fr; }
   .cr-ledger__art { grid-column: 2; padding-top: 0; }
