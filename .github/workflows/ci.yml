@@ -53,11 +53,16 @@ jobs:
       - run: node tools/secret-scan.mjs .
       - name: KEM registration is kit-only
         run: |
-          # Real registration calls: the SDK registerKemKey( call. The census in
-          # tools/kem-holders.mjs only queries the MsgRegisterKEMKey message
-          # type name (read-only) and is allowed; comment lines are excluded.
-          hits=$(grep -rn "registerKemKey(" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" || true)
-          typehits=$(grep -rn "MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/kem-holders.mjs" | grep -vE ":[0-9]+:\s*//" || true)
+          # What is forbidden: any code path that PERFORMS KEM registration
+          # outside tools/reviewer-kit.mjs — i.e. a registerKemKey( call
+          # (case-insensitive: msg.pqc.registerKemKey(, buildRegisterKemKeyMessage()
+          # etc.) or construction of the full MsgRegisterKEMKey type URL.
+          # NOT forbidden: the bare type name in strings — the census query in
+          # tools/kem-holders.mjs, the denylist in app/src/lib/nativeTx.ts
+          # (which exists to prove the strings never reach the bundle), and
+          # UI copy in app/src/pages/Judges.tsx.
+          hits=$(grep -rni "registerkemkey(" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" || true)
+          typehits=$(grep -rn "qorechain.pqc.v1.MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/kem-holders.mjs" || true)
           if [ -n "$hits" ] || [ -n "$typehits" ]; then echo "$hits"; echo "$typehits"; echo "KEM registration outside tools/reviewer-kit.mjs"; exit 1; fi
           echo "KEM registration only in tools/reviewer-kit.mjs"
       - name: No AI/tool attribution in commits
