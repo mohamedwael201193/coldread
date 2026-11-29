@@ -42,7 +42,8 @@ const utf8 = (s: string) => new TextEncoder().encode(s);
 export function Apply() {
   const { id } = useParams();
   const isLab = id === 'lab-1';
-  const job = LAB_JOB;
+  const isLive = !isLab && deployed && /^\d+$/.test(id ?? '');
+  const job = isLab ? LAB_JOB : { ...LAB_JOB, title: `On-chain job #${id}`, label: 'LIVE' };
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState({ adult: false, oneApp: false, read: false });
   const [master, setMaster] = useState<Uint8Array | null>(null);
@@ -64,6 +65,24 @@ export function Apply() {
   }>(null);
   const leakTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [leaks, setLeaks] = useState<LeakFinding[]>([]);
+
+  const [liveBlock, setLiveBlock] = useState('');
+  useEffect(() => {
+    if (!isLive) return;
+    let dead = false;
+    (async () => {
+      try {
+        const { nextJobId, readJob } = await import('../lib/chain');
+        const n = await nextJobId();
+        if (BigInt(id ?? '0') > n || BigInt(id ?? '0') === 0n) { if (!dead) setLiveBlock('No such job on chain.'); return; }
+        const { job: j } = await readJob(BigInt(id ?? '0'));
+        const jr = j as unknown as Record<string, unknown> & ArrayLike<unknown>;
+        const dl = Number(jr['applyDeadline'] ?? jr[8]);
+        if (dl && dl * 1000 < Date.now()) setLiveBlock('Applications for this job are closed (apply deadline passed).');
+      } catch { /* leave the form; the chain will refuse a bad apply */ }
+    })();
+    return () => { dead = true; };
+  }, [id, isLive]);
 
   const skillsPlain = useMemo(() => {
     if (!master) return '';
@@ -103,7 +122,7 @@ export function Apply() {
     setError('');
     setBusy('Sealing your work to the panel…');
     try {
-      const jobId = 1n; // LAB job id on chain once deployed; LAB receipts use 1.
+      const jobId = isLab ? 1n : BigInt(id ?? '0'); // LAB receipts use 1; LIVE uses the job id in the URL.
       const { secp, pqcSecret, K } = keyMaterial(master, jobId);
       const account = privateKeyToAccount(`0x${Buffer.from(secp).toString('hex')}` as Hex);
       const applicant = account.address;
@@ -136,7 +155,7 @@ export function Apply() {
           ['Job', `${job.title} (${job.label})`],
           ['Throwaway address', applicant],
           ['Application id', appId],
-          ['Skills envelope', `${skillsEnvelope.length.toLocaleString()} bytes, sealed to 3 reviewers, keys verified: yes (LAB demo keys)`],
+          ['Skills envelope', `${skillsEnvelope.length.toLocaleString()} bytes, sealed to 3 reviewers, keys verified: yes (${isLab ? 'LAB' : 'LIVE job, but the same public demo'} keys)`],
           ['Identity ciphertext', `${identityCt.length.toLocaleString()} bytes, AES-256-GCM under K only you hold`],
           ['What is public', 'hashes, sizes, throwaway address — no names'],
         ],
@@ -149,7 +168,28 @@ export function Apply() {
         await new Promise((r) => setTimeout(r, delayMin * 60_000));
       }
       let tx: string | undefined;
-      if (!isLab && deployed) {
+      if (isLive) {
+        const { deriveFromMaster, registerKey, keyStatus } = await import('../lib/recipient');
+        const acct = await deriveFromMaster(master);
+        const { COSMOS_REST } = await import('../lib/config');
+        const hasBalance = async () => {
+          const r = await fetch(`${COSMOS_REST}/cosmos/bank/v1beta1/balances/${acct.cosmos}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+          return !!r?.balances?.length;
+        };
+        if (!(await hasBalance())) {
+          setBusy('Funding the throwaway address (proof of work, then a 0.1 QOR drip)…');
+          const { fundThrowaway } = await import('../lib/api');
+          await fundThrowaway(jobId, applicant);
+          let landed = false;
+          for (let i = 0; i < 20 && !landed; i++) {
+            landed = await hasBalance();
+            if (!landed) await new Promise((res) => setTimeout(res, 3000));
+          }
+          if (!landed) throw new Error('Funding did not arrive. Try again in a minute.');
+        }
+        setBusy('Registering your signing key with proof of possession…');
+        const st = await keyStatus(acct.evm as Hex);
+        if (!st.registered) await registerKey(acct);
         setBusy('Submitting through the relayer…');
         const { encodeFunctionData } = await import('viem');
         const { COLDREAD_ABI } = await import('../lib/contract');
@@ -187,7 +227,17 @@ export function Apply() {
     }
   };
 
-  if (!isLab) {
+  if (!isLab && isLive && liveBlock) {
+    return (
+      <div className="cr-page" data-testid="apply-page">
+        <BackLink to="/jobs">Jobs</BackLink>
+        <h1 className="cr-h1--sm">Apply — job {id}</h1>
+        <Banner kind="info">{liveBlock}</Banner>
+      </div>
+    );
+  }
+
+  if (!isLab && !isLive) {
     return (
       <div className="cr-page" data-testid="apply-page">
         <BackLink to="/jobs">Jobs</BackLink>
@@ -199,13 +249,13 @@ export function Apply() {
 
   return (
     <div className="cr-page" data-testid="apply-page">
-      <BackLink to={`/job/${id}`}>{job.title}</BackLink>
-      <p><Tag kind="LAB" /> <Tag kind="ILLUSTRATION" title="LAB demo: full local crypto, no chain transaction" /></p>
+      <BackLink to="/jobs">{job.title}</BackLink>
+      <p>{isLab ? <><Tag kind="LAB" /> <Tag kind="ILLUSTRATION" title="LAB demo: full local crypto, no chain transaction" /></> : <Tag kind="LIVE" />}</p>
       <h1 className="cr-h1--sm">Apply cold</h1>
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
         You apply without a wallet so nobody can link you.
-        This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.
+        {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. The skills part is sealed to the public LAB demo panel keys, not to a real panel.'}
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
       {busy && <Banner kind="info">{busy}</Banner>}
@@ -319,7 +369,7 @@ export function Apply() {
 
       {step === 5 && receipt && (
         <section className="cr-card" data-testid="apply-receipt">
-          <h2>Receipt <Tag kind="LAB" /></h2>
+          <h2>Receipt <Tag kind={isLab ? 'LAB' : 'LIVE'} /></h2>
           <dl className="cr-review__rows">
             <div><dt>Application id</dt><dd className="cr-mono">{receipt.appId}</dd></div>
             <div><dt>Throwaway address</dt><dd className="cr-mono">{receipt.applicant}</dd></div>
@@ -331,7 +381,7 @@ export function Apply() {
             {receipt.tx && <div><dt>Transaction</dt><dd className="cr-mono">{receipt.tx}</dd></div>}
           </dl>
           <p>Keep your 24 recovery words — they are the only way to release your name if you are shortlisted. This receipt is also saved under <strong>My applications</strong>.</p>
-          <a className="cr-btn cr-btn--ghost" href={`data:application/json,${encodeURIComponent(JSON.stringify({ ...receipt, label: 'LAB', jobId: id }, null, 2))}`} download={`coldread-receipt-${receipt.appId.slice(0, 10)}.json`}><span>Download receipt (JSON)</span></a>
+          <a className="cr-btn cr-btn--ghost" href={`data:application/json,${encodeURIComponent(JSON.stringify({ ...receipt, label: isLab ? 'LAB' : 'LIVE', jobId: id }, null, 2))}`} download={`coldread-receipt-${receipt.appId.slice(0, 10)}.json`}><span>Download receipt (JSON)</span></a>
         </section>
       )}
     </div>
