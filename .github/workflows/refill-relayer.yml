@@ -14,6 +14,7 @@ jobs:
       RELAYER_QOR1: ${{ vars.RELAYER_QOR1 }}
       FUNDER_QOR1: ${{ vars.FUNDER_QOR1 }}
       REFILL_SECRET: ${{ secrets.REFILL_SECRET }}
+      HAS_REFILL_CONFIG: ${{ secrets.REFILL_SECRET != '' && vars.RELAYER_QOR1 != '' && vars.FUNDER_QOR1 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,5 +23,10 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
-      - run: node scripts/refill.mjs
+      - name: Not configured notice
+        if: env.HAS_REFILL_CONFIG != 'true'
+        run: echo "::notice::Refill skipped, REFILL_SECRET, RELAYER_QOR1 or FUNDER_QOR1 is not configured in this repository. Nothing was run."
+      - name: Refill
+        if: env.HAS_REFILL_CONFIG == 'true'
+        run: node scripts/refill.mjs
         working-directory: api

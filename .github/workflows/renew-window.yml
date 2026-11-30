@@ -18,6 +18,7 @@ jobs:
       COLDREAD_EVM_RPC: https://evm-testnet.qore.host
       COLDREAD_REST: https://api-testnet.qore.host
       COLDREAD_RPC: https://rpc-testnet.qore.host
+      HAS_RELAYER_SECRET: ${{ secrets.RELAYER_SECRET_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,15 +27,21 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
+      - name: Not configured notice
+        if: env.HAS_RELAYER_SECRET != 'true'
+        run: echo "::notice::Renew window skipped, RELAYER_SECRET_JSON is not configured in this repository. Nothing was run."
       - name: Write relayer secret file
+        if: env.HAS_RELAYER_SECRET == 'true'
         run: |
           mkdir -p "$HOME/.secrets/coldread"
           printf '%s' '${{ secrets.RELAYER_SECRET_JSON }}' > "$HOME/.secrets/coldread/relayer.json"
           chmod 600 "$HOME/.secrets/coldread/relayer.json"
       - name: Renew window
+        if: env.HAS_RELAYER_SECRET == 'true'
         run: node scripts/renew-window.mjs ${{ inputs.force == true && '--force' || '' }}
         working-directory: api
       - name: Verify /api/health shows a live window
+        if: env.HAS_RELAYER_SECRET == 'true'
         run: |
           sleep 5
           curl -fsS "${{ vars.COLDREAD_API_URL }}/api/health" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const h=JSON.parse(d);if(!h.relayer||!h.relayer.window||!h.relayer.window.live){console.error('window not live after renewal',d);process.exit(1)}console.log('window live, remainingBlocks='+h.relayer.window.remainingBlocks)})"
