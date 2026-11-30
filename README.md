@@ -128,6 +128,8 @@ These are invariants in `contracts/test/Coldread.invariant.t.sol`, checked after
 
 Around those invariants, the contract has no owner, no proxy, no pause, no upgrade path and no value handling. It cannot be pointed at a new implementation, and it cannot hold funds. Authorisation never uses `msg.sender`: the relayer's identity is irrelevant, and a stolen relayer key still cannot sign a shortlist.
 
+**Audit:** an AI contract audit of the deployed contract scored 82/100 (MEDIUM, no critical issues); the report is in [`docs/audit/`](docs/audit/) and every finding is mapped to the code and tests in [`docs/AUDIT.md`](docs/AUDIT.md).
+
 ## Evidence
 
 Everything below is on Diana, or in this repository, and every on-chain row links to the transaction.
