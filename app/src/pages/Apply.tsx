@@ -323,7 +323,7 @@ export function Apply() {
           <h2>Funding and key registration</h2>
           <ul className="cr-checklist">
             <li><span>Throwaway key made in this browser</span> — done</li>
-            <li><span>Funding (0.1 QOR drip) and ML-DSA key registration with proof of possession</span> — <Tag kind="LAB" /> skipped in LAB mode: no chain, no funds move. On a live job this step funds the throwaway account and registers its key, then reads it back.</li>
+            <li><span>Funding (0.1 QOR drip) and ML-DSA key registration with proof of possession</span> — {isLive ? <><Tag kind="LIVE" /> on this job the step funds the throwaway account with a 0.1 QOR testnet drip, registers its ML-DSA-87 key with proof of possession and reads it back.</> : <><Tag kind="LAB" /> skipped in LAB mode: no chain, no funds move. On a live job this step funds the throwaway account and registers its key, then reads it back.</>}</li>
             <li><span>{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes'}</span>{isLive ? '' : ' — LAB demo keys (public BIP-39 test mnemonic)'}</li>
           </ul>
           <button className="cr-btn cr-btn--primary" onClick={() => setStep(3)} disabled={isLive && keysInfo.kind === 'error'}><span>Write my application</span></button>
@@ -378,7 +378,7 @@ export function Apply() {
           <h2>What will be public</h2>
           <dl className="cr-review__rows">
             <div><dt>Throwaway address</dt><dd className="cr-mono">{master ? privateKeyToAccount(`0x${Buffer.from(keyMaterial(master, 1n).secp).toString('hex')}` as Hex).address : '—'}</dd></div>
-            <div><dt>Skills envelope</dt><dd>sealed to 3 reviewers · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
+            <div><dt>Skills envelope</dt><dd>{isLive && keysInfo.kind === 'real' ? 'sealed to the 3 panel members (REAL keys, verified against the chain pins)' : 'sealed to 3 reviewers (LAB demo keys)'} · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Identity</dt><dd>locked ciphertext · {new TextEncoder().encode(JSON.stringify({ name, contact })).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Names</dt><dd>never public unless you release after the shortlist</dd></div>
           </dl>
