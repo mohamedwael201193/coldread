@@ -100,3 +100,27 @@ describe('Apply copy follows the verified key result', () => {
     expect(src).toContain("status: 'No fee set by the owner'");
   });
 });
+
+import { jobFields } from '../src/lib/liveRecipients';
+describe('jobFields reads a named viem object and a tuple', () => {
+  const mh = ('0x' + 'ab'.repeat(32)) as Hex;
+  it('named object', () => { expect(jobFields({ createdBlock: 11011843n, metaHash: mh })).toEqual({ createdBlock: 11011843n, metaHash: mh }); });
+  it('tuple', () => { const t: unknown[] = []; t[14] = 5n; t[12] = mh; expect(jobFields(t)).toEqual({ createdBlock: 5n, metaHash: mh }); });
+  it('throws when a field is missing, never returns undefined', () => {
+    expect(() => jobFields({ metaHash: mh })).toThrow(/creation block/);
+    expect(() => jobFields({ createdBlock: 1n })).toThrow(/metaHash/);
+    expect(() => jobFields(undefined)).toThrow();
+  });
+});
+
+import { cardMatchesPin } from '../src/lib/seal';
+import { createHash } from 'node:crypto';
+describe('card pin comparison', () => {
+  const bytes = new TextEncoder().encode('{"card":"example"}');
+  const bare = createHash('sha256').update(bytes).digest('hex');
+  it('accepts the bare hex sha256 that the job meta carries, with or without 0x', () => {
+    expect(cardMatchesPin(bytes, bare)).toBe(true);
+    expect(cardMatchesPin(bytes, '0x' + bare.toUpperCase())).toBe(true);
+  });
+  it('rejects any other hash', () => { expect(cardMatchesPin(bytes, '00'.repeat(32))).toBe(false); });
+});

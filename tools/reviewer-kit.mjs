@@ -209,7 +209,7 @@ async function cmdRegisterKem(args) {
 async function cmdCard(args) {
   const secret = loadSecret(args);
   const { account, seal } = await deriveAll(secret.mnemonic);
-  const classicalKey = classicalKeyFromPrivate(hexToBytes(account.privateKey));
+  const classicalKey = classicalKeyFromPrivate(hexToBytes(account.privateKey), "eth_secp256k1");
   const card = signRecipientCard({
     chainId: CHAIN_ID,
     address: account.cosmos,

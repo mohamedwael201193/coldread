@@ -72,13 +72,23 @@ export async function resolveRecipients(
   return out;
 }
 
+/** viem returns getJob as a NAMED object; older callers index by position. Accept both, never guess. */
+export function jobFields(job: unknown): { createdBlock: bigint; metaHash: Hex } {
+  const j = job as Record<string | number, unknown>;
+  const createdBlock = (j?.createdBlock ?? j?.[14]) as bigint | undefined;
+  const metaHash = (j?.metaHash ?? j?.[12]) as Hex | undefined;
+  if (typeof createdBlock !== 'bigint') throw new Error('The job creation block could not be read from the chain. Refusing to seal.');
+  if (typeof metaHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(metaHash)) throw new Error('The job metaHash could not be read from the chain. Refusing to seal.');
+  return { createdBlock, metaHash };
+}
+
 /** Network side: read the job, its meta and the pins from the chain. Returns null for a LAB smoke job. */
 export async function loadLiveRecipients(jobId: bigint): Promise<SealRecipient[] | null> {
   const [{ readJob, pub }, { fetchCard, verifyCard, fetchPqPublicKey }, { contractAddress }, { COLDREAD_ABI }] = await Promise.all([
     import('./chain'), import('./seal'), import('./config'), import('./contract'),
   ]);
   const { job, panel } = await readJob(jobId);
-  const createdBlock = job[14] as bigint;
+  const { createdBlock, metaHash } = jobFields(job);
   const logs = await pub.getLogs({
     address: contractAddress as Hex,
     event: COLDREAD_ABI.find((x: { type: string; name?: string }) => x.type === 'event' && x.name === 'JobCreated') as never,
@@ -87,7 +97,7 @@ export async function loadLiveRecipients(jobId: bigint): Promise<SealRecipient[]
     toBlock: createdBlock,
   });
   const addrs = [...(panel[0] as readonly string[])];
-  const meta = classifyMeta((logs[0] as unknown as { args?: { meta?: Hex } } | undefined)?.args?.meta, job[12] as Hex, addrs);
+  const meta = classifyMeta((logs[0] as unknown as { args?: { meta?: Hex } } | undefined)?.args?.meta, metaHash, addrs);
   if (!meta) return null;
   return resolveRecipients(
     { meta, panel: addrs, panelKemHash: [...(panel[2] as readonly Hex[])], panelPkHash: [...(panel[1] as readonly Hex[])] },

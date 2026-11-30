@@ -104,14 +104,17 @@ export const inspectEnvelope = (envelope: Uint8Array) => {
 
 // ---- Recipient cards ----
 
+/** The meta pins a bare 64-hex sha256; viem's sha256() returns 0x-prefixed hex. Compare them without the prefix. */
+export const cardMatchesPin = (bytes: Uint8Array, pin: string): boolean =>
+  sha256(bytes).slice(2).toLowerCase() === pin.replace(/^0x/i, '').toLowerCase();
+
 /** Fetch a recipient card JSON and check its sha256 against the pinned hash from meta. */
 export async function fetchCard(address: string, expectedSha256: string): Promise<RecipientCard> {
   const url = `/cards/${address.toLowerCase()}.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Recipient card for ${address} is missing (HTTP ${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  const digest = sha256(bytes);
-  if (digest.toLowerCase() !== expectedSha256.toLowerCase()) {
+  if (!cardMatchesPin(bytes, expectedSha256)) {
     throw new Error(`Recipient card for ${address} does not match the hash pinned in the job meta. Refusing to seal.`);
   }
   return JSON.parse(new TextDecoder().decode(bytes)) as RecipientCard;
