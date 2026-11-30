@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-29, run finished 01:50:29 UTC
 - **Chain:** Diana testnet, EVM chain id 9800, RPC `https://evm-testnet.qore.host`
-- **Blocks during the run:** `0xa6f98c`–`0xa6f9b5` (10,943,372–10,943,413)
+- **Blocks during the run:** `0xa6f98c`–`0xa6f9b5` (10,942,860–10,942,901)
 - **Suite:** `contracts/test-live/LiveDiana.t.sol`, run with
   `FOUNDRY_PROFILE=live forge test` — **5 passed, 0 failed** (23.4 s)
 - **Method:** real `eth_call` via `contracts/script/ffi/live-call.mjs`
