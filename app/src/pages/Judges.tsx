@@ -43,7 +43,7 @@ function claimRows(st: LiveStats | undefined): [string, string, string][] {
   return [
     ['Contract deployed; bytecode matches build; literals 0a01/0a02', 'deployments/diana.json + deploy.mjs --check', deployed ? `Live: deployed at ${contractAddress}` : 'Not deployed'],
     ['Job created with a fixed cap and pinned, distinct panel keys', 'createJob tx, job id', jobs.length ? `Live: job${jobs.length === 1 ? '' : 's'} ${ids} on chain` : none],
-    ['Panel and employer registered ML-KEM-1024 keys with the kit, outside any web page', 'KEM registration txs + REST read-back', jobs.length ? 'Live: enforced by createJob (a job exists only if the keys were registered)' : none],
+    ['Panel and employer registered ML-KEM-1024 keys with the kit, outside any web page', 'KEM registration txs + REST read-back', jobs.length ? 'Live: createJob enforces registered ML-DSA-87 keys for the employer and panel. For ML-KEM it only requires non-zero, distinct pinned hashes. Jobs 1 and 2 pin label hashes (no KEM key registered); a real-keys job pins sha256 of the registered ML-KEM key' : none],
     ['N applicants applied from throwaway PoP accounts', 'N apply txs', st && st.applications > 0 ? `Live: ${st.applications} application${st.applications === 1 ? '' : 's'} on chain (see /proof). These include applications sent by the team while testing; none is counted as an outside applicant.` : none],
     ['Scoring was blind: all commits precede every reveal', 'commit + reveal txs and blocks', st && st.commits > 0 ? `Live: ${st.commits} score commit${st.commits === 1 ? '' : 's'}, ${st.reveals} reveal${st.reveals === 1 ? '' : 's'}` : 'Not yet on chain: no score commit has been made'],
     ['Shortlist committed with k-of-n ML-DSA-87 signatures', 'commit tx, block B', st && st.committedJobs > 0 ? `Live: ${st.committedJobs} job${st.committedJobs === 1 ? '' : 's'} committed` : 'Not yet on chain: no shortlist has been committed'],
@@ -125,13 +125,14 @@ export function Judges() {
         may run another relayer (tools/relay.mjs).
       </p>
 
-      <h2>Live jobs 1 and 2 are LAB smoke jobs</h2>
+      <h2>Jobs 1 and 2 are smoke jobs with demo keys</h2>
       <p data-testid="judges-lab-keys-caveat">
-        Jobs 1 and 2 were created to prove the contract works. Their panel and employer ML-KEM keys are the public LAB
-        demo keys, and the pinned key hashes on those two jobs are hashes of labels, not hashes of real registered key
-        material. Anyone can decrypt the skills part of an application sealed to them. They show that the contract, the
-        signatures and the flow work; they do not show private sealing. A job with real, team-held keys is the one to
-        judge for sealing (see the Jobs page when it exists). The QCAI report is triaged finding by finding in{' '}
+        Job 1 is the LAB smoke job and job 2 is the demo job (its on-chain meta label is DEMO). Both were created to
+        prove the contract works, and both use label-hash pins: the KEM hashes pinned on them are hashes of label
+        strings, not of registered ML-KEM keys. Applications on them are sealed to the public LAB demo keys (a public
+        BIP-39 test mnemonic), so anyone can decrypt the skills part. They show that the contract, the signatures and
+        the flow work; they do not show private sealing. A job with real, team-held keys is the one to judge for
+        sealing (see the Jobs page when such a job exists). The QCAI report is triaged finding by finding in{' '}
         <a href="https://github.com/mohamedwael201193/coldread/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>.
       </p>
 

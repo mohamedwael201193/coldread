@@ -437,11 +437,11 @@ test.describe('apply states', () => {
 test.describe('reviewer states', () => {
   // These tests apply first (full seal + sign), then run the reviewer flow.
   test.setTimeout(300_000);
-  test('empty state: no LAB applications yet, with a working link to apply', async ({ page }) => {
+  test('empty state: no LAB demo applications in this browser yet, with a working link to apply', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/reviewer');
     await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
-    await expect(page.getByText('No LAB applications yet.')).toBeVisible();
+    await expect(page.getByText('No LAB demo applications in this browser yet.', { exact: false })).toBeVisible();
     await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
@@ -560,7 +560,7 @@ test.describe('proof, judges, lab, me', () => {
   test('me empty state: no applications yet, with a working link to apply', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/me');
-    await expect(page.getByText('No applications in this browser yet.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No applications in this browser yet' })).toBeVisible();
     await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
