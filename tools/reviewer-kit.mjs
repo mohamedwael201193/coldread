@@ -20,9 +20,10 @@ import { keccak256, hexToBytes } from "viem";
 import { mldsa } from "@qorechain/pqc";
 import {
   deriveUnifiedAccount, fetchKemKey,
-  TxClient, directSignerFromPrivateKey, ensurePqcRegistered, generatePqcKeypair,
+  EthNativeSigner, getNetwork, signProofOfPossession, buildRegisterPqcKeyMsg,
   msg, fetchPqcStatus,
 } from "@qorechain/sdk";
+import { StargateClient } from "@cosmjs/stargate";
 import { signRecipientCard, deriveSealKeys } from "@qorechain/qoreseal";
 import { fetchMlkemPublicKey } from "@qorechain/qoreseal/network";
 import { classicalKeyFromPrivate } from "@qorechain/qoresign";
@@ -130,37 +131,57 @@ async function cmdStatus(args) {
   }, null, 2));
 }
 
-async function txClientFor(secret) {
+// Transactions are signed by the UNIFIED account (the same cosmos address the EVM
+// address maps to). The plain directSigner hash160 address is a different, empty
+// account, so signing with it fails with "account does not exist".
+async function nativeTx(secret, messages, mode, { gas = "600000", fee = "100000" } = {}) {
   const { account } = await deriveAll(secret.mnemonic);
-  const pqcKeypair = { publicKey: account.pqc.publicKey, secretKey: account.pqc.secretKey };
-  const signer = await directSignerFromPrivateKey(hexToBytes(account.privateKey), "qor");
-  const tx = await TxClient.connect({ rpcEndpoint: COMET_RPC, signer, pqcKeypair, rest: REST_URL });
-  return { tx, account, pqcKeypair };
+  const net = getNetwork("testnet");
+  const r = await fetch(`${REST_URL}/cosmos/auth/v1beta1/accounts/${account.cosmos}`);
+  const j = r.ok ? await r.json() : {};
+  const a = j.account?.base_account ?? j.account ?? {};
+  if (!r.ok) throw new Error(`account ${account.cosmos} does not exist on chain: fund it first (testnet faucet) and retry`);
+  const signer = new EthNativeSigner(account, { signMode: mode, rest: REST_URL });
+  const c = await StargateClient.connect(COMET_RPC);
+  try {
+    const res = await signer.signAndBroadcast(c, {
+      chainId: net.chainId, accountNumber: BigInt(a.account_number ?? 0), sequence: BigInt(a.sequence ?? 0),
+      fee: { amount: [{ denom: "uqor", amount: fee }], gas }, messages,
+    });
+    if (res.code !== 0) throw new Error(`tx failed (code ${res.code}) ${res.rawLog ?? ""}`.slice(0, 300));
+    return res;
+  } finally { c.disconnect(); }
 }
 
 async function cmdRegisterPq(args) {
   const secret = loadSecret(args);
-  const { tx, account, pqcKeypair } = await txClientFor(secret);
+  const { account } = await deriveAll(secret.mnemonic);
   const before = await fetchPqcStatus({ rest: REST_URL, address: account.cosmos });
   if (before.registered && before.possessionProven) {
     log("register-pq", { status: "already-registered", cosmos: account.cosmos });
     return;
   }
-  const res = await ensurePqcRegistered(tx, { pqcKeypair });
-  log("register-pq", { status: "registered", result: bigJson(res).slice(0, 200) });
+  const net = getNetwork("testnet");
+  const pop = signProofOfPossession({ chainId: net.chainId, account: account.cosmos, keypair: account.pqc });
+  const message = buildRegisterPqcKeyMsg(account.cosmos, {
+    pqcKeypair: account.pqc,
+    ecdsaPubkey: Uint8Array.from(Buffer.from(account.publicKey.slice(2), "hex")),
+    proofOfPossession: pop,
+  });
+  const res = await nativeTx(secret, [message], "classical", { gas: "400000", fee: "60000" });
+  log("register-pq", { status: "registered", txHash: res.transactionHash });
 }
 
 async function cmdRegisterKem(args) {
   // THE ONLY KEM-registration path in the repo (CI-enforced by rg).
   const secret = loadSecret(args);
   const { account, seal } = await deriveAll(secret.mnemonic);
-  const { tx } = await txClientFor(secret);
   const existing = await fetchKemKey({ rest: REST_URL, address: account.cosmos }).catch(() => ({ found: false }));
   if (existing.found) {
     log("register-kem", { status: "already-registered", cosmos: account.cosmos });
   } else {
     const message = msg.pqc.registerKemKey({ sender: account.cosmos, algorithmId: 2, publicKey: seal.mlkemPublicKey });
-    const res = await tx.signAndBroadcast([message], { fee: "auto" });
+    const res = await nativeTx(secret, [message], "hybrid");
     log("register-kem", { status: "broadcast", txHash: res.transactionHash });
   }
   // Triple read-back, byte-compare.
@@ -173,7 +194,8 @@ async function cmdRegisterKem(args) {
   }).then((r) => r.json()).catch(() => null);
   const local = Buffer.from(seal.mlkemPublicKey);
   const restKey = viaRest.found && viaRest.key ? Buffer.from(viaRest.key.publicKey) : null;
-  const rpcKey = rpcRes?.result ? Buffer.from(rpcRes.result, "base64") : null;
+  const rpcHex = rpcRes?.result?.found ? rpcRes.result.public_key : null;
+  const rpcKey = typeof rpcHex === "string" && /^0x[0-9a-fA-F]+$/.test(rpcHex) ? Buffer.from(rpcHex.slice(2), "hex") : null;
   const match = {
     rest: restKey ? restKey.equals(local) : false,
     fetchMlkemPublicKey: Buffer.from(viaMlkem).equals(local),
@@ -197,8 +219,10 @@ async function cmdCard(args) {
   });
   const out = args.out ?? join(repo, "app", "public", "cards", `${account.cosmos}.json`);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(card, null, 2) + "\n");
-  const sha = createHash("sha256").update(JSON.stringify(card)).digest("hex");
+  // The pin is sha256 of the exact bytes served at /cards/<address>.json, so hash the file bytes.
+  const body = JSON.stringify(card, null, 2) + "\n";
+  writeFileSync(out, body);
+  const sha = createHash("sha256").update(body).digest("hex");
   console.log(JSON.stringify({ card: out, sha256: sha }, null, 2));
 }
 
