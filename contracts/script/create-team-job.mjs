@@ -1,9 +1,3 @@
-// Create one more on-chain job on the DEPLOYED Coldread contract with long
-// deadlines, so reviewers can try a live apply for the whole judging period.
-//   node script/create-job.mjs --apply-days 12 --review-days 14
-// Testnet only. Uses the lab deployer + the 3 lab panel accounts (already
-// funded and PQ-registered by deploy.mjs). Writes the job into
-// deployments/diana.json under `jobs`.
 import fs from "node:fs";
 import { encodeFunctionData, keccak256, toHex } from "viem";
 import { mldsa } from "@qorechain/pqc";

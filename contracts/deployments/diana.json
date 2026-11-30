@@ -82,7 +82,7 @@
     },
     {
       "jobId": 3,
-      "label": "TEAM TEST lifecycle",
+      "label": "TEAM TEST lifecycle (superseded: its pinned cards did not verify; job 4 replaces it)",
       "tx": "0xda8b6d9e3647a8712a693e48ae5db0f4fd191b86ca5781bfb8f1bd711b00ece2",
       "txUrl": "https://explore.qore.network/tx/0xda8b6d9e3647a8712a693e48ae5db0f4fd191b86ca5781bfb8f1bd711b00ece2",
       "blockNumber": "11011843",
