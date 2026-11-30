@@ -15,6 +15,7 @@ import indexJob from "./api/index/[jobId].js";
 import panelSig from "./api/panel/sig.js";
 import panelSigs from "./api/panel/sigs/[jobId].js";
 import rest from "./api/rest/[...path].js";
+import { startWindowKeeper } from "./src/windowKeeper.js";
 import { corsHeaders, nodeRequestToWebRequest, writeWebResponse } from "./src/http.js";
 
 type Handler = (req: Request) => Promise<Response>;
@@ -65,4 +66,5 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
 const port = Number(process.env.PORT ?? "3000");
 server.listen(port, () => {
   console.log(`coldread-api listening on ${port}`);
+  startWindowKeeper();
 });
