@@ -11,11 +11,11 @@
   while that team is over its daily deploy limit (100 per day, "Resource is
   limited — try again in 1 day"); it is refreshed when the limit resets, and
   until then the canonical URL above is the one to use.
-- **API:** https://coldread-api.vercel.app — **FIXED 2026-11-29 ~03:24 EET**:
-  `/api/health` answers HTTP 200 with a live block; every endpoint answers
-  with its correct status (see history). Root cause was the Vercel Node
-  launcher calling handlers as `listener(req, res)`, not with a web
-  Request — fixed with `dualHandler` in `api/src/http.ts`.
+- **API:** https://coldread-api.vercel.app — the proxy endpoints answer, but
+  on 2026-11-30 its `/api/health` reports `ok: false` with an empty `contract`
+  and `deployBlock: 0`: that Vercel project has no contract address
+  configured, so its health line is not evidence. The canonical API, and the
+  health link in the README, are the Render service below.
 - **API (Render):** https://coldread-api.onrender.com — **PAID 2026-11-29
   ~06:15 EET**: service `coldread-api` (`srv-dc5qcnec6qcc73a1ibl0`,
   Starter plan, $7/mo, never sleeps), deploy `dep-dc5qcnmc6qcc73a1icbg`

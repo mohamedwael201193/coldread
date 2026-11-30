@@ -145,14 +145,14 @@ Everything below is on Diana, or in this repository, and every on-chain row link
 
 | Item | Transaction | Block |
 | --- | --- | --- |
-| Deployer funded, 30 QOR | [`0932662B…233B`](https://explore.qore.network/tx/0932662B34E04D802A1F1E2A18C30EEF39D0DBA1B5110221BD03AC7FD3A6233B) | 10,981,854 |
-| Deployer PQ key registered, proof of possession | [`05F14759…324F`](https://explore.qore.network/tx/05F147594B793FB725633EBDB3C606BC056EFF9A4DE324BB82D7BAA1D10C324F) | 10,981,859 |
-| EVM window opened, hybrid signature | [`6F81C378…C981`](https://explore.qore.network/tx/6F81C378FD429F0C85AFE2ECB30E2A2641D3361A1125A6A5D245CC939147C981) | 10,981,862 |
+| Deployer funded, 30 QOR | `0932662B…233B` | 10,981,854 |
+| Deployer PQ key registered, proof of possession | `05F14759…324F` | 10,981,859 |
+| EVM window opened, hybrid signature | `6F81C378…C981` | 10,981,862 |
 | Contract deployed | [`0x92980a9f…f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) | 10,993,242 |
 | Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
 | Job #2 created, open to applications | [`0x0f01f5dd…48706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
 
-The three Cosmos-form hashes at the top of that table (`0932662B…`, `05F14759…`, `6F81C378…`) open in the explorer directly (click Testnet once in its header). The `0x` EVM hashes open on the app's check page, which reads the transaction from the chain RPC, because the explorer cannot render EVM transaction hashes.
+The three Cosmos-form hashes at the top of that table (`0932662B…`, `05F14759…`, `6F81C378…`) are printed as text, not as links: the explorer has no testnet deep link, so a /tx/<hash> link lands on its Mainnet tab with "Transaction not found". To read one, open https://explore.qore.network, click Testnet once in the header, and paste the hash. The `0x` EVM hashes open on the app's check page, which reads the transaction from the chain RPC, because the explorer cannot render EVM transaction hashes at all.
 
 Job #2 is open now: threshold 2 of 3, shortlist cap 3, minimum 6 applicants, application cap 200, apply until 11 Dec 2026 22:29 UTC, review until 13 Dec 2026 22:29 UTC. It uses the same LAB demo panel as job #1, whose keys are public, so skills applied to it are readable by anyone; identity stays sealed under the applicant's own key. It was created through the same signed path any employer uses, with the job document hash committed at creation.
 
@@ -182,7 +182,7 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 
 | Layer | Size | What it covers |
 | --- | --- | --- |
-| Unit, mock precompiles | 202 tests across 13 files | Every function and every custom error, per action |
+| Unit, mock precompiles | 201 tests across 12 files | Every function and every custom error, per action |
 | Fuzz | 8 tests | Shortlist subsets, signer sets, reveal orderings, timestamps, deadlines, envelope sizes |
 | Invariants | I1 to I13, 64 runs at depth 30 by default and 256 runs at depth 50 under the `ci` profile | The properties listed above, after every handler call |
 | Real crypto | 15 lifecycle tests and 2 fuzz tests, real ML-DSA-87 through FFI | Genuine keys and signatures, including 12 contract-level rejection cases |
