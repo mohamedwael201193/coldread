@@ -55,6 +55,10 @@ README; each entry states the impact and the plan.
 - **LAB KEM hashes are deterministic labels** (`keccak256("coldread-kem/<role>")`),
   not registered KEM keys (same pattern as the test fixtures). Real ML-KEM-1024
   registration (PR-08) is a separate step for the real job.
+- **Job 4's KEM pins are sha256 of the registered ML-KEM-1024 keys** and match
+  them today (reverify check 7, 4/4, 30 Nov 2026). Jobs 1 and 2 pin LAB labels,
+  `keccak256("coldread-kem/lab-panel-N")` and `keccak256("coldread-kem/lab-employer")`,
+  by design.
 - **Runtime size varies slightly between builds** (17,224 B in the Phase 2
   build, 17,244 B in the 2026-11-29 deploy-check build; cause not
   established). Both are well under the 24,576 B limit, and `deploy --check`

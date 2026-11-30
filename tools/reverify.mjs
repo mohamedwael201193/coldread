@@ -6,6 +6,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { keccak256, toHex } from "viem";
 import { mldsa } from "@qorechain/pqc";
 import { COLDREAD_ABI } from "./lib/abi.mjs";
@@ -107,7 +108,7 @@ function checkCiphertexts(ledger, jobId) {
 }
 
 // --- Check 6: shortlist recompute + default-rule ranking (offline) ---
-function checkShortlist(ledger, jobId) {
+export function checkShortlist(ledger, jobId) {
   let fails = 0;
   const notes = [];
   let matchesDefault = null;
@@ -124,13 +125,24 @@ function checkShortlist(ledger, jobId) {
       const totals = new Map();
       for (const r of job.scoreReveals ?? []) {
         const doc = JSON.parse(Buffer.from(r.doc.slice(2), "hex").toString("utf8"));
-        const scores = doc.scores ?? doc;
-        for (const [appId, v] of Object.entries(scores)) {
-          if (typeof v === "number") totals.set(appId, (totals.get(appId) ?? 0) + v);
+        // A revealed score doc is {v, jobId, memberIdx, label, doc:[{appId, scores:{q1,q2}, recused}]}.
+        // This used to read doc.scores ?? doc, i.e. the envelope, so it summed
+        // v/jobId/memberIdx as if they were applicant totals and the default-rule
+        // verdict was meaningless (reported "matches=no" for job 4, 30 Nov 2026).
+        const entries = Array.isArray(doc.doc) ? doc.doc : [];
+        for (const e of entries) {
+          if (!e || typeof e.appId !== "string" || !e.scores) continue;
+          if (e.recused === true) continue; // a recused member does not score this applicant
+          const sum = Object.values(e.scores).filter((v) => typeof v === "number").reduce((a, b) => a + b, 0);
+          totals.set(e.appId, (totals.get(e.appId) ?? 0) + sum);
         }
       }
       if (totals.size > 0) {
-        const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
+        // Sum descending, ties by the lower appId (case-insensitive: the ledger
+        // stores lowercase, a re-encoded copy may not).
+        const ranked = [...totals.entries()]
+          .sort((a, b) => b[1] - a[1] || (a[0].toLowerCase() < b[0].toLowerCase() ? -1 : a[0].toLowerCase() > b[0].toLowerCase() ? 1 : 0))
+          .map(([id]) => id);
         const expected = ranked.slice(0, job.shortlist.appIds.length);
         const actual = [...job.shortlist.appIds].sort();
         matchesDefault = JSON.stringify(expected.sort()) === JSON.stringify(actual);
@@ -283,10 +295,17 @@ async function main() {
           const { fetchKemKey } = await import("@qorechain/sdk");
           const kem = await fetchKemKey({ rest: REST_URL, address: addrs[i] });
           if (!kem.found || !kem.key) { fails++; continue; }
-          const hash = keccak256(`0x${Buffer.from(kem.key.publicKey).toString("hex")}`);
+          // The pin is sha256 over the registered ML-KEM key BYTES (1,568 B on
+          // Diana). This used keccak256, so every pin looked rotated; measured
+          // 2026-11-30 on job 4: sha256 matches the on-chain pin 4/4.
+          const hash = "0x" + createHash("sha256").update(Buffer.from(kem.key.publicKey)).digest("hex");
           checked++;
           if (hash.toLowerCase() !== pins[i].toLowerCase()) {
-            console.log(`WARN kem-pin rotated after job for ${addrs[i]}`);
+            // The pin was committed at job creation and the registry key now
+            // hashes to something else. This does NOT establish a rotation: the
+            // ledger records neither the key history nor the pin derivation, so
+            // say what is known and nothing more.
+            console.log(`WARN kem-pin-mismatch ${addrs[i]}: the pin committed with the job is not sha256 of the registry KEM key today (cause not recorded: a rotation or a different pin derivation)`);
           }
         } catch {
           fails++;

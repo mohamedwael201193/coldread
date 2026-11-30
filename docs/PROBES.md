@@ -15,7 +15,7 @@ without a source: live facts carry a date and a command/output reference.
 | PR-05 | Gas caps (apply / reveal 32 KB / commitShortlist k sigs) | PENDING | Measure on Diana after deploy; forge gas report locally first |
 | PR-06 | Block gas limit headroom | PENDING | Mock key registration alone is ~34M gas of SSTOREs in tests; real-chain limit measured after deploy |
 | PR-07 | QoreSeal | PENDING | Client-side; attack A16 is a script log + screenshot |
-| PR-08 | KEM registration | PENDING | LAB job uses deterministic `keccak256("coldread-kem/<role>")` hashes (same pattern as the test fixtures); real ML-KEM-1024 registration is a separate step for the real job |
+| PR-08 | KEM registration | DONE for job 4, 2026-11-30 | Job 4 (real keys) pins the registered ML-KEM-1024 keys: sha256 over each 1,568-byte registered key (`/qorechain/pqc/v1/kem_key/<qor1>`) equals the on-chain pin for 3 panel members and the employer, 4/4 (reverify check 7). Jobs 1 and 2 (LAB) pin deterministic `keccak256("coldread-kem/<role>")` labels and are labelled as such |
 | PR-09 | Relay lane logs | NOT BUILDER 1 | API/relayer builder |
 | PR-10 | Mined reverts (attack lab) | BLOCKED on PR-12 | All 22 attacks have unit tests proving the expected error; mined txs need a funded deployer |
 | PR-11 | Browser keys, PoP, drip | NOT BUILDER 1 | Frontend builder (browser) |
