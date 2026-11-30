@@ -27,13 +27,13 @@ export function LabDetail() {
       <h1 className="cr-h1--sm">Attack lab — {j.title}</h1>
       <p className="cr-lead--sm">
         The attack plan for the LAB demo job: 22 planned attacks, each with the revert the contract must
-        return. No row claims a mined transaction — the LAB job is pending, so every attack is planned,
-        not run.
+        return. No row claims a mined transaction — no attack has been run on chain yet, so every row is
+        planned.
       </p>
       <Banner kind="info">
-        The lab runs on this LAB job with shortened timings once the contract is deployed. Each attack
-        below states the revert the contract must return and its status. No row claims a mined tx until
-        the lab actually mines it.
+        The contract is deployed on the testnet. None of the 22 attacks has been mined yet, so every row below
+        is still planned. Each row states the revert the contract must return, and it will show a mined
+        transaction only after the lab actually mines it.
       </Banner>
       <LabAttacksTable />
       <p>

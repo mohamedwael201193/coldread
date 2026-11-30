@@ -106,7 +106,11 @@ export function Jobs() {
             </div>
             <div className="cr-jobcard__end">
               <Tag kind={j.label === 'LAB' ? 'LAB' : live ? 'LIVE' : 'SNAPSHOT'} />
-              <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/apply/${j.jobId}`}><span>Apply</span></Link>
+              {j.state === 'Expired' ? (
+                <span className="cr-chips__note" data-testid="job-closed">Closed: the apply deadline has passed</span>
+              ) : (
+                <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/apply/${j.jobId}`}><span>Apply</span></Link>
+              )}
             </div>
           </li>
           );
