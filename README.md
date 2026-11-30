@@ -264,6 +264,8 @@ node tools/reverify.mjs --job 2
 
 The verifier checks the deployment, recorded receipts, event replay, ciphertext integrity, signature and key pins, the shortlist rule, KEM pins, the never-revealed set, the multisig anchor, the claims table and the relayer status. It prints one `PASS`, `FAIL` or `SKIP` line per check and exits non-zero on any failure.
 
+The ledger carries the transactions themselves: 17 recorded rows, job 2's three applications, job 4's applications, score commits, score reveals, shortlist, acks and release, and job 5's create transaction, each with its hash, result status and target. Check 2 re-reads every receipt from the chain, so a recorded row that no longer matches the chain fails instead of being skipped.
+
 On the two demo jobs the panel and employer KEM pins are LAB labels (`keccak256("coldread-kem/<role>")`), not registered keys, so check 7 reports them as LAB label pins and does not count them as verified. Real KEM-key pinning is exercised only on a production job with a private panel.
 
 Panel members and employers run their own keys from the command line:
