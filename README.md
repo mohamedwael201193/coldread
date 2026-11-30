@@ -14,6 +14,7 @@
 | Deploy tx | [`0x92980a9f…f42d30`](https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |
 | Job #1, LAB demo | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
 | Job #2, open for applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
+| Live applications on job #2 | [`0xf9c1aed8…1ca194`](https://explore.qore.network/tx/0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194) · block 10,999,947 · [`0x94247b1a…03bb74`](https://explore.qore.network/tx/0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74) · block 11,000,877 · both `submitApplication`, status success, relayed through the scoped window; `getJob(2).applicationCount` read 2 |
 | Featured image | `app/public/og.png`, 1200 by 630 |
 | Video walkthrough, 3 minutes | slot reserved for the owner's recording, link pasted here before submission |
 
