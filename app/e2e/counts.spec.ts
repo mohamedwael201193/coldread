@@ -69,10 +69,10 @@ test.describe.serial('application counts', () => {
     await expect(start).toContainText('0 OF 3 DONE');
     const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job' });
     await expect(card).toContainText('0 on-chain applications');
-    await expect(card).toContainText('0 local applications (LAB, not on chain yet)');
+    await expect(card).toContainText('0 local applications (LAB, not on chain)');
 
     await page.goto('/');
-    await expect(page.getByTestId('hero-status')).toContainText('0 local applications (LAB, not on chain yet)');
+    await expect(page.getByTestId('hero-status')).toContainText('0 local applications (LAB, not on chain)');
     // The strip still says there are no LIVE applications — that stays true.
     await expect(page.getByTestId('live-strip')).toContainText('no live applications');
   });
@@ -89,11 +89,11 @@ test.describe.serial('application counts', () => {
     // counted separately and labelled LAB — never folded into the on-chain
     // number.
     await expect(card).toContainText('0 on-chain applications');
-    await expect(card).toContainText('1 local application (LAB, not on chain yet)');
+    await expect(card).toContainText('1 local application (LAB, not on chain)');
     await shot(page, 'counts-jobs-after-apply');
 
     await page.goto('/');
-    await expect(page.getByTestId('hero-status')).toContainText('1 local application (LAB, not on chain yet)');
+    await expect(page.getByTestId('hero-status')).toContainText('1 local application (LAB, not on chain)');
     await expect(page.getByTestId('live-strip')).toContainText('You have 1 local application sealed in this browser — LAB, not on chain yet');
     await shot(page, 'counts-home-after-apply');
 
