@@ -117,7 +117,7 @@ export function Jobs() {
         })}
       </ul>
       {jobs.length === 0 && (
-        <Banner kind="info">No jobs listed yet. The first job appears here once the contract is deployed and a job is created.</Banner>
+        <Banner kind="info">No jobs listed yet. The first job appears here once a job is created on the deployed contract.</Banner>
       )}
     </div>
   );

@@ -75,8 +75,8 @@ export function Release() {
           )}
           {app.status === 'Shortlisted' && !deployed && (
             <Banner kind="info">
-              Release is not available yet — the contract is not deployed, so no shortlist can be
-              committed on chain and no release can be submitted. Once the contract is deployed and
+              Release is not available in this build — no contract address is configured, so no shortlist can be
+              committed on chain and no release can be submitted. Once a contract is configured and
               this job’s shortlist is committed, this page submits the release: seal K to the panel
               plus the employer, sign it, send it through the relayer.
             </Banner>

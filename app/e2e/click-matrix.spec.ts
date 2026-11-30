@@ -429,7 +429,7 @@ test.describe('apply states', () => {
     const c = collectErrors(page);
     await page.goto('/apply/7');
     await expect(page.locator('h1')).toContainText('Apply — job 7');
-    await expect(page.getByText('Live jobs open once the contract is deployed.')).toBeVisible();
+    await expect(page.getByText('This job is not open for applications here.')).toBeVisible();
     expectClean(c);
   });
 });

@@ -245,7 +245,7 @@ export function Apply() {
       <div className="cr-page" data-testid="apply-page">
         <BackLink to="/jobs">Jobs</BackLink>
         <h1 className="cr-h1--sm">Apply — job {id}</h1>
-        <Banner kind="info">Live jobs open once the contract is deployed. Try the LAB demo job meanwhile.</Banner>
+        <Banner kind="info">This job is not open for applications here. Pick an open job from the Jobs page, or try the LAB demo job.</Banner>
       </div>
     );
   }
