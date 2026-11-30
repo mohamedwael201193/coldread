@@ -181,6 +181,15 @@ async function main() {
   const ledger = loadLedger(ledgerPath);
   const c = offline ? null : client();
 
+  // 0. The ledger must know the job. Without an entry every later check
+  // iterates zero jobs and passes vacuously, which reads as green while
+  // nothing about the job was verified (found 2026-11-30: --job 5 against a
+  // ledger that stopped at job 4 reported 5 passed, 0 failed).
+  if (args.job && jobsOf(ledger, args.job).length === 0) {
+    check("0", "FAIL", `no ledger entry for job ${args.job}: nothing about it was verified — add the job to ${ledgerPath}`);
+    process.exit(1);
+  }
+
   // 1. Deployment (network only)
   if (!offline) {
     if (!CONTRACT) {

@@ -273,7 +273,7 @@ export function Apply() {
       <h1 className="cr-h1--sm">Apply cold</h1>
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
-        You apply without a wallet so nobody can link you.
+        You apply without a wallet so nobody can link you.{' '}
         {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. ' + (keysInfo.kind === 'real' ? "The skills part is sealed to the 3 panel members' registered keys, verified against the chain pins." : keysInfo.kind === 'checking' ? 'Checking the panel keys on the chain.' : keysInfo.kind === 'error' ? 'The panel keys could not be verified, so applying is blocked.' : 'The skills part is sealed to the public LAB demo panel keys, not to a real panel.')}
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
@@ -284,7 +284,7 @@ export function Apply() {
           <h2>Before you apply — consent</h2>
           <ul className="cr-consent">
             <li><strong>What is public:</strong> your throwaway address, hashes of your sealed work and locked identity, sizes, and the fact that you applied. No names, ever, until you release.</li>
-            <li><strong>Who sees your work:</strong> the 3 panel reviewers, after the apply deadline. They never see your identity — it is locked under a key only you hold.</li>
+            <li><strong>Who sees your work:</strong> the 3 panel reviewers. They are asked to read applications only after the apply deadline, and that order is enforced by process, not by a cryptographic time lock: the sealed skills are theirs from the moment you apply. They never see your identity — it is locked under a key only you hold.</li>
             <li><strong>Who sees your identity:</strong> nobody, unless you are shortlisted AND you choose to release. Released keys go to the panel and the employer so they can flag a wrong key.</li>
             <li><strong>What the chain cannot see:</strong> the content of your work or identity, off-chain pressure, or who the reviewers really are.</li>
             <li><strong>Your backup:</strong> 24 recovery words. Lose them and your application can never be released — nobody can recover it for you.</li>
