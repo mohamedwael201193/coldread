@@ -183,7 +183,15 @@ async function main() {
           expected = dep.runtimeCodeKeccak ?? null;
         }
         const codeHash = code ? keccak256(code) : null;
-        const hasLiterals = code ? code.toLowerCase().includes("0000000000000000000000000000000000000a01") && code.toLowerCase().includes("0000000000000000000000000000000000000a02") : false;
+        // The PQC precompile addresses 0x...0a01 / 0x...0a02 appear in the
+        // runtime code in whatever form solc emitted: a minimal PUSH2
+        // (610a01) for address(0x0a01), or a 20-byte padded literal. Accept
+        // either; the old padded-only test could never pass on an optimised
+        // build whose address literals are pushed in two bytes.
+        const lower = code ? code.toLowerCase() : "";
+        const hasLiterals = ["0a01", "0a02"].every(
+          (s) => lower.includes(`61${s}`) || lower.includes(`000000000000000000000000000000000000${s}`),
+        );
         if (!code) check("1", "FAIL", "deployment: no code at COLDREAD_ADDRESS");
         else if (expected && codeHash !== expected) check("1", "FAIL", `deployment: code hash ${codeHash} != deployments/diana.json ${expected}`);
         else if (!hasLiterals) check("1", "FAIL", "deployment: runtime code lacks 0a01/0a02 literals");
@@ -254,12 +262,23 @@ async function main() {
 
   // 7. KEM pins (network only)
   if (!offline) {
+    // LAB jobs pin deterministic label hashes, not registered keys
+    // (docs/PROBES.md PR-08; contracts/script/create-job.mjs): the pin is
+    // keccak256("coldread-kem/<role>"). Such a pin can never resolve to an
+    // on-chain key, so it is counted as a LAB label, not a failure. A pin
+    // that is not a label and has no registered key still fails.
+    const LAB_ROLES = ["lab-panel-1", "lab-panel-2", "lab-panel-3", "lab-employer"];
+    const labPins = new Set(
+      LAB_ROLES.map((r) => keccak256(toHex(new TextEncoder().encode(`coldread-kem/${r}`))).toLowerCase()),
+    );
     let fails = 0;
     let checked = 0;
+    let labels = 0;
     for (const job of jobsOf(ledger, args.job)) {
       const addrs = [...job.panel, job.employer];
       const pins = [...job.panelKemHash, job.employerKemHash];
       for (let i = 0; i < addrs.length; i++) {
+        if (labPins.has(String(pins[i]).toLowerCase())) { labels++; continue; }
         try {
           const { fetchKemKey } = await import("@qorechain/sdk");
           const kem = await fetchKemKey({ rest: REST_URL, address: addrs[i] });
@@ -274,7 +293,7 @@ async function main() {
         }
       }
     }
-    check("7", fails ? "FAIL" : checked ? "PASS" : "SKIP", `KEM pins: ${checked} checked, ${fails} failure(s)`);
+    check("7", fails ? "FAIL" : checked ? "PASS" : "SKIP", `KEM pins: ${checked} checked, ${fails} failure(s)${labels ? `, ${labels} LAB label pin(s)` : ""}`);
   } else {
     check("7", "SKIP", "KEM pins: offline mode");
   }
