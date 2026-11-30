@@ -21,7 +21,7 @@ export function Employer() {
   const job = LAB_JOB;
   const [rows, setRows] = useState<CheckRow[] | null>(null);
   const [checking, setChecking] = useState(false);
-  const [title, setTitle] = useState('Edit plan for a 40-second demo film');
+  const [title, setTitle] = useState('LAB demo job — 40-second film');
   const [feeAmount, setFeeAmount] = useState('');
   const [payload, setPayload] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
