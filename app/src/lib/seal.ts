@@ -25,7 +25,7 @@ import {
 import { fetchKemKey, fetchMlkemPublicKey } from '@qorechain/qoreseal/network';
 import { sha256, type Hex } from 'viem';
 import { COSMOS_CHAIN_ID, COSMOS_REST } from './config';
-import { bytesToHex, hexToBytes } from './identity';
+import { bytesToHex } from './identity';
 
 export type { RecipientCard, SealKeyPair, SealMode, SealRecipient };
 
@@ -121,10 +121,18 @@ export async function fetchCard(address: string, expectedSha256: string): Promis
 export async function fetchPqPublicKey(address: string): Promise<Uint8Array> {
   const res = await fetch(`${COSMOS_REST}/qorechain/pqc/v1/account/${address}`);
   if (!res.ok) throw new Error(`PQ key lookup failed for ${address} (HTTP ${res.status}).`);
-  const j = (await res.json()) as { key?: { public_key?: string } };
-  const hex = j.key?.public_key ?? '';
-  if (!hex) throw new Error(`No ML-DSA-87 key registered for ${address}.`);
-  return hexToBytes(hex as Hex);
+  return parsePqAccount(await res.json(), address);
+}
+
+/** Parse the real REST shape: { found, account: { public_key (base64), possession_proven, ... } }. */
+export function parsePqAccount(j: unknown, address: string): Uint8Array {
+  const a = (j as { account?: { public_key?: string; possession_proven?: boolean } } | null)?.account;
+  if (!a?.public_key) throw new Error(`No ML-DSA-87 key registered for ${address}.`);
+  const bin = atob(a.public_key);
+  const key = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  if (key.length !== 2592) throw new Error(`The registered ML-DSA-87 key for ${address} is ${key.length} bytes, expected 2592.`);
+  if (a.possession_proven !== true) throw new Error(`The ML-DSA-87 key for ${address} has no proven possession.`);
+  return key;
 }
 
 /**

@@ -33,6 +33,21 @@ export function parseMeta(metaHex: Hex): JobMeta | null {
   }
 }
 
+/**
+ * Decide from the JobCreated log what a job seals to. Returns the verified meta for a real-keys job,
+ * null ONLY for a LAB job (log found, meta bytes hash to the on-chain metaHash, JSON parsed, no `cards` field at all).
+ * Anything else throws, so a missing log, an empty RPC answer, junk meta or partial cards never fall back to demo keys.
+ */
+export function classifyMeta(metaHex: Hex | undefined, metaHash: Hex, panel: readonly string[]): JobMeta | null {
+  if (!metaHex || metaHex === '0x') throw new Error('The job creation event could not be read from the chain. Refusing to seal.');
+  if (keccak256(metaHex).toLowerCase() !== metaHash.toLowerCase()) throw new Error('The job meta does not match the metaHash stored on chain. Refusing to seal.');
+  const meta = parseMeta(metaHex);
+  if (!meta) throw new Error('The job meta could not be parsed. Refusing to seal.');
+  if (!('cards' in meta)) return null;
+  if (!hasRealKeys(meta, panel)) throw new Error('The job meta pins cards for only part of the panel. Refusing to seal.');
+  return meta;
+}
+
 /** true when the meta pins real recipient cards for the whole panel. */
 export const hasRealKeys = (meta: JobMeta | null, panel: readonly string[]) =>
   !!meta?.cards && panel.every((p) => meta.cards!.some((c) => c.evm?.toLowerCase() === p.toLowerCase()));
@@ -71,11 +86,11 @@ export async function loadLiveRecipients(jobId: bigint): Promise<SealRecipient[]
     fromBlock: createdBlock,
     toBlock: createdBlock,
   });
-  const meta = parseMeta(((logs[0] as unknown as { args?: { meta?: Hex } })?.args?.meta ?? '0x') as Hex);
   const addrs = [...(panel[0] as readonly string[])];
-  if (!hasRealKeys(meta, addrs)) return null;
+  const meta = classifyMeta((logs[0] as unknown as { args?: { meta?: Hex } } | undefined)?.args?.meta, job[12] as Hex, addrs);
+  if (!meta) return null;
   return resolveRecipients(
-    { meta: meta!, panel: addrs, panelKemHash: [...(panel[2] as readonly Hex[])], panelPkHash: [...(panel[1] as readonly Hex[])] },
+    { meta, panel: addrs, panelKemHash: [...(panel[2] as readonly Hex[])], panelPkHash: [...(panel[1] as readonly Hex[])] },
     { fetchCard: fetchCard as RecipientDeps['fetchCard'], verifyCard: verifyCard as RecipientDeps['verifyCard'], fetchPqPublicKey },
   );
 }

@@ -43,3 +43,47 @@ describe('live recipients (real keys, fail closed)', () => {
     expect(parseMeta('0xzz' as Hex)).toBeNull();
   });
 });
+
+import { classifyMeta } from '../src/lib/liveRecipients';
+import { parsePqAccount } from '../src/lib/seal';
+import fixture from './fixtures-pq-account.json';
+
+const metaHex = (o: unknown) => ('0x' + Buffer.from(JSON.stringify(o)).toString('hex')) as Hex;
+
+describe('classifyMeta: only a real LAB job may fall back to demo keys', () => {
+  const lab = metaHex({ label: 'DEMO' });
+  it('LAB job (log found, hash ok, no cards field) returns null', () => {
+    expect(classifyMeta(lab, keccak256(lab), EVM)).toBeNull();
+  });
+  it('missing log or empty RPC answer throws', () => {
+    expect(() => classifyMeta(undefined, keccak256(lab), EVM)).toThrow(/could not be read/);
+    expect(() => classifyMeta('0x', keccak256(lab), EVM)).toThrow(/could not be read/);
+  });
+  it('meta that does not hash to the on-chain metaHash throws', () => {
+    expect(() => classifyMeta(lab, keccak256(metaHex({ other: 1 })), EVM)).toThrow(/metaHash/);
+  });
+  it('unparseable meta throws', () => {
+    const junk = '0x7b7b7b' as Hex;
+    expect(() => classifyMeta(junk, keccak256(junk), EVM)).toThrow(/could not be parsed/);
+  });
+  it('partial cards throw, full cards return the meta', () => {
+    const part = metaHex(meta(meta().cards.slice(0, 2)));
+    expect(() => classifyMeta(part, keccak256(part), EVM)).toThrow(/only part of the panel/);
+    const full = metaHex(meta());
+    expect(classifyMeta(full, keccak256(full), EVM)?.cards).toHaveLength(3);
+  });
+});
+
+describe('parsePqAccount reads the real REST shape', () => {
+  it('base64 key, 2592 bytes, hashes to the on-chain pkHash of panel1', () => {
+    const k = parsePqAccount(fixture, 'qor1xxktkvyms67k9x32rkllf8xhygfsc5vlv3xkfk');
+    expect(k.length).toBe(2592);
+    expect(keccak256(k)).toBe('0xc5a5175f1806ac21e52281cb11793793a6765481c1319bdb4f2e90d687439783');
+  });
+  it('rejects missing key, wrong length, unproven possession, old shape', () => {
+    expect(() => parsePqAccount({ found: false }, 'x')).toThrow(/No ML-DSA/);
+    expect(() => parsePqAccount({ account: { public_key: 'AAAA', possession_proven: true } }, 'x')).toThrow(/expected 2592/);
+    expect(() => parsePqAccount({ account: { ...fixture.account, possession_proven: false } }, 'x')).toThrow(/proven possession/);
+    expect(() => parsePqAccount({ key: { public_key: '0x00' } }, 'x')).toThrow(/No ML-DSA/);
+  });
+});
