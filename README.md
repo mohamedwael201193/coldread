@@ -11,14 +11,16 @@
 | App | https://coldread-app-sepia.vercel.app |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) |
-| Deploy tx | [`0x92980a9f…f42d30`](https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |
-| Job #1, LAB demo | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
-| Job #2, open for applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
-| Live applications on job #2 | [`0xf9c1aed8…1ca194`](https://explore.qore.network/tx/0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194) · block 10,999,947 · [`0x94247b1a…03bb74`](https://explore.qore.network/tx/0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74) · block 11,000,877 · all three `submitApplication`, status success, relayed through the scoped window; [`0xb35020dd…80a456`](https://explore.qore.network/tx/0xb35020dddb336484c8ac893857679599867079d87ecd285c9f3a2e071680a456) · block 11,004,679 · a team test application · `getJob(2).applicationCount` read 3 |
-| Job #4, the evidence job | [`0xac9b5849…56da90`](https://explore.qore.network/tx/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90) · block 11,012,183 · four registered ML-KEM-1024 keys, 4/4 pins match the registry |
-| Job #5, the try-it job, open for real applications | [`0x66d4ee18…cbf255`](https://explore.qore.network/tx/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255) · block 11,017,985 · team-created with the same four registered keys, 4/4 pins match · apply until 17 Dec 2026 00:19 UTC · min 6 applicants, shortlist cap 3 |
+| Deploy tx | [`0x92980a9f…f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |
+| Job #1, LAB demo | [`0xacc305b8…aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
+| Job #2, open for applications | [`0x0f01f5dd…48706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
+| Live applications on job #2 | [`0xf9c1aed8…1ca194`](https://coldread-app-sepia.vercel.app/check/0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194) · block 10,999,947 · [`0x94247b1a…03bb74`](https://coldread-app-sepia.vercel.app/check/0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74) · block 11,000,877 · all three `submitApplication`, status success, relayed through the scoped window; [`0xb35020dd…80a456`](https://coldread-app-sepia.vercel.app/check/0xb35020dddb336484c8ac893857679599867079d87ecd285c9f3a2e071680a456) · block 11,004,679 · a team test application · `getJob(2).applicationCount` read 3 |
+| Job #4, the evidence job | [`0xac9b5849…56da90`](https://coldread-app-sepia.vercel.app/check/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90) · block 11,012,183 · four registered ML-KEM-1024 keys, 4/4 pins match the registry |
+| Job #5, the try-it job, open for real applications | [`0x66d4ee18…cbf255`](https://coldread-app-sepia.vercel.app/check/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255) · block 11,017,985 · team-created with the same four registered keys, 4/4 pins match · apply until 17 Dec 2026 00:19 UTC · min 6 applicants, shortlist cap 3 |
 | Featured image | `app/public/og.png`, 1200 by 630 |
 | Video walkthrough, 3 minutes | slot reserved for the owner's recording, link pasted here before submission |
+
+Every transaction link here goes to the app's own check page, which reads that transaction straight from the chain RPC (chain 9800). This explorer renders Cosmos transaction hashes only, so an EVM `0x` hash cannot be opened there. The contract address opens on the explorer's address page; it opens on Mainnet by default, so click Testnet once in the explorer header and it stays for that browser.
 
 Job 5 is the one to try: it is open to applications from outside people, and its apply window runs past judging. Job 4 is the evidence job, where the whole lifecycle was recorded; every transaction on job 4 is a labelled team test, not an outside participant. Both jobs pin four registered ML-KEM-1024 keys, and every pin is the sha256 of the registered key, 4/4 on each (`node tools/reverify.mjs --job 5`).
 
@@ -146,9 +148,11 @@ Everything below is on Diana, or in this repository, and every on-chain row link
 | Deployer funded, 30 QOR | [`0932662B…233B`](https://explore.qore.network/tx/0932662B34E04D802A1F1E2A18C30EEF39D0DBA1B5110221BD03AC7FD3A6233B) | 10,981,854 |
 | Deployer PQ key registered, proof of possession | [`05F14759…324F`](https://explore.qore.network/tx/05F147594B793FB725633EBDB3C606BC056EFF9A4DE324BB82D7BAA1D10C324F) | 10,981,859 |
 | EVM window opened, hybrid signature | [`6F81C378…C981`](https://explore.qore.network/tx/6F81C378FD429F0C85AFE2ECB30E2A2641D3361A1125A6A5D245CC939147C981) | 10,981,862 |
-| Contract deployed | [`0x92980a9f…f42d30`](https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) | 10,993,242 |
-| Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
-| Job #2 created, open to applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
+| Contract deployed | [`0x92980a9f…f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) | 10,993,242 |
+| Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
+| Job #2 created, open to applications | [`0x0f01f5dd…48706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
+
+The three Cosmos-form hashes at the top of that table (`0932662B…`, `05F14759…`, `6F81C378…`) open in the explorer directly (click Testnet once in its header). The `0x` EVM hashes open on the app's check page, which reads the transaction from the chain RPC, because the explorer cannot render EVM transaction hashes.
 
 Job #2 is open now: threshold 2 of 3, shortlist cap 3, minimum 6 applicants, application cap 200, apply until 11 Dec 2026 22:29 UTC, review until 13 Dec 2026 22:29 UTC. It uses the same LAB demo panel as job #1, whose keys are public, so skills applied to it are readable by anyone; identity stays sealed under the applicant's own key. It was created through the same signed path any employer uses, with the job document hash committed at creation.
 
@@ -162,7 +166,7 @@ The accounts behind those transactions:
 | Panel member 2 | `0x78744c58B522744561Bf418876Fe62a106b42f9d` |
 | Panel member 3 | `0x49F0E600036A9913793B197D070F41697AD6d415` |
 
-An earlier deployment, before the withdraw lock was added, is recorded at `0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e` ([tx](https://explore.qore.network/tx/0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d), block 10,981,864, 17,244 bytes). The current contract is the one with the lock, and it is the one the app points at.
+An earlier deployment, before the withdraw lock was added, is recorded at `0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e` ([tx](https://coldread-app-sepia.vercel.app/check/0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d), block 10,981,864, 17,244 bytes). The current contract is the one with the lock, and it is the one the app points at.
 
 ### Build and deployment
 

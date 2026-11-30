@@ -1,6 +1,6 @@
 // /check/:hash — one transaction, read from Diana on this visit.
 import { Link, useParams } from 'react-router-dom';
-import { EXPLORER, contractAddress, isEvmHash } from '../lib/config';
+import { addrUrl, contractAddress, isEvmHash } from '../lib/config';
 import { useTx } from '../lib/live';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
@@ -25,11 +25,31 @@ export function Check() {
             <li>Status: <b>{q.data.status ?? 'pending'}</b></li>
             {q.data.blockNumber !== undefined && <li>Block {q.data.blockNumber.toLocaleString('en-US')}</li>}
             <li>From <span className="cr-mono">{q.data.from}</span></li>
-            <li>To <span className="cr-mono">{q.data.to}</span>{q.data.toContract ? ` (the Coldread contract ${contractAddress})` : ''}</li>
+            <li>
+              To{' '}
+              {q.data.to ? (
+                <>
+                  <span className="cr-mono">{q.data.to}</span>
+                  {q.data.toContract ? ` (the Coldread contract ${contractAddress})` : ''}
+                </>
+              ) : (
+                'contract creation — this transaction deployed the contract'
+              )}
+            </li>
             {q.data.fn && <li>Function: <span className="cr-mono">{q.data.fn}</span></li>}
             {q.data.gasUsed !== undefined && <li>Gas used {q.data.gasUsed.toLocaleString('en-US')} · {q.data.logs} log{q.data.logs === 1 ? '' : 's'}</li>}
           </ul>
-          <p><a href={`${EXPLORER}/tx/${hash}`}>Open in the explorer</a> · <Link to="/jobs">Jobs</Link></p>
+          <p>
+            <a href={addrUrl(contractAddress)}>The Coldread contract on the explorer</a>{' '}
+            <span style={{ color: '#6b7280', fontSize: 13 }}>
+              (Mainnet by default; click Testnet once in the explorer header)
+            </span>{' '}
+            · <Link to="/jobs">Jobs</Link>
+          </p>
+          <p style={{ color: '#6b7280', fontSize: 13, lineHeight: 1.6 }}>
+            This explorer renders Cosmos transaction hashes only, so it cannot open an EVM hash like this one. The details
+            above are read straight from the chain RPC (chain 9800), on this visit.
+          </p>
         </section>
       )}
     </div>

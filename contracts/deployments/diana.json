@@ -12,7 +12,7 @@
   "contract": {
     "address": "0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133",
     "deployTx": "0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30",
-    "deployTxUrl": "https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30",
+    "deployTxUrl": "https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30",
     "blockNumber": "10993242",
     "gasUsedReceipt": "3790225",
     "constructorArgsAbiEncoded": "0x",
@@ -32,7 +32,7 @@
     "jobId": 1,
     "label": "LAB",
     "tx": "0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357",
-    "txUrl": "https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357",
+    "txUrl": "https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357",
     "blockNumber": "10993253",
     "employer": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
     "panel": [
@@ -47,7 +47,7 @@
     {
       "address": "0xff1b4e53d52b8bdd1a2538d9338efe53e7f2dc5e",
       "deployTx": "0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d",
-      "deployTxUrl": "https://explore.qore.network/tx/0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d",
+      "deployTxUrl": "https://coldread-app-sepia.vercel.app/check/0x2bc49dbd1bc903bc47c447a3b160e7c740e2976c7aa664425800119684c08a9d",
       "blockNumber": "10981864",
       "gasUsedReceipt": "3782010",
       "constructorArgsAbiEncoded": "0x",
@@ -69,7 +69,7 @@
       "jobId": 2,
       "label": "DEMO",
       "tx": "0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
-      "txUrl": "https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
+      "txUrl": "https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
       "blockNumber": "10993677",
       "employer": "0x1E65F11390e22Bb3DB929Bb151790C881699004a",
       "panel": [
@@ -84,7 +84,7 @@
       "jobId": 3,
       "label": "TEAM TEST lifecycle (superseded: its pinned cards did not verify; job 4 replaces it)",
       "tx": "0xda8b6d9e3647a8712a693e48ae5db0f4fd191b86ca5781bfb8f1bd711b00ece2",
-      "txUrl": "https://explore.qore.network/tx/0xda8b6d9e3647a8712a693e48ae5db0f4fd191b86ca5781bfb8f1bd711b00ece2",
+      "txUrl": "https://coldread-app-sepia.vercel.app/check/0xda8b6d9e3647a8712a693e48ae5db0f4fd191b86ca5781bfb8f1bd711b00ece2",
       "blockNumber": "11011843",
       "employer": "0x7Ed909798528B837DdC0B736C0B7F65Ee921163E",
       "panel": [
@@ -99,7 +99,7 @@
       "jobId": 4,
       "label": "TEAM TEST lifecycle",
       "tx": "0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90",
-      "txUrl": "https://explore.qore.network/tx/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90",
+      "txUrl": "https://coldread-app-sepia.vercel.app/check/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90",
       "blockNumber": "11012183",
       "employer": "0x7Ed909798528B837DdC0B736C0B7F65Ee921163E",
       "panel": [
@@ -114,7 +114,7 @@
       "jobId": 5,
       "label": "TEAM TEST try-it job - open for real applications",
       "tx": "0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255",
-      "txUrl": "https://explore.qore.network/tx/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255",
+      "txUrl": "https://coldread-app-sepia.vercel.app/check/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255",
       "blockNumber": "11017985",
       "employer": "0x7Ed909798528B837DdC0B736C0B7F65Ee921163E",
       "panel": [
