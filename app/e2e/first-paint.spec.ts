@@ -33,14 +33,21 @@ test.describe('first paint is honest (Round 5)', () => {
     await page.goto('/');
     await expect(page.getByTestId('hero')).toBeVisible();
     const hero = (await page.getByTestId('hero-status').innerText()).replace(/\s+/g, ' ');
-    expect(hero).toContain(`Diana block ${SNAP_BLOCK.toLocaleString('en-US')}`);
+    // Branch on which value the hero is showing BEFORE asserting the value.
+    // This test used to assert the snapshot block first, so on a networked
+    // browser (where the live read lands and the hero carries the live block)
+    // it failed on prod while passing in the offline VM.
     const heroLive = (await page.getByTestId('hero-status').locator('[data-testid="tag-live"]').count()) > 0;
     if (heroLive) {
-      // Live branch: the top-nav green dot may show — the live read landed.
+      // Live branch: the hero carries the live block, not the snapshot's, and
+      // the top-nav green dot may show because the live read landed.
+      expect(hero).toContain('Diana block');
+      expect(hero).not.toContain('snapshot');
       expect(await page.locator('.cr-nav__net .cr-dot').count()).toBe(1);
     } else {
-      // Snapshot branch (deterministic in this VM): the time is visible
-      // text, and there is no green dot anywhere in the top nav.
+      // Snapshot branch (deterministic in this VM): the snapshot's own block
+      // and time are visible text, and there is no green dot in the top nav.
+      expect(hero).toContain(`Diana block ${SNAP_BLOCK.toLocaleString('en-US')}`);
       expect(hero).toContain('snapshot');
       expect(hero).toContain(`recorded ${SNAP_TIME} UTC`);
       expect(await page.locator('.cr-nav__net .cr-dot').count()).toBe(0);
