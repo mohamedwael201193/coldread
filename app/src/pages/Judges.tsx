@@ -25,13 +25,13 @@ const REQUIREMENTS: [string, string][] = [
 function requirementStatus(i: number, st: LiveStats | undefined): string {
   const apps = st?.applications ?? 0;
   const jobs = st?.jobs.length ?? 0;
-  const live = st ? (apps > 0 ? `Live: ${apps} sealed application${apps === 1 ? '' : 's'} on chain` : jobs > 0 ? `Live: ${jobs} job${jobs === 1 ? '' : 's'} on chain, no application yet` : 'Not yet on chain') : 'Live read unavailable';
+  const live = st ? (apps > 0 ? `Live: ${apps} application${apps === 1 ? '' : 's'} on chain, sealed to the public LAB demo keys of jobs 1 and 2 (the skills part is NOT private)` : jobs > 0 ? `Live: ${jobs} job${jobs === 1 ? '' : 's'} on chain, no application yet` : 'Not yet on chain') : 'Live read unavailable';
   switch (i) {
     case 0: case 1: return `Code + tests. ${live}`;
     case 2: return 'Tested (vitest seal.test.ts)';
     case 3: return apps > 0 ? `Contract deployed. Live: ${apps} application signature${apps === 1 ? '' : 's'} verified by pqcVerify on chain` : 'Contract deployed. No ML-DSA-signed transaction on chain yet';
     case 4: case 5: return 'Code + tests; read live by the apply flow';
-    case 6: return jobs > 0 ? `Code + tests. Live: ${jobs} job${jobs === 1 ? '' : 's'} created with pinned keys` : 'Code + tests; no job on chain yet';
+    case 6: return jobs > 0 ? `Code + tests. Live: ${jobs} job${jobs === 1 ? '' : 's'} created. On jobs 1 and 2 the pinned hashes are hashes of LAB labels, not real key material (smoke jobs)` : 'Code + tests; no job on chain yet';
     default: return 'Tested (digests.test.ts, pqmessage.test.ts)';
   }
 }
@@ -51,7 +51,7 @@ function claimRows(st: LiveStats | undefined): [string, string, string][] {
     ['M applications never revealed', 'neverRevealable list, reverify check 8', 'Not yet on chain: needs a committed or expired job'],
     ['Attacks refused on chain', 'mined txs with decoded reverts', 'Not yet on chain: the attack lab is planned, none mined'],
     ['Coverage, fuzz, invariants, real-crypto layer, live conformance', 'COVERAGE.md, MUTATION.md, conformance doc', 'Recorded in the repository'],
-    ['QCAI audit', 'docs/audit/ (PDF) and docs/AUDIT.md', 'Recorded: 82/100, MEDIUM, no critical findings. Evidence for Tech only'],
+    ['QCAI audit', 'docs/audit/ (PDF) and docs/AUDIT.md', 'Recorded: 82/100, MEDIUM. The PDF lists one High and it says Ethereum; each finding is triaged in docs/AUDIT.md (false positive, real but harmless, or handled). Evidence for Tech only'],
   ];
 }
 
@@ -123,6 +123,16 @@ export function Judges() {
         )}
         The relayer can censor or delay, never forge: every action is ML-DSA-signed by its actor, and anyone
         may run another relayer (tools/relay.mjs).
+      </p>
+
+      <h2>Live jobs 1 and 2 are LAB smoke jobs</h2>
+      <p data-testid="judges-lab-keys-caveat">
+        Jobs 1 and 2 were created to prove the contract works. Their panel and employer ML-KEM keys are the public LAB
+        demo keys, and the pinned key hashes on those two jobs are hashes of labels, not hashes of real registered key
+        material. Anyone can decrypt the skills part of an application sealed to them. They show that the contract, the
+        signatures and the flow work; they do not show private sealing. A job with real, team-held keys is the one to
+        judge for sealing (see the Jobs page when it exists). The QCAI report is triaged finding by finding in{' '}
+        <a href="https://github.com/mohamedwael201193/coldread/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>.
       </p>
 
       <h2>Reverify</h2>

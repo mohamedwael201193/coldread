@@ -72,11 +72,11 @@ export function Status() {
               <td data-label="State"><Tag kind={deployed ? 'LIVE' : 'SNAPSHOT'} title={snapshotLabel(SNAPSHOT)} /></td>
               <td data-label="Detail">{deployed ? <>Deployed at {contractAddress}</> : <>Not deployed yet — no live jobs, no live applications. Recorded snapshot {SNAPSHOT.capturedAt}.</>}</td>
             </tr>
-            <tr>
+            {!(apiLive && blk.live) && <tr>
               <td data-label="Part">Recorded snapshot</td>
               <td data-label="State"><Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} /></td>
               <td data-label="Detail">{SNAPSHOT.capturedAt} · {(SNAPSHOT as unknown as { capturedHow?: string }).capturedHow ?? ''}</td>
-            </tr>
+            </tr>}
           </tbody>
         </table>
       </div>

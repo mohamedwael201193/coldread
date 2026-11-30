@@ -179,7 +179,7 @@ export function Reviewer() {
         <>
           <section className="cr-card" data-testid="reviewer-apps">
             <h2>2 · Applications — skills only</h2>
-            {envelopes.length === 0 && <p>No LAB applications yet. <Link to="/apply/lab-1">Apply cold — LAB demo</Link>, then come back.</p>}
+            {envelopes.length === 0 && <p>No LAB demo applications in this browser yet. Live applications on chain are scored with the reviewer kit (tools/reviewer-kit.mjs), not here. <Link to="/apply/lab-1">Apply cold — LAB demo</Link>, then come back.</p>}
             <button className="cr-btn cr-btn--primary" onClick={decryptAll} disabled={envelopes.length === 0}><span>Decrypt skills envelopes</span></button>
             <ul className="cr-jobs">
               {envelopes.map((e) => (
