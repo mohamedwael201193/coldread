@@ -1,3 +1,4 @@
+import { logError } from "./log.js";
 // Typed API errors. Bodies never contain request bodies, plaintext or secrets.
 export class ApiError extends Error {
   constructor(
@@ -30,12 +31,16 @@ export function tooMany(code: string, message: string): ApiError {
   return new ApiError(429, code, message);
 }
 
+export function causeOf(e: { shortMessage?: string; message?: string } | undefined): string {
+  return String(e?.shortMessage ?? String(e?.message ?? "unknown").split("\n")[0]).slice(0, 300);
+}
+
 export function errorBody(err: unknown): { status: number; body: { error: { code: string; message: string; details?: Record<string, unknown> } } } {
   if (err instanceof ApiError) {
     return { status: err.status, body: { error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) } } };
   }
   // Operators need the cause in the logs; the public body stays generic.
-  const e = err as { name?: string; message?: string };
-  console.error(JSON.stringify({ level: "error", event: "internal-error", name: String(e?.name ?? "unknown").slice(0, 80), message: String(e?.message ?? err).slice(0, 600) }));
+  const e = err as { name?: string; shortMessage?: string; message?: string };
+  logError("internal-error", { name: String(e?.name ?? "unknown").slice(0, 80), message: causeOf(e) });
   return { status: 500, body: { error: { code: "Internal", message: "internal error" } } };
 }

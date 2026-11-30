@@ -13,7 +13,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { config } from "./config.js";
 import { publicClient, simulateTx } from "./chain.js";
 import { GAS_CAPS, allowedFunction, type AllowedFunctionName } from "./txAllow.js";
-import { ApiError } from "./errors.js";
+import { ApiError, causeOf } from "./errors.js";
+import { logError } from "./log.js";
 
 export interface RelayResult {
   txHash: Hex;
@@ -76,8 +77,7 @@ export async function relayTx(data: Hex): Promise<RelayResult> {
       account,
     } as never);
   } catch (err) {
-    const msg = String((err as Error)?.message ?? err).split("\n")[0].slice(0, 300);
-    console.error(JSON.stringify({ level: "error", event: "broadcast-failed", functionName: fn, message: msg }));
+    logError("broadcast-failed", { functionName: fn, message: causeOf(err as { shortMessage?: string; message?: string }) });
     throw new ApiError(502, "BroadcastFailed", "the relayer could not broadcast the transaction; try again");
   }
   const receipt = await client.waitForTransactionReceipt({ hash });
