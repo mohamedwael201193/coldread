@@ -18,6 +18,26 @@ export interface HealthReport {
   codeMatch: boolean | null;
   relayer: { address: string | null; balanceUqor: string | null; window: Awaited<ReturnType<typeof evmWindow>> | null };
   funder: { address: string | null; balanceUqor: string | null };
+  warnings: string[];
+}
+
+/** Below this the relayer cannot pay many more window re-opens or applies. */
+export const LOW_BALANCE_UQOR = 2_000_000n;
+
+/** Pure: human-readable balance warnings, empty when both balances are healthy or unknown. */
+export function balanceWarnings(relayerBalanceUqor: string | null, funderBalanceUqor: string | null): string[] {
+  const out: string[] = [];
+  const low = (v: string | null) => {
+    if (v === null) return false;
+    try {
+      return BigInt(v) < LOW_BALANCE_UQOR;
+    } catch {
+      return false;
+    }
+  };
+  if (low(relayerBalanceUqor)) out.push(`relayer balance below 2 QOR (${relayerBalanceUqor} uqor): window re-opens and applies may start failing`);
+  if (low(funderBalanceUqor)) out.push(`funder balance below 2 QOR (${funderBalanceUqor} uqor): new throwaway accounts may not get their drip`);
+  return out;
 }
 
 export async function buildHealth(relayerQor1: string | null, funderQor1: string | null): Promise<HealthReport> {
@@ -75,5 +95,6 @@ export async function buildHealth(relayerQor1: string | null, funderQor1: string
     codeMatch,
     relayer: { address: relayerQor1, balanceUqor: relayerBalance, window },
     funder: { address: funderQor1, balanceUqor: funderBalance },
+    warnings: balanceWarnings(relayerBalance, funderBalance),
   };
 }
