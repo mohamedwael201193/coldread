@@ -124,7 +124,7 @@ test.describe('landing', () => {
     await page.getByRole('link', { name: /Browse open jobs/ }).click();
     await expect(page).toHaveURL(/\/jobs$/);
     await page.goto('/');
-    await page.getByRole('link', { name: /Apply cold — LAB demo/ }).first().click();
+    await page.getByRole('link', { name: /Apply cold — LAB/ }).first().click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     await page.goto('/');
     await page.getByRole('link', { name: /Read the proof page/ }).click();
@@ -319,8 +319,8 @@ test.describe('jobs + job detail', () => {
     await page.goto('/job/7');
     await expect(page.locator('h1')).toContainText('Job 7');
     await expect(page.getByText('No job with id 7 exists on chain.')).toBeVisible();
-    await page.getByRole('link', { name: /Open the LAB demo job/ }).click();
-    await expect(page).toHaveURL(/\/job\/lab-1$/);
+    await page.getByRole('link', { name: 'All jobs' }).click();
+    await expect(page).toHaveURL(/\/jobs$/);
     expectClean(c);
   });
 });
@@ -443,7 +443,7 @@ test.describe('reviewer states', () => {
     await page.goto('/reviewer');
     await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
     await expect(page.getByText('No LAB demo applications in this browser yet.', { exact: false })).toBeVisible();
-    await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
+    await page.getByRole('link', { name: /Apply cold — LAB/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
@@ -574,7 +574,7 @@ test.describe('proof, judges, lab, me', () => {
     const c = collectErrors(page);
     await page.goto('/me');
     await expect(page.getByRole('heading', { name: 'No applications in this browser yet' })).toBeVisible();
-    await page.getByRole('link', { name: /Apply cold — LAB demo/ }).click();
+    await page.getByRole('link', { name: /Apply cold — LAB/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     expectClean(c);
   });
@@ -597,7 +597,7 @@ test.describe('proof, judges, lab, me', () => {
     });
     await page.goto('/me/release/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     await expect(page.getByTestId('release-page')).toContainText('Shortlisted');
-    await expect(page.getByTestId('release-page')).toContainText('not available yet');
+    await expect(page.getByTestId('release-page')).toContainText('What releasing does');
     await shot(page, 'click-release');
     expectClean(c);
   });

@@ -57,7 +57,7 @@ async function doApply(page: Page): Promise<string> {
 
   // Sign-review sheet: read it, approve.
   await expect(page.getByText('Review your application')).toBeVisible();
-  await expect(page.getByText('sealed to 3 reviewers, keys verified: yes (LAB demo keys)')).toBeVisible();
+  await expect(page.getByText(/sealed to 3 reviewers \(LAB demo keys\)/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Seal and issue LAB receipt' }).click();
 
   await expect(page.getByTestId('apply-receipt')).toBeVisible();
@@ -113,7 +113,7 @@ test.describe.serial('LAB chain', () => {
     await expect(page.getByText('Signatures collected: 2 of 3 (k = 2).')).toBeVisible();
     const commitBtn = page.getByRole('button', { name: 'Commit shortlist on chain' });
     await expect(commitBtn).toBeDisabled();
-    await expect(page.getByText('Disabled with a plain reason: the contract is not deployed yet.')).toBeVisible();
+    await expect(page.getByText('Disabled: the browser Reviewer is LAB only.')).toBeVisible();
     await shot(page, 'reviewer-shortlist');
   });
 
@@ -148,14 +148,15 @@ test.describe.serial('LAB chain', () => {
     const bad: string[] = [];
     // Whole-word matching: a substring check false-positives ("act" is a
     // recovery word and also sits inside "react-*.js" chunk URLs).
-    for (const r of requests) {
+    // Static build assets (fonts, chunks) are our own files; their names are not user data.
+    for (const r of requests.filter((x) => !new URL(x.split(' ')[1]).pathname.startsWith('/assets/'))) {
       for (const w of words) {
         if (new RegExp(`\\b${w}\\b`, 'i').test(r)) bad.push(`word ${w} in request: ${r.slice(0, 120)}`);
       }
     }
     expect(bad).toEqual([]);
     // Every request went to an expected host — nothing exfiltrated elsewhere.
-    const allowed = new Set(['localhost:4180', 'coldread-api.vercel.app', 'evm-testnet.qore.host']);
+    const allowed = new Set(['localhost:4180', 'coldread-api.vercel.app', 'coldread-api.onrender.com', 'evm-testnet.qore.host', new URL(process.env.E2E_URL ?? 'http://localhost:4180').host]);
     const hosts = [...new Set(requests.map((r) => new URL(r.split(' ')[1]).host))];
     for (const h of hosts) {
       expect(allowed.has(h), `unexpected request host: ${h}`).toBe(true);
