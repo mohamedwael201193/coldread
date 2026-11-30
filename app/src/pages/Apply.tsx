@@ -44,7 +44,7 @@ export function Apply() {
   const { id } = useParams();
   const isLab = id === 'lab-1';
   const isLive = !isLab && deployed && /^\d+$/.test(id ?? '');
-  const job = isLab ? LAB_JOB : { ...LAB_JOB, title: `On-chain job #${id}`, label: 'LIVE' };
+  const job = isLab ? LAB_JOB : { ...LAB_JOB, title: `On-chain job #${id}`, label: 'LIVE', fee: { amount: '—', currency: '—', payer: '—', status: 'No fee set by the owner' } };
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState({ adult: false, oneApp: false, read: false });
   const [master, setMaster] = useState<Uint8Array | null>(null);
@@ -274,7 +274,7 @@ export function Apply() {
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
         You apply without a wallet so nobody can link you.
-        {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. The skills part is sealed to the public LAB demo panel keys, not to a real panel.'}
+        {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. ' + (keysInfo.kind === 'real' ? "The skills part is sealed to the 3 panel members' registered keys, verified against the chain pins." : keysInfo.kind === 'checking' ? 'Checking the panel keys on the chain.' : keysInfo.kind === 'error' ? 'The panel keys could not be verified, so applying is blocked.' : 'The skills part is sealed to the public LAB demo panel keys, not to a real panel.')}
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
       {busy && <Banner kind="info">{busy}</Banner>}
@@ -357,7 +357,7 @@ export function Apply() {
             <label className="cr-field">Payout address (optional)
               <input value={payout} onChange={(e) => setPayout(e.target.value)} autoComplete="off" />
             </label>
-            <p className="cr-fine">Sealing to: 3 reviewers, keys verified: yes (LAB demo keys). Identity is AES-256-GCM under K only you hold.</p>
+            <p className="cr-fine">{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes (LAB demo keys).'} Identity is AES-256-GCM under K only you hold.</p>
             <label className="cr-field">Optional submit delay, to blur timing (tab must stay open)
               <select value={delayMin} onChange={(e) => setDelayMin(Number(e.target.value))}>
                 <option value={0}>No delay</option>
