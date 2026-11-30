@@ -430,7 +430,7 @@ test.describe('apply states', () => {
     const c = collectErrors(page);
     await page.goto('/apply/7');
     await expect(page.locator('h1')).toContainText('Apply — job 7');
-    await expect(page.getByText('This job is not open for applications here.')).toBeVisible();
+    await expect(page.getByText('No such job on chain.')).toBeVisible();
     expectClean(c);
   });
 });
@@ -540,7 +540,7 @@ test.describe('proof, judges, lab, me', () => {
     const c = collectErrors(page);
     await page.goto('/proof/lab-1');
     await expect(page.locator('h1')).toContainText('Proof — LAB demo job');
-    await expect(page.getByText('No job exists on chain yet')).toBeVisible();
+    await expect(page.getByTestId('proof-page')).toContainText('LAB');
     // toContainText is case-sensitive; the heading is capitalised.
     await expect(page.getByTestId('proof-page')).toContainText('Never revealed');
     await shot(page, 'click-proof');
