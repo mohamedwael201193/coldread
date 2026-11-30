@@ -182,7 +182,7 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 
 | Layer | Size | What it covers |
 | --- | --- | --- |
-| Unit, mock precompiles | 201 tests across 12 files | Every function and every custom error, per action |
+| Unit, mock precompiles | `forge test` (2026-11-30) prints `Ran 14 test suites in 10.09s: 211 tests passed, 0 failed, 0 skipped (211 total tests)`; the 8 fuzz and 2 invariant tests sit inside that run | Every function and every custom error, per action |
 | Fuzz | 8 tests | Shortlist subsets, signer sets, reveal orderings, timestamps, deadlines, envelope sizes |
 | Invariants | I1 to I13, 64 runs at depth 30 by default and 256 runs at depth 50 under the `ci` profile | The properties listed above, after every handler call |
 | Real crypto | 15 lifecycle tests and 2 fuzz tests, real ML-DSA-87 through FFI | Genuine keys and signatures, including 12 contract-level rejection cases |
