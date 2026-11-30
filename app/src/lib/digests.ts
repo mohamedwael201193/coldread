@@ -19,7 +19,7 @@ export const CONTRACT_ADDRESS = COLDREAD_ADDRESS;
 
 /** Bytes passed to pqcVerify: ASCII `qorechain-msg-v1|qorechain-diana|0x` + 64 lowercase hex chars. */
 export function pqMessage(digest: Hex): Uint8Array {
-  return new TextEncoder().encode(`qorechain-msg-v1|qorechain-diana|${digest.slice(2).toLowerCase()}`);
+  return new TextEncoder().encode(`qorechain-msg-v1|qorechain-diana|${digest.toLowerCase()}`);
 }
 export const pqMessageHex = (digest: Hex): Hex =>
   `0x${Array.from(pqMessage(digest), (b) => b.toString(16).padStart(2, '0')).join('')}` as Hex;

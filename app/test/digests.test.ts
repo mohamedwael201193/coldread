@@ -54,11 +54,11 @@ describe('tags', () => {
 });
 
 describe('pqMessage', () => {
-  it('is the ASCII qorechain-msg-v1 prefix + lowercase hex', () => {
+  it('is the ASCII qorechain-msg-v1 prefix + 0x + lowercase hex (as PqcLib.pqMessage)', () => {
     const digest = '0xABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789' as Hex;
     const bytes = pqMessage(digest);
     expect(new TextDecoder().decode(bytes)).toBe(
-      'qorechain-msg-v1|qorechain-diana|abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789',
+      'qorechain-msg-v1|qorechain-diana|0xabcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789',
     );
   });
 });
