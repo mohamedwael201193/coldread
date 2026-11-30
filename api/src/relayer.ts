@@ -5,7 +5,6 @@
 import {
   createWalletClient,
   http,
-  parseGwei,
   type Address,
   type Hex,
   type WalletClient,
@@ -64,14 +63,23 @@ export async function relayTx(data: Hex): Promise<RelayResult> {
   // Diana floors gasUsed at 50% of the limit: keep the limit near the estimate.
   const gasLimit = estimate > gasCap ? gasCap : (estimate * 11n) / 10n;
   const wallet = relayerWallet();
-  const hash = await wallet.sendTransaction({
-    chain: CHAIN,
-    to: config.contractAddress,
-    data,
-    gas: gasLimit,
-    gasPrice: parseGwei("0.1"),
-    account,
-  } as never);
+  // Price from the live network (Diana's base fee moves), 30% headroom, as in deploy-lib.
+  const gasPrice = ((await client.getGasPrice()) * 13n) / 10n;
+  let hash: Hex;
+  try {
+    hash = await wallet.sendTransaction({
+      chain: CHAIN,
+      to: config.contractAddress,
+      data,
+      gas: gasLimit,
+      gasPrice,
+      account,
+    } as never);
+  } catch (err) {
+    const msg = String((err as Error)?.message ?? err).split("\n")[0].slice(0, 300);
+    console.error(JSON.stringify({ level: "error", event: "broadcast-failed", functionName: fn, message: msg }));
+    throw new ApiError(502, "BroadcastFailed", "the relayer could not broadcast the transaction; try again");
+  }
   const receipt = await client.waitForTransactionReceipt({ hash });
   return {
     txHash: hash,

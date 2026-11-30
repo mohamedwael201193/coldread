@@ -5,7 +5,7 @@
 // (400 blocks / 3 txs), estimates gas, sends, waits for the receipt.
 // The secret file holds {secpKey, pqcSeed} — never printed.
 import { readFileSync } from "node:fs";
-import { createPublicClient, createWalletClient, http, parseGwei, hexToBytes } from "viem";
+import { createPublicClient, createWalletClient, http, hexToBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { TxClient, directSignerFromPrivateKey, ensurePqcRegistered, generatePqcKeypair, openEvmWindowMsg, fetchEvmWindow } from "@qorechain/sdk";
 import { CONTRACT, COMET_RPC, EVM_RPC, REST_URL, log } from "./lib/chain.mjs";
@@ -45,7 +45,7 @@ async function main() {
   const publicClient = createPublicClient({ transport: http(EVM_RPC) });
   const gas = await publicClient.estimateGas({ to: args.to, account: account.address, data: args.data });
   const wallet = createWalletClient({ account, transport: http(EVM_RPC) });
-  const hash = await wallet.sendTransaction({ chain: CHAIN, to: args.to, data: args.data, gas: (gas * 11n) / 10n, gasPrice: parseGwei("0.1"), account });
+  const hash = await wallet.sendTransaction({ chain: CHAIN, to: args.to, data: args.data, gas: (gas * 11n) / 10n, gasPrice: ((await publicClient.getGasPrice()) * 13n) / 10n, account });
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   log("relay-sent", { txHash: hash, blockNumber: receipt.blockNumber.toString(), gasUsed: receipt.gasUsed.toString(), status: receipt.status });
 }
