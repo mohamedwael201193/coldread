@@ -2,11 +2,13 @@
 // commit scores, reveal scores, build and sign the shortlist, collect
 // signatures, commit, release inbox, acks.
 //
-// LAB mode (demo reviewer 0–2, public test mnemonic): the whole flow runs
-// locally against the LAB envelopes saved by the Apply page — real seal
-// open, real score-doc hashing, real ML-DSA signatures over the Coldread
-// digests, labelled LAB. LIVE mode uses the reviewer's own mnemonic, real
-// card verification and /api/tx.
+// LAB demo only in the browser (demo reviewer 0–2, public test mnemonic): the
+// whole flow runs locally against the LAB envelopes saved by the Apply page —
+// real seal open, real score-doc hashing, real ML-DSA signatures over the
+// Coldread digests, labelled LAB. The demo seeds are NOT the keys registered
+// for the live jobs, so this page does not score a live job. Scoring a live
+// job uses the reviewer kit (node tools/reviewer-kit.mjs) with the panel
+// member's own keys.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { keccak256, sha256, type Hex } from 'viem';
@@ -15,7 +17,6 @@ import { listLabEnvelopes, type LabEnvelope } from '../lib/localApps';
 import { openSkills, sealKeysFromMnemonic } from '../lib/seal';
 import { digestScoreCommit, digestShortlist, scoreCommitHash, scoresRootOf } from '../lib/digests';
 import { bytesToHex } from '../lib/identity';
-import { deployed } from '../lib/chain';
 import { LAB_DEMO_MNEMONIC } from './Apply';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
@@ -146,7 +147,7 @@ export function Reviewer() {
       const { pqMessage } = await import('../lib/digests');
       const sigs = revealedIdx.map((i) => ({ idx: i, sig: bytesToHex(mldsa.sign(mldsa.keygen(labMldsaSeed(i)).secretKey, pqMessage(digest))) }));
       setShortlistSigs(sigs);
-      setMsg(`Shortlist signed (LAB) by ${sigs.length} member(s): ${top.length} application(s). Commit on chain is enabled once the contract is deployed — the payload is ready below.`);
+      setMsg(`LAB only: the signed payload is shown below (${sigs.length} member signature(s), ${top.length} application(s)). Committing a live shortlist uses the reviewer kit.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -158,7 +159,7 @@ export function Reviewer() {
       <p className="cr-lead--sm">Read only the work. Lock your scores before seeing anyone else’s. Then sign.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
-      {!deployed && <Banner kind="warn">Contract not deployed yet — this page runs the LAB demo flow (public test keys, labelled LAB). Live key load and card verification unlock at deploy.</Banner>}
+      <Banner kind="info">LAB demo only in the browser. Scoring a live job uses the reviewer kit (node tools/reviewer-kit.mjs) with the panel member’s own keys.</Banner>
 
       <section className="cr-card" data-testid="reviewer-key">
         <h2>1 · Load your key</h2>
@@ -170,7 +171,7 @@ export function Reviewer() {
           </select>
         </label>
         <p>Your registered KEM key matches your local key: <strong>yes (LAB demo keys)</strong>. PoP: proven (LAB). Card: verified against the pinned hash (LAB).</p>
-        <p className="cr-fine">Live mode: paste your 24-word mnemonic (never leaves this browser; optional passphrase-encrypted vault). The page never broadcasts a KEM message — registration is CLI-only.</p>
+        <p className="cr-fine">The demo keys are public test keys. They are not the keys registered for the live jobs, and this page never broadcasts a KEM message — registration is CLI-only (tools/reviewer-kit.mjs).</p>
         <button className="cr-btn cr-btn--primary" onClick={loadDemo}><span>Load demo reviewer key</span></button>
       </section>
 
@@ -245,10 +246,10 @@ export function Reviewer() {
             </div>
             {shortlistSigs.length > 0 && (
               <div>
-                <p>Signatures collected: {shortlistSigs.length} of 3 (k = 2). {deployed ? 'Ready to commit on chain.' : 'Commit on chain is disabled until the contract is deployed — the signed payload is ready and shown below.'}</p>
+                <p>Signatures collected: {shortlistSigs.length} of 3 (k = 2). LAB demo: the shortlist is signed locally and is not sent to the chain. Committing a live shortlist uses the reviewer kit.</p>
                 <ul className="cr-mono">{shortlistSigs.map((s) => <li key={s.idx}>member {s.idx + 1}: {s.sig.slice(0, 22)}…</li>)}</ul>
-                <button className="cr-btn cr-btn--primary" disabled={!deployed}><span>Commit shortlist on chain</span></button>
-                {!deployed && <p className="cr-fine">Disabled with a plain reason: the contract is not deployed yet.</p>}
+                <button className="cr-btn cr-btn--primary" disabled><span>Commit shortlist on chain</span></button>
+                <p className="cr-fine">Disabled: the browser Reviewer is LAB only.</p>
               </div>
             )}
           </section>
