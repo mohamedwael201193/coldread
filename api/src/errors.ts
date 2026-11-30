@@ -34,5 +34,8 @@ export function errorBody(err: unknown): { status: number; body: { error: { code
   if (err instanceof ApiError) {
     return { status: err.status, body: { error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) } } };
   }
+  // Operators need the cause in the logs; the public body stays generic.
+  const e = err as { name?: string; message?: string };
+  console.error(JSON.stringify({ level: "error", event: "internal-error", name: String(e?.name ?? "unknown").slice(0, 80), message: String(e?.message ?? err).slice(0, 600) }));
   return { status: 500, body: { error: { code: "Internal", message: "internal error" } } };
 }
