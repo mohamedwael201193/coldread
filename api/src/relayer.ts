@@ -77,7 +77,7 @@ export async function relayTx(data: Hex): Promise<RelayResult> {
       account,
     } as never);
   } catch (err) {
-    logError("broadcast-failed", { functionName: fn, message: causeOf(err as { shortMessage?: string; message?: string }) });
+    logError("broadcast-failed", { functionName: fn, gasLimit: gasLimit.toString(), gasPrice: gasPrice.toString(), message: causeOf(err as { shortMessage?: string; message?: string }) });
     throw new ApiError(502, "BroadcastFailed", "the relayer could not broadcast the transaction; try again");
   }
   const receipt = await client.waitForTransactionReceipt({ hash });
