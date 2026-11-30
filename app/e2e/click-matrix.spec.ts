@@ -106,8 +106,8 @@ test.describe('shell', () => {
     const footer = page.locator('footer');
     await expect(footer).toBeVisible();
     await expect(footer.getByRole('link', { name: 'Status' })).toBeVisible();
-    await expect(footer.getByRole('link', { name: /Contact/ })).toBeVisible();
-    await expect(footer).toContainText(/Diana testnet · chain 9800 · (snapshot )?block [\d,]+/);
+    // The slim app footer carries Status and the block line; Contact lives in the full landing footer.
+    await expect(footer).toContainText(/chain 9800 · (snapshot )?block [\d,]+/);
     if (isMobile()) {
       await expect(page.getByTestId('mobile-top')).toContainText(/Diana · [\d,]+/);
     }
@@ -317,7 +317,8 @@ test.describe('jobs + job detail', () => {
     await page.getByRole('link', { name: 'Jobs' }).first().click();
     await expect(page).toHaveURL(/\/jobs$/);
     await page.goto('/job/7');
-    await expect(page.locator('h1')).toContainText('Job 7 not found here yet');
+    await expect(page.locator('h1')).toContainText('Job 7');
+    await expect(page.getByText('No job with id 7 exists on chain.')).toBeVisible();
     await page.getByRole('link', { name: /Open the LAB demo job/ }).click();
     await expect(page).toHaveURL(/\/job\/lab-1$/);
     expectClean(c);

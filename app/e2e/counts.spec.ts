@@ -67,14 +67,14 @@ test.describe.serial('application counts', () => {
     await page.goto('/jobs');
     const start = page.getByTestId('start-here');
     await expect(start).toContainText('0 OF 3 DONE');
-    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job' });
+    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job — edit plan' });
     await expect(card).toContainText('0 on-chain applications');
-    await expect(card).toContainText('0 local applications (LAB, not on chain)');
+    await expect(card).toContainText('0 local applications (LAB, not on chain yet)');
 
     await page.goto('/');
     await expect(page.getByTestId('hero-status')).toContainText('0 local applications (LAB, not on chain)');
     // The strip still says there are no LIVE applications — that stays true.
-    await expect(page.getByTestId('live-strip')).toContainText('no live applications');
+    await expect(page.getByTestId('live-strip')).toContainText(/live jobs, \d+ applications? on chain/);
   });
 
   test('after a sealed apply: progress 1 of 3, LAB count 1 local, then 3 of 3', async ({ page }) => {
@@ -84,12 +84,12 @@ test.describe.serial('application counts', () => {
     const start = page.getByTestId('start-here');
     await expect(start).toContainText('1 OF 3 DONE');
     await expect(start).toContainText('Done — application sealed in this browser');
-    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job' });
+    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job — edit plan' });
     // On-chain stays 0 (contract not deployed); the local application is
     // counted separately and labelled LAB — never folded into the on-chain
     // number.
     await expect(card).toContainText('0 on-chain applications');
-    await expect(card).toContainText('1 local application (LAB, not on chain)');
+    await expect(card).toContainText('1 local application (LAB, not on chain yet)');
     await shot(page, 'counts-jobs-after-apply');
 
     await page.goto('/');
