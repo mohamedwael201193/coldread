@@ -15,8 +15,12 @@
 | Job #1, LAB demo | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
 | Job #2, open for applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
 | Live applications on job #2 | [`0xf9c1aed8…1ca194`](https://explore.qore.network/tx/0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194) · block 10,999,947 · [`0x94247b1a…03bb74`](https://explore.qore.network/tx/0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74) · block 11,000,877 · all three `submitApplication`, status success, relayed through the scoped window; [`0xb35020dd…80a456`](https://explore.qore.network/tx/0xb35020dddb336484c8ac893857679599867079d87ecd285c9f3a2e071680a456) · block 11,004,679 · a team test application · `getJob(2).applicationCount` read 3 |
+| Job #4, the evidence job | [`0xac9b5849…56da90`](https://explore.qore.network/tx/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90) · block 11,012,183 · four registered ML-KEM-1024 keys, 4/4 pins match the registry |
+| Job #5, the try-it job, open for real applications | [`0x66d4ee18…cbf255`](https://explore.qore.network/tx/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255) · block 11,017,985 · team-created with the same four registered keys, 4/4 pins match · apply until 17 Dec 2026 00:19 UTC · min 6 applicants, shortlist cap 3 |
 | Featured image | `app/public/og.png`, 1200 by 630 |
 | Video walkthrough, 3 minutes | slot reserved for the owner's recording, link pasted here before submission |
+
+Job 5 is the one to try: it is open to applications from outside people, and its apply window runs past judging. Job 4 is the evidence job, where the whole lifecycle was recorded; every transaction on job 4 is a labelled team test, not an outside participant. Both jobs pin four registered ML-KEM-1024 keys, and every pin is the sha256 of the registered key, 4/4 on each (`node tools/reverify.mjs --job 5`).
 
 The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back from the chain on every health call and compares it to the hash recorded at deploy time, so a silent bytecode swap shows up as `codeMatch: false`. Today it reports `codeMatch: true`.
 

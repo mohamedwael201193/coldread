@@ -132,7 +132,7 @@ export function Judges() {
         strings, not of registered ML-KEM keys. Applications on them are sealed to the public LAB demo keys (a public
         BIP-39 test mnemonic), so anyone can decrypt the skills part. They show that the contract, the signatures and
         the flow work; they do not show private sealing. A job with real, team-held keys is the one to judge for
-        sealing (see the Jobs page when such a job exists). The QCAI report is triaged finding by finding in{' '}
+        sealing: job 5, below. The QCAI report is triaged finding by finding in{' '}
         <a href="https://github.com/mohamedwael201193/coldread/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>.
       </p>
 
@@ -140,11 +140,20 @@ export function Judges() {
       <p data-testid="judges-real-keys-jobs">
         Job 3 was created first and is superseded: its meta pinned recipient cards that were later found not to verify
         (they were signed with the wrong key type), and a job meta cannot be edited, so job 3 takes no applications.
-        Job 4 is the job to judge for sealing. Its panel and employer are four team-held accounts with registered
+        Job 4 is the evidence job for sealing: it carries the recorded lifecycle. Its panel and employer are four team-held accounts with registered
         ML-DSA-87 and ML-KEM-1024 keys, and the job meta pins the sha256 of each recipient card. The Apply page reads
         the meta from the chain, checks every pin, and refuses to seal if any check fails. Every application and
         transaction on job 4 comes from the team or from our own test agents: they are labelled team tests and are not
-        outside participants.
+        outside participants. Applications from outside people belong on job 5.
+      </p>
+
+      <h2>Job 5 is the try-it job</h2>
+      <p data-testid="judges-try-it-job">
+        Job 5 is open to real applications from outside people. It is team-created, and its panel and employer are the
+        same four team-held accounts with registered ML-DSA-87 and ML-KEM-1024 keys; every KEM pin on it is the sha256
+        of the registered key (4/4, checked against the registry on 30 Nov 2026). Its apply window runs until 17 Dec
+        2026 00:19 UTC, so there is time to apply and to watch the shortlist and the reveal. Job 4 remains the evidence
+        job for the lifecycle already recorded, and every transaction on job 4 is a labelled team test.
       </p>
 
       <h2>Reverify</h2>

@@ -34,6 +34,8 @@ import { fetchMlkemPublicKey } from "@qorechain/qoreseal/network";
 
 const sarg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : d; };
 const LABEL = sarg("--label", "TEAM TEST");
+const PURPOSE = sarg("--purpose",
+  "Job with real, team-held ML-KEM keys. Every transaction on it is a labelled team test, not an outside participant.");
 const APPLY_MIN = Number(sarg("--apply-minutes", "30"));
 const SCORE_WIN = Number(sarg("--commit-window-seconds", "900"));
 const REVIEW_MIN = Number(sarg("--review-minutes", "90"));
@@ -78,7 +80,7 @@ const panel = [await member("panel1"), await member("panel2"), await member("pan
 const now = BigInt(Math.floor(Date.now() / 1000));
 const meta = new TextEncoder().encode(JSON.stringify({
   label: LABEL,
-  purpose: "Job with real, team-held ML-KEM keys. Every transaction on it is a labelled team test, not an outside participant.",
+  purpose: PURPOSE,
   track: "Encrypted Apps", project: "coldread", sealMode: "hybrid", consentVersion: "1",
   cards: panel.map((p) => p.card), employerCard: employer.card,
 }));
