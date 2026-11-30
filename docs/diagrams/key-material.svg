@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="Where the name lives">
+<rect width="1200" height="700" fill="#F7F3EA"/>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#9E2B1E"/>
+  </marker>
+  <marker id="arink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6E675E"/>
+  </marker>
+</defs>
+<text x="64" y="56" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="2.4" fill="#9E2B1E">COLDREAD  ·  KEY MATERIAL</text>
+<text x="64" y="104" font-family="'Instrument Serif', Georgia, serif" font-size="40" fill="#1B1815">Where the name lives</text>
+<text x="64" y="136" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#6E675E">One master per application. Three one-way leaves. Only the applicant ever holds K.</text>
+<rect x="64" y="262" width="260" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="64" y="262" width="260" height="4" rx="2" fill="#1B1815"/>
+<text x="84" y="300" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">MASTER</text>
+<text x="84" y="330" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> 32 random bytes</text>
+<text x="84" y="355" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">browser memory only</text>
+<text x="84" y="376" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">recoverable as 24 words</text>
+<rect x="424" y="150" width="300" height="128" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="424" y="150" width="300" height="4" rx="2" fill="#3A352F"/>
+<text x="444" y="188" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#3A352F">SECP256K1 KEY</text>
+<text x="444" y="218" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> sha256(tag | master | counter)</text>
+<text x="444" y="243" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">the EVM address that applies</text>
+<rect x="424" y="300" width="300" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="424" y="300" width="300" height="4" rx="2" fill="#9E2B1E"/>
+<text x="444" y="338" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#9E2B1E">ML-DSA-87 KEYPAIR</text>
+<text x="444" y="368" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> sha256(tag | master)</text>
+<text x="444" y="393" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">2,592-byte public key</text>
+<text x="444" y="414" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">4,627-byte signatures</text>
+<rect x="424" y="450" width="300" height="128" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="424" y="450" width="300" height="4" rx="2" fill="#3A352F"/>
+<text x="444" y="488" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#3A352F">K</text>
+<text x="444" y="518" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> HKDF-SHA256(master, jobId)</text>
+<text x="444" y="543" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">32 bytes, one per job</text>
+<rect x="804" y="110" width="336" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="804" y="110" width="336" height="4" rx="2" fill="#9E2B1E"/>
+<text x="824" y="148" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#9E2B1E">IDENTITY CIPHERTEXT</text>
+<text x="824" y="178" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> AES-256-GCM under K</text>
+<text x="824" y="203" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">nonce | ct | tag</text>
+<text x="824" y="224" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">AAD binds chain, contract, job, address</text>
+<rect x="804" y="290" width="336" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="804" y="290" width="336" height="4" rx="2" fill="#1B1815"/>
+<text x="824" y="328" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">SIGNATURES</text>
+<text x="824" y="358" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> domain-separated digests</text>
+<text x="824" y="383" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">tag | chainId | contract | fields</text>
+<text x="824" y="404" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">checked by precompile 0x…0a01</text>
+<rect x="804" y="470" width="336" height="128" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="804" y="470" width="336" height="4" rx="2" fill="#3A352F"/>
+<text x="824" y="508" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#3A352F">RECOVERY</text>
+<text x="824" y="538" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> BIP-39, 24 words</text>
+<text x="824" y="563" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">the only copy that leaves the tab</text>
+<line x1="324" y1="300" x2="424" y2="215" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="324" y1="330" x2="424" y2="365" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="324" y1="360" x2="424" y2="515" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="724" y1="215" x2="804" y2="190" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="724" y1="365" x2="804" y2="350" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="724" y1="515" x2="804" y2="530" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="64" y1="612" x2="1174" y2="612" stroke="#E2DACA"/>
+<text x="64" y="640" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#9E2B1E">SEALING</text>
+<text x="64" y="664" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">Skills never touch this tree: they are sealed to the panel with QoreSeal, hybrid ML-KEM-1024 and X25519, against verified recipient cards.</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="The life of a job">
+<rect width="1200" height="640" fill="#F7F3EA"/>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#9E2B1E"/>
+  </marker>
+  <marker id="arink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6E675E"/>
+  </marker>
+</defs>
+<text x="64" y="56" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="2.4" fill="#9E2B1E">COLDREAD  ·  STATE MACHINE</text>
+<text x="64" y="104" font-family="'Instrument Serif', Georgia, serif" font-size="40" fill="#1B1815">The life of a job</text>
+<text x="64" y="136" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#6E675E">State is derived from timestamps and one commit flag. Every transition that moves an application is signed; marking a dead job expired is open to anyone.</text>
+<rect x="64" y="200" width="240" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="64" y="200" width="240" height="4" rx="2" fill="#1B1815"/>
+<text x="84" y="238" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">OPEN</text>
+<text x="84" y="268" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> applications accepted</text>
+<text x="84" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">ceiling 250, applyDeadline</text>
+<text x="84" y="314" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">withdraw allowed</text>
+<line x1="304" y1="290" x2="360" y2="290" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="360" y="200" width="240" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="360" y="200" width="240" height="4" rx="2" fill="#1B1815"/>
+<text x="380" y="238" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">REVIEW</text>
+<text x="380" y="268" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> panel scores blind</text>
+<text x="380" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">commit window first</text>
+<text x="380" y="314" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">then reveals open</text>
+<line x1="600" y1="290" x2="656" y2="290" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="656" y="200" width="240" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="656" y="200" width="240" height="4" rx="2" fill="#9E2B1E"/>
+<text x="676" y="238" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#9E2B1E">COMMITTED</text>
+<text x="676" y="268" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> shortlist fixed</text>
+<text x="676" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">k of n signatures</text>
+<text x="676" y="314" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">revealDeadline set</text>
+<line x1="896" y1="290" x2="952" y2="290" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="952" y="200" width="240" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="952" y="200" width="240" height="4" rx="2" fill="#1B1815"/>
+<text x="972" y="238" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">REVEAL CLOSED</text>
+<text x="972" y="268" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> keys stop opening</text>
+<text x="972" y="293" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">names stay sealed</text>
+<text x="972" y="314" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">record is final</text>
+<rect x="64" y="430" width="240" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="64" y="430" width="240" height="4" rx="2" fill="#6E675E"/>
+<text x="84" y="468" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#6E675E">EXPIRED</text>
+<text x="84" y="498" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> deadlines pass</text>
+<text x="84" y="523" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">no commit, no shortlist</text>
+<text x="84" y="544" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">markExpired is open to all</text>
+<path d="M 184 349 L 184 430" stroke="#6E675E" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arink)"/>
+<text x="198" y="383" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" fill="#6E675E">reviewDeadline</text>
+<line x1="360" y1="430" x2="1174" y2="430" stroke="#E2DACA"/>
+<text x="360" y="462" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#9E2B1E">GATES</text>
+<circle cx="366" cy="492" r="3" fill="#9E2B1E"/>
+<text x="382" y="496" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">6 active applicants before any shortlist can be signed</text>
+<circle cx="366" cy="520" r="3" fill="#9E2B1E"/>
+<text x="382" y="524" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">k revealed score documents before a shortlist can be signed</text>
+<circle cx="366" cy="548" r="3" fill="#9E2B1E"/>
+<text x="382" y="552" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">withdrawals lock once k scores are revealed</text>
+<circle cx="366" cy="576" r="3" fill="#9E2B1E"/>
+<text x="382" y="580" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">a release must land after the commit block</text>
+</svg>

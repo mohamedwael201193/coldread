@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Who sees what">
+<rect width="1200" height="720" fill="#F7F3EA"/>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#9E2B1E"/>
+  </marker>
+  <marker id="arink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6E675E"/>
+  </marker>
+</defs>
+<text x="64" y="56" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="2.4" fill="#9E2B1E">COLDREAD  ·  SEALED HIRING</text>
+<text x="64" y="104" font-family="'Instrument Serif', Georgia, serif" font-size="40" fill="#1B1815">Who sees what</text>
+<text x="64" y="136" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#6E675E">Four parties, one contract. The employer fixes the terms before anyone applies, and a name exists only inside one ciphertext.</text>
+<rect x="474" y="158" width="290" height="149" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="474" y="158" width="290" height="4" rx="2" fill="#3A352F"/>
+<text x="494" y="196" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#3A352F">EMPLOYER</text>
+<text x="494" y="226" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Publishes the terms</text>
+<text x="494" y="251" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">rubric, caps and deadlines in one hash</text>
+<text x="494" y="272" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">cannot change after creation</text>
+<rect x="64" y="340" width="290" height="296" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="64" y="340" width="290" height="4" rx="2" fill="#1B1815"/>
+<text x="84" y="378" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">APPLICANT  ·  THROWAWAY KEY</text>
+<text x="84" y="408" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Holds, in the browser only</text>
+<text x="84" y="433" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">one 32-byte master</text>
+<text x="84" y="454" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">secp256k1 address, funded, unnamed</text>
+<text x="84" y="475" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">ML-DSA-87 keypair, registered, PoP</text>
+<text x="84" y="496" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">K, derived from master + jobId</text>
+<text x="84" y="525" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Sends</text>
+<text x="84" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">skills, sealed to the panel</text>
+<text x="84" y="571" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">identity, AES-256-GCM under K</text>
+<text x="84" y="592" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">one ML-DSA-87 signature per action</text>
+<rect x="474" y="340" width="290" height="275" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="474" y="340" width="290" height="4" rx="2" fill="#9E2B1E"/>
+<text x="494" y="378" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#9E2B1E">CONTRACT  ·  0x8691…c133</text>
+<text x="494" y="408" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Public, forever</text>
+<text x="494" y="433" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">sealed skills envelope</text>
+<text x="494" y="454" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">identity ciphertext, 64 B to 10 KB</text>
+<text x="494" y="475" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">skillsHash, identityHash, kCommit</text>
+<text x="494" y="496" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">score commits, then score docs</text>
+<text x="494" y="517" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">shortlist hash, k signatures</text>
+<text x="494" y="546" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Never present</text>
+<text x="494" y="571" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">no plaintext, no name, no value</text>
+<rect x="884" y="340" width="290" height="275" rx="12" fill="#FFFDF8" stroke="#CFC5B0"/>
+<rect x="884" y="340" width="290" height="4" rx="2" fill="#1B1815"/>
+<text x="904" y="378" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="12" letter-spacing="1.4" fill="#1B1815">PANEL  ·  3 TO 5 MEMBERS</text>
+<text x="904" y="408" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Holds</text>
+<text x="904" y="433" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">ML-KEM-1024 and X25519 cards</text>
+<text x="904" y="454" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">ML-DSA-87 keys, pinned at createJob</text>
+<text x="904" y="483" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#1B1815"> Does</text>
+<text x="904" y="508" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">opens the skills envelope</text>
+<text x="904" y="529" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">commits a salted score hash first</text>
+<text x="904" y="550" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">reveals the doc once all commit</text>
+<text x="904" y="571" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#3A352F">signs the shortlist digest</text>
+<line x1="619" y1="307" x2="619" y2="340" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="634" y="332" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" fill="#9E2B1E">createJob</text>
+<line x1="354" y1="430" x2="474" y2="430" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="414" y="418" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" letter-spacing="0.2" fill="#9E2B1E" text-anchor="middle">seal</text>
+<line x1="764" y1="430" x2="884" y2="430" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="824" y="418" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" letter-spacing="0.2" fill="#9E2B1E" text-anchor="middle">envelope</text>
+<line x1="884" y1="530" x2="764" y2="530" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="824" y="518" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" letter-spacing="0.2" fill="#9E2B1E" text-anchor="middle">commit, reveal</text>
+<line x1="474" y1="530" x2="354" y2="530" stroke="#9E2B1E" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="414" y="518" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="10.5" letter-spacing="0.2" fill="#9E2B1E" text-anchor="middle">release K</text>
+<line x1="64" y1="652" x2="1174" y2="652" stroke="#E2DACA"/>
+<rect x="64" y="672" width="110" height="26" rx="13" fill="#F3E3DF" stroke="#9E2B1E"/>
+<text x="119.0" y="689.5" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1" fill="#9E2B1E" text-anchor="middle">SEALED</text>
+<text x="190" y="690" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6E675E">ciphertext only: the chain stores bytes it cannot read</text>
+<rect x="700" y="672" width="110" height="26" rx="13" fill="#FFFFFF" stroke="#3A352F"/>
+<text x="755.0" y="689.5" font-family="'IBM Plex Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1" fill="#3A352F" text-anchor="middle">PUBLIC</text>
+<text x="826" y="690" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#6E675E">hashes, counts, blocks and signatures</text>
+</svg>
