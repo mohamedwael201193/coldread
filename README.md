@@ -8,7 +8,7 @@
 
 | What | Where |
 | --- | --- |
-| App | https://coldread-app.vercel.app |
+| App | https://coldread-app-sepia.vercel.app |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) |
 | Deploy tx | [`0x92980a9f…f42d30`](https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |

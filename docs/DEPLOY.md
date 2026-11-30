@@ -2,7 +2,15 @@
 
 ## Live URLs
 
-- **Frontend:** https://coldread-app.vercel.app
+- **Frontend (canonical):** https://coldread-app-sepia.vercel.app — the Vercel
+  project `coldread-app` on team `mohamedwael201193s-projects`
+  (`prj_xGq7ZpAUE2DkTpdhwAR9bvhC20bU`), deployed with `vercel build --prod`
+  plus `vercel deploy --prebuilt --prod`.
+- **Frontend (second host):** https://coldread-app.vercel.app — the same app in
+  the project of the same name on team `mo-91f6`. It carries the older bundle
+  while that team is over its daily deploy limit (100 per day, "Resource is
+  limited — try again in 1 day"); it is refreshed when the limit resets, and
+  until then the canonical URL above is the one to use.
 - **API:** https://coldread-api.vercel.app — **FIXED 2026-11-29 ~03:24 EET**:
   `/api/health` answers HTTP 200 with a live block; every endpoint answers
   with its correct status (see history). Root cause was the Vercel Node
@@ -31,7 +39,8 @@ Manual deploys are the exception, not the path.
 - 2026-11-29 ~03:16 EET: first manual production deploy of the frontend
   (build `tsc --noEmit && vite build`, 1,061 modules) — live at
   `https://coldread-app.vercel.app`, HTTP 200, title
-  "Coldread — Judge the work cold".
+  "Coldread — Judge the work cold" (that URL is now the second host; the
+  canonical URL is `https://coldread-app-sepia.vercel.app`).
 - First auto-deploy attempt (push `59b9b9a`) ERRORed on both projects:
   the Git-triggered build ran at the repo root, which has no `build`
   script (`npm error Missing script: "build"`). Fixed by setting the
