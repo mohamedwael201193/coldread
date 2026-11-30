@@ -29,9 +29,10 @@ the accounts and keys, and decides what is submitted.
 
 ## Testnet operational keys
 
-The deployer and live-job panel keys are kept in a local file outside this repository. The LAB demo panel keys are public by design, and the app says so.
-The relayer and funder keys are set as secrets in the API host's environment.
-None is in the repository or in the web app bundle.
+Job #1 and job #2 use the LAB demo panel, whose keys are public by design.
+The deployer key is kept in a local file outside this repository. The relayer
+and funder keys are set as secrets in the API host's environment. None of the private keys is in
+the repository or in the web app bundle.
 
 ## Accountable party
 

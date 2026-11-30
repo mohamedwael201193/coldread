@@ -13,7 +13,7 @@
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) |
 | Deploy tx | [`0x92980a9f…f42d30`](https://explore.qore.network/tx/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |
 | Job #1, LAB demo | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
-| Job #2, open for applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC |
+| Job #2, open for applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
 | Featured image | `app/public/og.png`, 1200 by 630 |
 | Video walkthrough, 3 minutes | slot reserved for the owner's recording, link pasted here before submission |
 
@@ -41,6 +41,8 @@ A job runs with four parties and no administrator.
 ![Diagram: who sees what](docs/diagrams/who-sees-what.svg)
 
 The applicant's skills go to the panel, sealed. Their identity goes into a ciphertext that the panel cannot open. The chain stores bytes, hashes and signatures, and holds no plaintext, no name and no money.
+
+Job #2 uses the public LAB demo panel; applicant skills on it are readable by anyone. Identity stays sealed under the applicant's own key. A production job uses a real panel with private keys.
 
 The app also ships a LAB job that runs the same flow entirely in the browser with demo keys, labelled LAB on every screen, so a reviewer can try sealing, scoring and opening without a transaction.
 
@@ -79,7 +81,7 @@ One random 32-byte master is created per application, in the browser, and never 
 - K is derived with HKDF-SHA256 from the master and the job id, and encrypts the identity plaintext with AES-256-GCM. The additional authenticated data binds the chain id, the contract address, the job id and the applicant address, so a ciphertext cannot be replayed into another job or another contract.
 - The 24-word BIP-39 phrase is the only copy of the master that leaves the tab.
 
-Skills take a different path. They are sealed to the panel's registered cards with QoreSeal, hybrid ML-KEM-1024 and X25519, under an AAD that names the job and the application. Sealing refuses when a recipient card does not match the KEM hash pinned in the job, so an application cannot be sealed to a key the employer swapped in later.
+Skills take a different path. They are sealed to the panel's registered cards with QoreSeal, hybrid ML-KEM-1024 and X25519, under an AAD that names the job and the application. Sealing refuses when a recipient card does not match the KEM hash pinned in the job, so an application cannot be sealed to a key the employer swapped in later. On job #2 the recipients are the LAB demo panel, whose keys are public by design, so skills sealed to that job are readable by anyone; the identity ciphertext is unaffected, because it opens only with K.
 
 ## Built on QoreChain
 
@@ -141,7 +143,7 @@ Everything below is on Diana, or in this repository, and every on-chain row link
 | Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…aaa357`](https://explore.qore.network/tx/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
 | Job #2 created, open to applications | [`0x0f01f5dd…48706`](https://explore.qore.network/tx/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
 
-Job #2 is open now: threshold 2 of 3, shortlist cap 3, minimum 6 applicants, application cap 200, apply until 11 Dec 2026 22:29 UTC, review until 13 Dec 2026 22:29 UTC. It was created through the same signed path any employer uses, with the job document hash committed at creation.
+Job #2 is open now: threshold 2 of 3, shortlist cap 3, minimum 6 applicants, application cap 200, apply until 11 Dec 2026 22:29 UTC, review until 13 Dec 2026 22:29 UTC. It uses the same LAB demo panel as job #1, whose keys are public, so skills applied to it are readable by anyone; identity stays sealed under the applicant's own key. It was created through the same signed path any employer uses, with the job document hash committed at creation.
 
 The accounts behind those transactions:
 
