@@ -99,13 +99,13 @@ export async function windowState(acct: RecipientAccount) {
 // from the app goes through /api/tx (the relayer) instead.
 
 /** Sign a Coldread digest with an ML-DSA key over the QoreX-compatible message bytes.
- * `secretKey` must be the FULL 4,896-byte ML-DSA-87 secret key from
- * `mldsa.keygen(seed).secretKey` — the 32-byte seed throws a clear error here
- * instead of the library's cryptic one. */
+ * `secretKey` must be the FULL 4,896-byte ML-DSA-87 secret key of the
+ * REGISTERED account key, i.e. `(await deriveFromMaster(master)).pqc.secretKey`. A key from
+ * `mldsa.keygen(pqcSecret)` is a different key and fails on chain. The 32-byte seed throws a clear error. */
 export async function signDigest(secretKey: Uint8Array, digest: Hex): Promise<Hex> {
   if (secretKey.length !== 4896) {
     throw new Error(
-      `signDigest needs the full 4,896-byte ML-DSA-87 secret key (got ${secretKey.length} bytes). Derive it with mldsa.keygen(seed).secretKey — the 32-byte seed is not a signing key.`,
+      `signDigest needs the full 4,896-byte ML-DSA-87 secret key (got ${secretKey.length} bytes). Use deriveFromMaster(master).pqc.secretKey — the 32-byte seed is not a signing key.`,
     );
   }
   return bytesToHex(mldsa.sign(secretKey, pqMessage(digest)));

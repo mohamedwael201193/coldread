@@ -123,7 +123,7 @@ export function Apply() {
     setBusy('Sealing your work to the panel…');
     try {
       const jobId = isLab ? 1n : BigInt(id ?? '0'); // LAB receipts use 1; LIVE uses the job id in the URL.
-      const { secp, pqcSecret, K } = keyMaterial(master, jobId);
+      const { secp, K } = keyMaterial(master, jobId);
       const account = privateKeyToAccount(`0x${Buffer.from(secp).toString('hex')}` as Hex);
       const applicant = account.address;
       const appId = appIdOf(jobId, applicant);
@@ -148,7 +148,10 @@ export function Apply() {
       });
       const { mldsa } = await import('@qorechain/pqc');
       const { pqMessage } = await import('../lib/digests');
-      const sig = bytesToHex(mldsa.sign(mldsa.keygen(pqcSecret).secretKey, pqMessage(digest)));
+      // Sign with the SAME ML-DSA key that registerKey() registers (the SDK's address-bound derivation).
+      const { deriveFromMaster: deriveSigner } = await import('../lib/recipient');
+      const signer = await deriveSigner(master);
+      const sig = bytesToHex(mldsa.sign(signer.pqc.secretKey, pqMessage(digest)));
       const ok = await requestReview({
         title: 'Review your application',
         rows: [
