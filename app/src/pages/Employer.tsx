@@ -25,6 +25,7 @@ export function Employer() {
   const [feeAmount, setFeeAmount] = useState('');
   const [payload, setPayload] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  const [sample, setSample] = useState('');
   const [error, setError] = useState('');
 
   const runChecker = async () => {
@@ -45,18 +46,32 @@ export function Employer() {
         ]);
         setMsg('Panel setup checker: all rows green (LAB demo keys). On a live job these rows read pqcKeyStatus, the KEM registry and the recipient cards from the chain.');
       } else {
-        const { keyStatus } = await import('../lib/chain');
+        const { keyStatus, readJob } = await import('../lib/chain');
         const { fetchKemKeyStatus } = await import('../lib/seal');
+        const { findRealKeysJob, loadLiveRecipients } = await import('../lib/liveRecipients');
+        const jid = await findRealKeysJob();
+        if (jid === null) {
+          // No job with real keys yet: show the LAB sample, clearly labelled, instead of failing real addresses.
+          setSample('LAB sample: no job with real, team-held keys exists on chain yet. These rows are the placeholder LAB panel, not live accounts.');
+          setRows(job.panel.map((p, i) => ({ who: `LAB sample panel member ${i + 1}`, address: p.address, pq: 'LAB sample: not a live account', kem: 'LAB sample: not a live account', card: 'LAB sample', ok: false })));
+          return;
+        }
+        const { job: jv, panel: pv } = await readJob(jid);
+        setSample(`Live: the panel and employer of job ${jid.toString()} (real, team-held keys; a team test), read from the chain now.`);
+        let cardState = 'every pinned card verified against the chain keys and pins';
+        try { await loadLiveRecipients(jid); } catch (e) { cardState = `NOT verified: ${e instanceof Error ? e.message : String(e)}`; }
+        const addrs = [...(pv[0] as readonly string[]), (jv as unknown as { employer: string }).employer];
         const out: CheckRow[] = [];
-        for (const p of [...job.panel.map((x) => x.address), job.employer.address]) {
+        for (let i = 0; i < addrs.length; i++) {
+          const p = addrs[i];
           const st = await keyStatus(p as Address);
           const kem = await fetchKemKeyStatus(p);
           out.push({
-            who: p, address: p,
+            who: i < 3 ? `Panel member ${i + 1}` : 'Employer', address: p,
             pq: st.registered ? `registered · algo ${st.algoId} · PoP ${st.possessionProven}` : 'NOT registered',
             kem: kem.registered ? `registered · ${kem.algorithmName ?? 'ML-KEM-1024'}` : 'NOT registered',
-            card: 'fetch /cards/<addr>.json and verify (see reviewer kit)',
-            ok: st.registered && st.possessionProven && !!kem.registered,
+            card: cardState,
+            ok: st.registered && st.possessionProven && !!kem.registered && cardState.startsWith('every'),
           });
         }
         setRows(out);
@@ -143,6 +158,7 @@ export function Employer() {
         <button className="cr-btn cr-btn--primary" onClick={runChecker} disabled={checking}>
           <span>{checking ? 'Checking…' : 'Check panel setup'}</span>
         </button>
+        {rows && sample && <p className="cr-fine" data-testid="checker-scope">{sample}</p>}
         {rows && (
           <div className="cr-scrollx">
           <table className="cr-table">

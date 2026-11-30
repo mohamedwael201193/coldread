@@ -104,3 +104,18 @@ export async function loadLiveRecipients(jobId: bigint): Promise<SealRecipient[]
     { fetchCard: fetchCard as RecipientDeps['fetchCard'], verifyCard: verifyCard as RecipientDeps['verifyCard'], fetchPqPublicKey },
   );
 }
+
+/** The newest job whose meta pins real recipient cards (null when none, or when the chain cannot be read). */
+export async function findRealKeysJob(): Promise<bigint | null> {
+  const { nextJobId } = await import('./chain');
+  const last = await nextJobId();
+  for (let id = last; id >= 1n && id > last - 12n; id--) {
+    try {
+      const r = await loadLiveRecipients(id);
+      if (r) return id;
+    } catch {
+      // a job whose pins do not verify is not a usable real-keys job; keep looking
+    }
+  }
+  return null;
+}

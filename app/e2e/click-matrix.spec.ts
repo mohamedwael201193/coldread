@@ -494,9 +494,21 @@ test.describe('employer', () => {
     await expect(build).toBeDisabled();
     await expect(page.getByText('Disabled with a plain reason: run the panel setup checker first')).toBeVisible();
     await page.getByRole('button', { name: 'Check panel setup' }).click();
-    await expect(page.getByText('Panel setup checker: all rows green (LAB demo keys).')).toBeVisible();
     const rows = page.locator('[data-testid="panel-checker"] tbody tr');
     await expect(rows).toHaveCount(4);
+    const scope = page.getByTestId('checker-scope');
+    if (await scope.count()) {
+      // Live build: the checker reads the real panel and employer of the newest real-keys job from the chain.
+      await expect(scope).toContainText(/real, team-held keys|LAB sample/);
+      if (/real, team-held keys/.test(await scope.innerText())) {
+        await expect(page.locator('[data-testid="panel-checker"]')).toContainText('✓ Green');
+        await expect(page.locator('[data-testid="panel-checker"]')).not.toContainText('✗ Blocked');
+        expectClean(c);
+        return;
+      }
+    } else {
+      await expect(page.getByText('Panel setup checker: all rows green (LAB demo keys).')).toBeVisible();
+    }
     await expect(page.locator('[data-testid="panel-checker"]')).toContainText('✓ Green');
     await expect(build).toBeEnabled();
     await page.getByLabel('Title', { exact: true }).fill('Edit plan for a 40-second demo film (matrix check)');

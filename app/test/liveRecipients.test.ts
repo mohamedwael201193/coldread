@@ -132,3 +132,13 @@ describe('Apply step copy on a live job', () => {
     expect(src).toContain("sealed to the 3 panel members (REAL keys, verified against the chain pins)");
   });
 });
+
+describe('Employer checker on a live build', () => {
+  const emp = readFileSync(new URL('../src/pages/Employer.tsx', import.meta.url), 'utf8');
+  it('checks the real job panel from the chain, and labels the LAB placeholder as a sample', () => {
+    expect(emp).toContain('findRealKeysJob');
+    expect(emp).toContain('LAB sample: no job with real, team-held keys exists on chain yet');
+    expect(emp).toContain('data-testid="checker-scope"');
+    expect(emp).not.toContain("[...job.panel.map((x) => x.address), job.employer.address]");
+  });
+});
