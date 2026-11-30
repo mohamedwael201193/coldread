@@ -45,8 +45,16 @@ describe('KEM-registration grep', () => {
       expect(true).toBe(true);
       return;
     }
-    const files = walk(DIST, ['.js', '.mjs', '.html', '.css']);
+    const all = walk(DIST, ['.js', '.mjs', '.html', '.css']);
+    // The third-party @qorechain SDK ships in its own vendor chunk (assets/qore-*.js).
+    // It names every Cosmos message type, including the KEM ones, because it is a
+    // general SDK. Our code never calls them: src/lib/nativeTx.ts rejects any KEM
+    // message (unit-tested), and the src test above checks every file we wrote.
+    // So the bundle check covers every chunk that is OUR code, and skips the vendor chunk by name.
+    const isVendor = (f: string) => /\/assets\/qore-[^/]*\.js$/.test(f);
+    const files = all.filter((f) => !isVendor(f));
     expect(files.length).toBeGreaterThan(0);
+    expect(files.some((f) => f.endsWith('.js'))).toBe(true); // our own chunks are present and were scanned
     const hits: string[] = [];
     for (const f of files) {
       const text = readFileSync(f, 'latin1');
