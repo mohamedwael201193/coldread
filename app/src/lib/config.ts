@@ -17,6 +17,10 @@ export const contractAddress = COLDREAD_ADDRESS;
 export const CHAIN_ID = 9800;
 export const COSMOS_CHAIN_ID = 'qorechain-diana';
 export const EXPLORER = 'https://explore.qore.network';
+// The Dashboard explorer is the one that renders an EVM 0x hash; the standalone
+// app answers one with an encoding error. Both read the network from their own
+// header toggle (default Mainnet), so a visitor clicks Testnet once.
+export const DASHBOARD_EXPLORER = 'https://dashboard.qorechain.io/explorer';
 export const FAUCET_URL = 'https://dashboard.qorechain.io/faucet';
 export const SOURCE_URL = 'https://github.com/mohamedwael201193/coldread';
 export const TESTNET_BADGE = 'Testnet — Diana, no monetary value';
@@ -24,6 +28,7 @@ export const TESTNET_BADGE = 'Testnet — Diana, no monetary value';
 export const isEvmHash = (hash: string) => /^0x[0-9a-fA-F]{64}$/.test(hash);
 export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : `${EXPLORER}/tx/${hash}`);
 export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}`;
+export const dashTxUrl = (hash: string) => `${DASHBOARD_EXPLORER}/tx/${hash}`;
 
 // Plain chain literal, NOT viem's defineChain(): defineChain is a runtime
 // value import, so using it here pulled all of viem (and, through it, the

@@ -1,6 +1,6 @@
 // /check/:hash — one transaction, read from Diana on this visit.
 import { Link, useParams } from 'react-router-dom';
-import { addrUrl, contractAddress, isEvmHash } from '../lib/config';
+import { addrUrl, contractAddress, dashTxUrl, isEvmHash } from '../lib/config';
 import { useTx } from '../lib/live';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
@@ -47,8 +47,9 @@ export function Check() {
             · <Link to="/jobs">Jobs</Link>
           </p>
           <p style={{ color: '#6b7280', fontSize: 13, lineHeight: 1.6 }}>
-            This explorer renders Cosmos transaction hashes only, so it cannot open an EVM hash like this one. The details
-            above are read straight from the chain RPC (chain 9800), on this visit.
+            The standalone explorer renders Cosmos transaction hashes only, so it cannot open an EVM hash like this one.{' '}
+            <a href={dashTxUrl(hash)} target="_blank" rel="noreferrer">Open it on the Dashboard explorer</a> and click
+            Testnet once in its header. The details above are read straight from the chain RPC (chain 9800), on this visit.
           </p>
         </section>
       )}
