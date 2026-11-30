@@ -11,8 +11,45 @@ import { LAB_JOB, SNAPSHOT, normalizeJobId } from '../lib/ledger';
 import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
+import { useLiveJobs, type LiveJob } from '../lib/live';
+import { addrUrl } from '../lib/config';
+
+function LiveProof({ j }: { j: LiveJob }) {
+  const closed = j.applyDeadline * 1000 <= Date.now();
+  return (
+    <div className="cr-page" data-testid="proof-page">
+      <BackLink to="/jobs">Jobs</BackLink>
+      <p><Tag kind="LIVE" /></p>
+      <h1 className="cr-h1--sm cr-h1--long">Proof — on-chain job #{j.jobId}</h1>
+      <p className="cr-lead--sm">Every row is read from the contract on this visit. A step that has not happened on chain says so.</p>
+      <Timeline
+        rows={[
+          { n: 1, title: 'Job created', detail: `Cap ${j.maxShortlist}, panel ${j.k} of ${j.n}, minimum ${j.minApplicants} applicants, pinned at creation.`, tag: 'LIVE', done: true, block: j.createdBlock },
+          { n: 2, title: 'Applications', detail: `${j.applicationCount} on chain, ${j.activeCount} active. The apply window ${closed ? 'has closed' : 'is open'}.`, tag: 'LIVE', done: j.applicationCount > 0 },
+          { n: 3, title: 'Score commits and reveals', detail: j.commitCount + j.revealCount > 0 ? `${j.commitCount} commit${j.commitCount === 1 ? '' : 's'}, ${j.revealCount} reveal${j.revealCount === 1 ? '' : 's'}.` : 'None yet. No score is public before every commit or the window closes.', tag: 'LIVE', done: j.commitCount > 0 },
+          { n: 4, title: 'Shortlist committed', detail: j.committed ? `Committed with ${j.shortlistCount} shortlisted.` : 'Not committed yet.', tag: 'LIVE', done: j.committed, ...(j.committed ? { block: j.committedBlock } : {}) },
+          { n: 5, title: 'Keys released', detail: j.committed ? 'Release is the candidate’s choice and must land after the commit block.' : 'Needs a committed shortlist first.', tag: 'LIVE', done: false },
+        ]}
+      />
+      <section className="cr-card">
+        <h2>Panel</h2>
+        <ul>{j.panel.map((a) => (<li key={a} className="cr-mono"><a href={addrUrl(a)}>{a}</a></li>))}</ul>
+      </section>
+      <section className="cr-card">
+        <h2>Verify it yourself</h2>
+        <pre className="cr-receipt">{`node tools/reverify.mjs --job ${j.jobId}`}</pre>
+        <p>This page does not run the script. It must end “0 failed”.</p>
+      </section>
+      <section className="cr-card">
+        <h2>Honesty box</h2>
+        <p>This page proves a <strong>process</strong>: the order of events, the cap on how many identities can ever unlock, who signed, and that scoring was committed blind. It does <strong>not</strong> prove that no bias happened.</p>
+      </section>
+    </div>
+  );
+}
 
 export function ProofIndex() {
+  const live = useLiveJobs();
   // START HERE step 2: opening a proof page is the step.
   useEffect(() => { markStartStep('proof'); }, []);
   return (
@@ -29,19 +66,28 @@ export function ProofIndex() {
             <h2><Link to="/proof/lab-1">{LAB_JOB.title}</Link></h2>
             <p className="cr-mono">LAB · Open · panel {LAB_JOB.panel.length} reviewers · cap {LAB_JOB.maxShortlist}</p>
             <p>The shape of a live proof page, on the LAB demo job: timeline, never-revealed table,
-              independence signals and the verify box. No job exists on chain yet, so the rows are
-              the shape, not a live record.</p>
+              independence signals and the verify box. It is the shape of a live record, not one.</p>
           </div>
           <div className="cr-jobcard__end">
             <Tag kind="LAB" />
             <Link className="cr-btn cr-btn--primary cr-btn--sm" to="/proof/lab-1"><span>Read the proof</span></Link>
           </div>
         </li>
+        {live.data?.jobs.map((j) => (
+          <li key={j.jobId} className="cr-jobcard">
+            <div>
+              <h2><Link to={`/proof/${j.jobId}`}>On-chain job #{j.jobId}</Link></h2>
+              <p className="cr-mono">{j.state} · panel {j.k} of {j.n} · {j.applicationCount} application{j.applicationCount === 1 ? '' : 's'}</p>
+            </div>
+            <div className="cr-jobcard__end">
+              <Tag kind="LIVE" />
+              <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/proof/${j.jobId}`}><span>Read the proof</span></Link>
+            </div>
+          </li>
+        ))}
       </ul>
-      <Banner kind="info">
-        No live proof exists yet — the contract is not deployed. Live proofs appear here the moment
-        a job is created on chain. Recorded snapshot {SNAPSHOT.capturedAt}.
-      </Banner>
+      {live.isError && <Banner kind="warn">The chain read did not answer, so live proofs are not listed right now.</Banner>}
+      {live.data && live.data.jobs.length === 0 && <Banner kind="info">No job exists on chain yet.</Banner>}
     </div>
   );
 }
@@ -51,12 +97,17 @@ export function Proof() {
   // START HERE step 2: opening a proof page is the step.
   useEffect(() => { markStartStep('proof'); }, []);
   const isLab = normalizeJobId(id) === 'lab-1';
+  const live = useLiveJobs();
   if (!isLab) {
+    const found = live.data?.jobs.find((x) => String(x.jobId) === (id ?? '').trim());
+    if (found) return <LiveProof j={found} />;
     return (
       <div className="cr-page" data-testid="proof-page">
         <BackLink to="/jobs">Jobs</BackLink>
         <h1 className="cr-h1--sm">Proof — job {id}</h1>
-        <Banner kind="info">No live proof yet — the contract is deploying. The LAB demo proof is open now.</Banner>
+        <Banner kind="info">
+          {live.isLoading ? 'Reading the contract…' : live.isError ? 'The chain read did not answer, so this proof cannot be shown right now.' : `No job with id ${id} exists on chain.`}
+        </Banner>
       </div>
     );
   }
@@ -67,13 +118,13 @@ export function Proof() {
       <p><Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={`Recorded snapshot · ${SNAPSHOT.capturedAt}`} /></p>
       <h1 className="cr-h1--sm cr-h1--long">Proof — {j.title}</h1>
       <p className="cr-lead--sm">
-        LAB demo job. No job exists on chain yet, so there is no commit block, no shortlist and no releases
-        to show. The rows below are the shape the live page will carry — each with a block number and a tx link.
+        LAB demo job, not a chain record. The rows below are the shape a live proof page carries — each with a
+        block number and a tx link. The live jobs have their own proof pages.
       </p>
       <Timeline
         rows={[
           { n: 1, title: 'Job created', detail: `Cap ${j.maxShortlist}, panel 2 of 3, deadlines pinned, label LAB.`, tag: 'LAB', done: true },
-          { n: 2, title: 'Applications opened and closed', detail: '0 applications on chain — contract deploying.', tag: 'SNAPSHOT', done: false },
+          { n: 2, title: 'Applications opened and closed', detail: 'LAB job: no applications on chain. See the live jobs for real counts.', tag: 'SNAPSHOT', done: false },
           { n: 3, title: 'Score commits and reveals', detail: 'No score public before all committed or the window closed: not yet testable.', tag: 'ILLUSTRATION', done: false },
           { n: 4, title: 'Shortlist committed', detail: 'No shortlist yet. When it lands: appIds, signer indices, block, “matches default rule: yes/no”.', tag: 'ILLUSTRATION', done: false },
           { n: 5, title: 'Keys released', detail: 'No releases yet. Each release must satisfy releasedBlock > committedBlock.', tag: 'ILLUSTRATION', done: false },
@@ -92,8 +143,8 @@ export function Proof() {
       </section>
       <IndependencePanel
         signals={[
-          { label: 'Panel keys registered before the job', kind: 'ON_CHAIN', detail: 'Checked at job creation from pqcKeyStatus; not yet testable — no job on chain.' },
-          { label: 'Distinct panel addresses, ML-DSA key hashes and KEM hashes', kind: 'ON_CHAIN', detail: 'Enforced by the contract at creation; not yet testable.' },
+          { label: 'Panel keys registered before the job', kind: 'ON_CHAIN', detail: 'Checked at job creation from pqcKeyStatus; read live on the on-chain job pages.' },
+          { label: 'Distinct panel addresses, ML-DSA key hashes and KEM hashes', kind: 'ON_CHAIN', detail: 'Enforced by the contract at creation.' },
           { label: 'Reviewers are distinct humans', kind: 'DECLARED', detail: 'The chain cannot prove this. Public identities with attestations are optional and labelled DECLARED.' },
           { label: 'Employer funded and keyed independently of the team', kind: 'DECLARED', detail: 'Funding source traced by tools/independence.mjs once the job exists.' },
         ]}
@@ -101,7 +152,7 @@ export function Proof() {
       <section className="cr-card">
         <h2>Verify it yourself</h2>
         <pre className="cr-receipt">node tools/reverify.mjs --job lab-1</pre>
-        <p>Last result: not run yet — no job on chain. The command above is what the judges run; it must end “0 failed”.</p>
+        <p>The command above is what the judges run; it must end “0 failed”.</p>
       </section>
       <section className="cr-card">
         <h2>Honesty box</h2>

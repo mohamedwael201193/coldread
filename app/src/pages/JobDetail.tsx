@@ -4,19 +4,65 @@ import { Link, useParams } from 'react-router-dom';
 import { LAB_JOB, SNAPSHOT, feeLine, normalizeJobId } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
+import { useLiveJobs, type LiveJob } from '../lib/live';
+import { addrUrl } from '../lib/config';
+
+const when = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+
+function LiveJobView({ j }: { j: LiveJob }) {
+  const open = j.state === 'Open' && j.applyDeadline * 1000 > Date.now();
+  return (
+    <div className="cr-page" data-testid="job-page">
+      <BackLink to="/jobs">Jobs</BackLink>
+      <p><Tag kind="LIVE" /></p>
+      <h1 className="cr-h1--sm">On-chain job #{j.jobId}</h1>
+      <p className="cr-lead--sm">State {j.state}. Read from the contract on this visit. The title, rubric and fee wording are in the job meta, whose hash is pinned on chain.</p>
+      <div className="cr-jobgrid">
+        <section>
+          <h2>Counts on chain</h2>
+          <ul className="cr-chips">
+            <li><b>{j.applicationCount}</b> application{j.applicationCount === 1 ? '' : 's'}</li>
+            <li><b>{j.activeCount}</b> active</li>
+            <li><b>{j.commitCount}</b> score commit{j.commitCount === 1 ? '' : 's'}</li>
+            <li><b>{j.revealCount}</b> reveal{j.revealCount === 1 ? '' : 's'}</li>
+            <li><b>{j.shortlistCount}</b> shortlisted</li>
+          </ul>
+          <h2>Rules pinned at creation</h2>
+          <p>Panel {j.k} of {j.n} must sign the shortlist. Shortlist cap {j.maxShortlist}. Minimum applicants {j.minApplicants}. Maximum applications {j.maxApplications}. Created at block {j.createdBlock.toLocaleString('en-US')}.</p>
+          <p><Link to={`/proof/${j.jobId}`}>Proof page for this job</Link></p>
+        </section>
+        <aside>
+          <h2>Panel</h2>
+          <ul>{j.panel.map((a) => (<li key={a} className="cr-mono"><a href={addrUrl(a)}>{a}</a></li>))}</ul>
+          <h2>Deadlines</h2>
+          <p className="cr-mono">Apply by {when(j.applyDeadline)}<br />Review by {when(j.reviewDeadline)}</p>
+          {open ? (
+            <Link className="cr-btn cr-btn--primary" to={`/apply/${j.jobId}`}><span>Apply cold</span></Link>
+          ) : (
+            <Banner kind="info">Applications are closed for this job ({j.state}, apply deadline {when(j.applyDeadline)}).</Banner>
+          )}
+          <p className="cr-fine">Names unlock only after the shortlist is signed on chain. You decide whether to release.</p>
+        </aside>
+      </div>
+    </div>
+  );
+}
 
 export function JobDetail() {
   const { id } = useParams();
   const isLab = normalizeJobId(id) === 'lab-1';
+  const live = useLiveJobs();
   if (!isLab) {
+    const found = live.data?.jobs.find((x) => String(x.jobId) === (id ?? '').trim());
+    if (found) return <LiveJobView j={found} />;
     return (
       <div className="cr-page" data-testid="job-page">
         <BackLink to="/jobs">Jobs</BackLink>
-        <h1 className="cr-h1--sm">Job {id} not found here yet</h1>
+        <h1 className="cr-h1--sm">Job {id}</h1>
         <Banner kind="info">
-          Live jobs appear once the contract is deployed. The LAB demo job is open now.
+          {live.isLoading ? 'Reading the contract…' : live.isError ? 'The chain read did not answer, so this job cannot be shown right now.' : `No job with id ${id} exists on chain.`}
         </Banner>
-        <Link className="cr-btn cr-btn--primary" to="/job/lab-1"><span>Open the LAB demo job</span></Link>
+        <Link className="cr-btn cr-btn--primary" to="/jobs"><span>All jobs</span></Link>
       </div>
     );
   }

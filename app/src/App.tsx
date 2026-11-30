@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { lazy, Suspense, useEffect } from 'react';
+import { Check } from './pages/Check';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { AppShell } from './components/AppShell';
@@ -110,7 +111,7 @@ export function App() {
                 (lab-1; lab-01 resolves to the same job). Any other id
                 404s inside LabDetail — it has no lab run behind it. */}
               <Route path="/lab/:id" element={<LabDetail />} />
-              <Route path="/check/:hash" element={<Jobs />} />
+              <Route path="/check/:hash" element={<Check />} />
               {/* D2: the old catch-all rendered <Landing /> for EVERY
                 unknown path, so /does-not-exist-xyz served the full
                 homepage. Unknown routes now render the real 404 page,

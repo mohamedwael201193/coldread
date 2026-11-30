@@ -7,7 +7,7 @@
 // A zero-padded id (lab-01) resolves to the same job; any other id has no
 // lab run behind it and renders the real 404 page — never the landing page
 // as a stand-in.
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { LAB_JOB, SNAPSHOT, normalizeJobId } from '../lib/ledger';
 import { LabAttacksTable } from './Lab';
 import { NotFound } from './NotFound';
@@ -16,6 +16,8 @@ import { Banner, BackLink } from '../components/misc';
 
 export function LabDetail() {
   const { id } = useParams();
+  // /lab/1 and /lab/01 are the demo job's short names.
+  if (/^0*1$/.test((id ?? '').trim())) return <Navigate to={`/lab/${LAB_JOB.jobId}`} replace />;
   if (normalizeJobId(id) !== LAB_JOB.jobId) return <NotFound />;
   const j = LAB_JOB;
   return (

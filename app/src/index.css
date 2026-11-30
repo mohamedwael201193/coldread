@@ -554,3 +554,6 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-chips__note { color: var(--cr-muted); }
 .cr-jobcard .cr-jobcard__fee { font-size: 14px; color: var(--cr-muted); margin-top: 10px; }
 .cr-h1--long { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; }
+
+/* Long hashes and addresses on live pages wrap instead of widening the viewport. */
+.cr-page, .cr-banner, .cr-card { overflow-wrap: anywhere; }

@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import heroSignature from '../data/heroSignature.json';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
+import { useLiveJobs } from '../lib/live';
 import { totalLocalApps } from '../lib/progress';
 import { Rise, SvgCheck, Tag } from '../components/bits';
 import { EnvelopeField } from '../components/EnvelopeField';
@@ -64,6 +65,11 @@ export function Landing() {
   // go backwards. The live read is primed pre-paint in main.tsx, so the
   // snapshot window is one fetch, not the old ~10–15 s viem import.
   const shown = useLiveBlock();
+  const liveJobs = useLiveJobs();
+  const lj = liveJobs.data;
+  const liveLine = lj
+    ? `${lj.jobs.length} live job${lj.jobs.length === 1 ? '' : 's'} on chain · ${lj.applications} application${lj.applications === 1 ? '' : 's'} on chain`
+    : liveJobs.isError ? 'live chain read unavailable' : 'reading the chain…';
   // Local LAB applications sealed in this browser (progress.ts — the same
   // store the apply flow writes). On chain the count is still 0; the local
   // figure is labelled LAB wherever it is shown, never as on-chain.
@@ -135,7 +141,7 @@ export function Landing() {
         </div>
         <div className="cr-wrap">
           <p className="cr-status cr-hero__docket" data-testid="hero-status">
-            <Tag kind="LAB" /> LAB demo — contract deploying · 0 live jobs · 1 LAB job · {localAppsText} (LAB, not on chain yet)
+            {lj ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" />} {liveLine} · 1 LAB job · {localAppsText} (LAB, not on chain)
             {' · '}
             {shown.live ? (
               <>{`Diana block ${shown.block.toLocaleString('en-US')}`} <Tag kind="LIVE" /></>
@@ -152,19 +158,19 @@ export function Landing() {
       <section className="cr-strip" data-testid="live-strip">
         <div className="cr-wrap cr-strip__grid">
           <div>
-            <p className="cr-kicker">Recorded state</p>
-            <p className="cr-strip__lead">No live jobs yet.</p>
+            <p className="cr-kicker">Read from the chain</p>
+            <p className="cr-strip__lead">{lj ? `${lj.jobs.length} live job${lj.jobs.length === 1 ? '' : 's'}, ${lj.applications} application${lj.applications === 1 ? '' : 's'} on chain.` : liveLine.charAt(0).toUpperCase() + liveLine.slice(1) + '.'}</p>
           </div>
           <div>
             <p className="cr-strip__note">
-              The contract is being deployed. One LAB demo job is open — the full local crypto runs in your
-              browser, no chain transaction — and there are no live applications, no signed shortlists and no
-              releases to count. This is the recorded snapshot from {SNAPSHOT.capturedAt}; no invented users,
-              no invented counts.
+              The contract is deployed on Diana and the counts above are read from it on this visit
+              {lj ? ` (${lj.readAt})` : ''}. {lj && lj.committedJobs === 0 ? 'No shortlist has been signed and no key has been released yet, so there is nothing of that kind to count. ' : ''}
+              One LAB demo job is open as well — the full local crypto runs in your browser, no chain transaction.
+              No invented users, no invented counts.
               {localApps > 0 && (
                 <> You have {localAppsText} sealed in this browser — LAB, not on chain yet.</>
               )}{' '}
-              <Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />
+              {lj ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}
             </p>
             <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
           </div>
@@ -235,8 +241,8 @@ export function Landing() {
           </div>
           <pre className="cr-term" data-testid="stage-log">{`$ node tools/reverify.mjs --job lab-1
 [LAB] job lab-1 · panel 3 of 3 · threshold 2
-[LAB] 0 applications on chain — contract deploying
-[LAB] digest parity: local == contract views (pending deploy)
+[LAB] this is the recorded LAB run; live counts are on /judges and /proof
+[LAB] digest parity: tested in vitest against the on-chain digestApply value
 $ curl https://evm-testnet.qore.host -d '{"method":"eth_blockNumber"}'
 {"result":"0xa736ca"}  # block 10,958,538 · 2026-11-29`}</pre>
           {/* Round 5, Fix 5: the old note dressed the ~50-minute-old
