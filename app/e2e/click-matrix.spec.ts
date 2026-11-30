@@ -216,8 +216,8 @@ test.describe('landing', () => {
     // the recorded snapshot with its label — either way a Diana block
     // number. Never pin the frozen snapshot value here: that was the bug.
     await expect(page.getByTestId('hero-status')).toContainText(/Diana block [\d,]+/);
-    await expect(page.getByTestId('hero-status')).toContainText('LAB demo — contract deploying');
-    await expect(page.getByTestId('live-strip')).toContainText('snapshot');
+    await expect(page.getByTestId('hero-status')).toContainText('1 LAB job');
+    await expect(page.getByTestId('live-strip')).toContainText(/live|snapshot/i);
     await shot(page, 'click-landing-hero');
     expectClean(c);
   });

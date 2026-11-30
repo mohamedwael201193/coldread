@@ -136,6 +136,17 @@ export function Judges() {
         <a href="https://github.com/mohamedwael201193/coldread/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>.
       </p>
 
+      <h2>Jobs 3 and 4: real, team-held keys (team tests)</h2>
+      <p data-testid="judges-real-keys-jobs">
+        Job 3 was created first and is superseded: its meta pinned recipient cards that were later found not to verify
+        (they were signed with the wrong key type), and a job meta cannot be edited, so job 3 takes no applications.
+        Job 4 is the job to judge for sealing. Its panel and employer are four team-held accounts with registered
+        ML-DSA-87 and ML-KEM-1024 keys, and the job meta pins the sha256 of each recipient card. The Apply page reads
+        the meta from the chain, checks every pin, and refuses to seal if any check fails. Every application and
+        transaction on job 4 comes from the team or from our own test agents: they are labelled team tests and are not
+        outside participants.
+      </p>
+
       <h2>Reverify</h2>
       <pre className="cr-receipt">node tools/reverify.mjs --job &lt;id&gt;   # must end "0 failed"</pre>
       <p>This page does not run the script. Run it against any job id above; it must end “0 failed”.</p>
