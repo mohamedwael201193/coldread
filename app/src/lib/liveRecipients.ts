@@ -1,0 +1,81 @@
+// Who a LIVE application is sealed to.
+//
+// A live job's meta (hash-pinned on chain by createJob: keccak256(meta) == metaHash) carries
+// one signed recipient card per panel member. For every panel member this module:
+//   1. finds the card entry for the member's EVM address,
+//   2. fetches /cards/<cosmos>.json and checks its sha256 against the pin in the meta,
+//   3. reads the member's registered ML-KEM key from the chain and checks sha256(key) against the
+//      kemHash pinned in createJob,
+//   4. reads the member's registered ML-DSA key from the chain and checks keccak256(key) against the
+//      pkHash the contract stored, which binds the cosmos address to the EVM address,
+//   5. verifies the card signatures.
+// Any failure refuses to seal. A job whose meta carries no cards (jobs 1 and 2) is a LAB smoke job
+// that was created with label-hash pins: the caller keeps the public LAB demo keys for it and says so.
+import { keccak256, type Hex } from 'viem';
+import type { SealRecipient } from './seal';
+
+export interface CardPin { address: string; evm: string; sha256: string }
+export interface JobMeta { cards?: CardPin[]; employerCard?: CardPin; label?: string }
+
+export interface RecipientDeps {
+  fetchCard: (address: string, expectedSha256: string) => Promise<unknown>;
+  verifyCard: (card: unknown, address: string, pinnedKemHash: Hex) => Promise<SealRecipient>;
+  fetchPqPublicKey: (address: string) => Promise<Uint8Array>;
+}
+
+export function parseMeta(metaHex: Hex): JobMeta | null {
+  try {
+    const bytes = Uint8Array.from(Buffer.from(metaHex.slice(2), 'hex'));
+    const j = JSON.parse(new TextDecoder().decode(bytes)) as JobMeta;
+    return j && typeof j === 'object' ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+/** true when the meta pins real recipient cards for the whole panel. */
+export const hasRealKeys = (meta: JobMeta | null, panel: readonly string[]) =>
+  !!meta?.cards && panel.every((p) => meta.cards!.some((c) => c.evm?.toLowerCase() === p.toLowerCase()));
+
+export async function resolveRecipients(
+  input: { meta: JobMeta; panel: readonly string[]; panelKemHash: readonly Hex[]; panelPkHash: readonly Hex[] },
+  deps: RecipientDeps,
+): Promise<SealRecipient[]> {
+  const out: SealRecipient[] = [];
+  for (let i = 0; i < input.panel.length; i++) {
+    const evm = input.panel[i];
+    const pin = input.meta.cards?.find((c) => c.evm?.toLowerCase() === evm.toLowerCase());
+    if (!pin) throw new Error(`No recipient card is pinned for panel member ${evm}. Refusing to seal.`);
+    const pk = await deps.fetchPqPublicKey(pin.address);
+    if (keccak256(pk).toLowerCase() !== input.panelPkHash[i].toLowerCase()) {
+      throw new Error(`The ML-DSA key registered for ${pin.address} is not the key the contract stored for ${evm}. Refusing to seal.`);
+    }
+    const card = await deps.fetchCard(pin.address, pin.sha256);
+    out.push(await deps.verifyCard(card, pin.address, input.panelKemHash[i]));
+  }
+  if (out.length === 0) throw new Error('Refusing to seal: no verified recipients.');
+  return out;
+}
+
+/** Network side: read the job, its meta and the pins from the chain. Returns null for a LAB smoke job. */
+export async function loadLiveRecipients(jobId: bigint): Promise<SealRecipient[] | null> {
+  const [{ readJob, pub }, { fetchCard, verifyCard, fetchPqPublicKey }, { contractAddress }, { COLDREAD_ABI }] = await Promise.all([
+    import('./chain'), import('./seal'), import('./config'), import('./contract'),
+  ]);
+  const { job, panel } = await readJob(jobId);
+  const createdBlock = job[14] as bigint;
+  const logs = await pub.getLogs({
+    address: contractAddress as Hex,
+    event: COLDREAD_ABI.find((x: { type: string; name?: string }) => x.type === 'event' && x.name === 'JobCreated') as never,
+    args: { jobId } as never,
+    fromBlock: createdBlock,
+    toBlock: createdBlock,
+  });
+  const meta = parseMeta(((logs[0] as unknown as { args?: { meta?: Hex } })?.args?.meta ?? '0x') as Hex);
+  const addrs = [...(panel[0] as readonly string[])];
+  if (!hasRealKeys(meta, addrs)) return null;
+  return resolveRecipients(
+    { meta: meta!, panel: addrs, panelKemHash: [...(panel[2] as readonly Hex[])], panelPkHash: [...(panel[1] as readonly Hex[])] },
+    { fetchCard: fetchCard as RecipientDeps['fetchCard'], verifyCard: verifyCard as RecipientDeps['verifyCard'], fetchPqPublicKey },
+  );
+}

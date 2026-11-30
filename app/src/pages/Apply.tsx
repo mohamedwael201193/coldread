@@ -18,6 +18,7 @@ import { keyMaterial, masterToWords, newMaster } from '../lib/keyderive';
 import { appIdOf, digestApply, kCommitOf } from '../lib/digests';
 import { decryptIdentity, encryptIdentity, bytesToHex } from '../lib/identity';
 import { sealSkills, sealKeysFromMnemonic, type SealRecipient } from '../lib/seal';
+import { loadLiveRecipients } from '../lib/liveRecipients';
 import { leakCheck, leakBlocksSubmit, leakNeedsAck, type LeakFinding } from '../lib/leakcheck';
 import { submitTx } from '../lib/api';
 import { deployed, contractAddress } from '../lib/chain';
@@ -58,6 +59,16 @@ export function Apply() {
   const [ackWarn, setAckWarn] = useState(false);
   const [delayMin, setDelayMin] = useState(0);
   const [busy, setBusy] = useState('');
+  // For a live job: which keys will the application be sealed to? Read from the chain, fail closed.
+  const [keysInfo, setKeysInfo] = useState<{ kind: 'checking' | 'real' | 'lab' | 'error'; text: string }>({ kind: 'checking', text: 'Checking the panel keys on the chain…' });
+  useEffect(() => {
+    if (!isLive) return;
+    let off = false;
+    loadLiveRecipients(BigInt(id ?? '0'))
+      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (REAL team-held keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
+      .catch((e) => { if (!off) setKeysInfo({ kind: 'error', text: `Panel keys could not be verified: ${e instanceof Error ? e.message : String(e)}. Applying is blocked until they verify.` }); });
+    return () => { off = true; };
+  }, [isLive, id]);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<null | {
     appId: Hex; applicant: string; skillsHash: Hex; identityHash: Hex; kCommit: Hex;
@@ -131,7 +142,12 @@ export function Apply() {
       if (skillsBytes.length > 6144) throw new Error('Part 1 is over the 6,144-byte limit.');
       const identityPlain = utf8(JSON.stringify({ v: 1, name, contact, payoutAddress: payout || undefined }));
       if (identityPlain.length > 8192) throw new Error('Part 2 is over the 8,192-byte limit.');
-      const recipients = labDemoRecipients();
+      // LAB (job lab-1) and live LAB smoke jobs (no cards in the meta) seal to the public demo keys.
+      // A live job with pinned recipient cards seals only to keys verified against the chain pins,
+      // and refuses to seal when any check fails.
+      const realRecipients = isLab ? null : await loadLiveRecipients(jobId);
+      const recipients = realRecipients ?? labDemoRecipients();
+      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (REAL team-held keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
       const skillsEnvelope = sealSkills(
         { jobId, appId, recipients, sealMode: 'hybrid' },
         skillsBytes,
@@ -158,7 +174,7 @@ export function Apply() {
           ['Job', `${job.title} (${job.label})`],
           ['Throwaway address', applicant],
           ['Application id', appId],
-          ['Skills envelope', `${skillsEnvelope.length.toLocaleString()} bytes, sealed to 3 reviewers, keys verified: yes (${isLab ? 'LAB' : 'LIVE job, but the same public demo'} keys)`],
+          ['Skills envelope', `${skillsEnvelope.length.toLocaleString()} bytes, sealed to ${keysLabel}`],
           ['Identity ciphertext', `${identityCt.length.toLocaleString()} bytes, AES-256-GCM under K only you hold`],
           ['What is public', 'hashes, sizes, throwaway address — no names'],
         ],
@@ -308,9 +324,9 @@ export function Apply() {
           <ul className="cr-checklist">
             <li><span>Throwaway key made in this browser</span> — done</li>
             <li><span>Funding (0.1 QOR drip) and ML-DSA key registration with proof of possession</span> — <Tag kind="LAB" /> skipped in LAB mode: no chain, no funds move. On a live job this step funds the throwaway account and registers its key, then reads it back.</li>
-            <li><span>Sealing to: 3 reviewers, keys verified: yes</span> — LAB demo keys (public BIP-39 test mnemonic)</li>
+            <li><span>{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes'}</span>{isLive ? '' : ' — LAB demo keys (public BIP-39 test mnemonic)'}</li>
           </ul>
-          <button className="cr-btn cr-btn--primary" onClick={() => setStep(3)}><span>Write my application</span></button>
+          <button className="cr-btn cr-btn--primary" onClick={() => setStep(3)} disabled={isLive && keysInfo.kind === 'error'}><span>Write my application</span></button>
         </section>
       )}
 
