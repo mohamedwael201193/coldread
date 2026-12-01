@@ -12,6 +12,7 @@
 // tab-switch path and the boot bundle stays crypto-free.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import type { Hex } from 'viem';
 import { deployed } from '../lib/config';
 import { Tag } from '../components/bits';
@@ -66,6 +67,7 @@ export function Employer() {
   const [posted, setPosted] = useState<bigint | null>(null);
 
   const native = typeof window !== 'undefined' ? qorexNative() : undefined;
+  const qc = useQueryClient();
 
   const connect = async () => {
     setConnErr('');
@@ -130,6 +132,7 @@ export function Employer() {
       setTxBlock(r.block.toLocaleString('en-US'));
       setPosted(r.jobId);
       setPhase('mined');
+      void qc.invalidateQueries({ queryKey: ['live-jobs'] });
     } catch (e) {
       setTxErr(errText(e)); setPhase('failed');
     }
