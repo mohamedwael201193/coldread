@@ -11,49 +11,29 @@ import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 
-const REQUIREMENTS: [string, string][] = [
-  ['ML-KEM-1024 sealing of the skills part to registered, pinned recipient keys', 'seal.ts + cards verified against meta + pqcKeyStatus'],
-  ['Hybrid X25519 with verified recipient cards', 'verifyRecipientCard against REST keys + sha256 pin'],
-  ['Client-side seal and open', 'QoreSeal seal/open in the browser; no server holds plaintext'],
-  ['ML-DSA-87 binding on every state change', 'D_* digests, pqcVerify on chain'],
-  ['pqcKeyStatus 4-tuple with PoP', 'keyStatus() strict read; contract fails closed'],
-  ['2,592 / 4,627 length checks', 'keyUsable() + contract checkKey'],
-  ['Key pinning at job creation', 'panelKemHash + panelPkHash pinned; mismatch refuses to seal'],
-  ['Domain separation', 'digests.ts tags coldread/*/v1; AADs per §2'],
+// Encrypted Apps requirements, from the prizes page, each with where it runs and how to check it.
+const REQUIREMENTS: [string, string, string][] = [
+  ['ML-KEM-1024 encryption', 'Each applicant\'s answers are sealed in the browser with QoreSeal (ML-KEM-1024 + X25519 hybrid) to every panel member. The released key K is sealed the same way to the panel and the employer.', 'Job 19: two ApplicationSubmitted envelopes (5,161 and 5,326 bytes) and one KeyReleased envelope, all in the event logs.'],
+  ['Registered recipient keys', 'Every panel member and the employer has an ML-KEM-1024 key in the chain\'s KEM registry; createJob pins sha256 of each key. The page reads the registry and refuses to seal on any mismatch.', 'Employer desk: "Check keys on chain" shows each read. KEM registrations for the four QoreX wallets: blocks 11,110,253 to 11,110,355.'],
+  ['ML-DSA key binding (recipient cards)', 'A signed recipient card per member, served at /cards/<qor1>.json, pinned by sha256 in the job meta, verified with verifyRecipientCard against the ML-DSA-87 key registered with proof of possession.', 'Employer desk card column; job 19 and 20 meta pins (Proof page, JobCreated).'],
+  ['Client-side encryption and decryption', 'Seal, open and identity AES-GCM all run in the tab. Panel members open answers with their own seal-key file; the employer opens the released name the same way. No server holds plaintext or a decryption key.', 'Panel desk "Open answers" and Employer "Open released names" (job 19: name decrypted by the employer and by panel member 1, both acked on chain).'],
+  ['Post-quantum signatures on every state change', 'Every action is an ML-DSA-87 signature the contract checks with pqcVerify (0x…0a01): createJob, apply, commit, shortlist (k of n), release, ack. Keys are read from pqcKeyStatus (0x…0a02) with possession proven.', 'Job 19 ledger on /proof/19: 13 transactions. QoreX signed the job, the three commits, two shortlist votes and two acks.'],
 ];
 
-function requirementStatus(i: number, st: LiveStats | undefined): string {
-  const apps = st?.applications ?? 0;
-  const jobs = st?.jobs.length ?? 0;
-  const live = st ? (apps > 0 ? `Live: ${apps} application${apps === 1 ? '' : 's'} on chain, sealed to the public LAB demo keys of jobs 1 and 2 (the skills part is NOT private)` : jobs > 0 ? `Live: ${jobs} job${jobs === 1 ? '' : 's'} on chain, no application yet` : 'Not yet on chain') : 'Live read unavailable';
-  switch (i) {
-    case 0: case 1: return `Code + tests. ${live}`;
-    case 2: return 'Tested (vitest seal.test.ts)';
-    case 3: return apps > 0 ? `Contract deployed. Live: ${apps} application signature${apps === 1 ? '' : 's'} verified by pqcVerify on chain` : 'Contract deployed. No ML-DSA-signed transaction on chain yet';
-    case 4: case 5: return 'Code + tests; read live by the apply flow';
-    case 6: return jobs > 0 ? `Code + tests. Live: ${jobs} job${jobs === 1 ? '' : 's'} created. On jobs 1 and 2 the pinned hashes are hashes of LAB labels, not real key material (smoke jobs)` : 'Code + tests; no job on chain yet';
-    default: return 'Tested (digests.test.ts, pqmessage.test.ts)';
-  }
-}
-
-function claimRows(st: LiveStats | undefined): [string, string, string][] {
-  const none = st ? 'Not yet on chain' : 'Live read unavailable';
-  const jobs = st?.jobs ?? [];
-  const ids = jobs.map((j) => `#${j.jobId}`).join(', ');
-  return [
-    ['Contract deployed; bytecode matches build; literals 0a01/0a02', 'deployments/diana.json + deploy.mjs --check', deployed ? `Live: deployed at ${contractAddress}` : 'Not deployed'],
-    ['Job created with a fixed cap and pinned, distinct panel keys', 'createJob tx, job id', jobs.length ? `Live: job${jobs.length === 1 ? '' : 's'} ${ids} on chain` : none],
-    ['Panel and employer registered ML-KEM-1024 keys with the kit, outside any web page', 'KEM registration txs + REST read-back', jobs.length ? 'Live: createJob enforces registered ML-DSA-87 keys for the employer and panel. For ML-KEM it only requires non-zero, distinct pinned hashes. Jobs 1 and 2 pin label hashes (no KEM key registered); a real-keys job pins sha256 of the registered ML-KEM key' : none],
-    ['N applicants applied from throwaway PoP accounts', 'N apply txs', st && st.applications > 0 ? `Live: ${st.applications} application${st.applications === 1 ? '' : 's'} on chain (see /proof). These include applications sent by the team while testing; none is counted as an outside applicant.` : none],
-    ['Scoring was blind: all commits precede every reveal', 'commit + reveal txs and blocks', st && st.commits > 0 ? `Live: ${st.commits} score commit${st.commits === 1 ? '' : 's'}, ${st.reveals} reveal${st.reveals === 1 ? '' : 's'}` : 'Not yet on chain: no score commit has been made'],
-    ['Shortlist committed with k-of-n ML-DSA-87 signatures', 'commit tx, block B', st && st.committedJobs > 0 ? `Live: ${st.committedJobs} job${st.committedJobs === 1 ? '' : 's'} committed` : 'Not yet on chain: no shortlist has been committed'],
-    ['Shortlisted released after commit', 'release txs, blocks > B', 'Not yet on chain: needs a committed shortlist'],
-    ['M applications never revealed', 'neverRevealable list, reverify check 8', 'Not yet on chain: needs a committed or expired job'],
-    ['Attacks refused on chain', 'mined txs with decoded reverts', 'Not yet on chain: the attack lab is planned, none mined'],
-    ['Coverage, fuzz, invariants, real-crypto layer, live conformance', 'COVERAGE.md, MUTATION.md, conformance doc', 'Recorded in the repository'],
-    ['QCAI audit', 'docs/audit/ (PDF) and docs/AUDIT.md', 'Recorded: 82/100, MEDIUM. The PDF lists one High and it says Ethereum; each finding is triaged in docs/AUDIT.md (false positive, real but harmless, or handled). Evidence for Tech only'],
-  ];
-}
+// Job 19: one full round run from QoreX wallets on the live app (RECORDED, mined 1-2 Dec 2026).
+const JOB19: [string, string, string][] = [
+  ['Employer posts the job (QoreX signs D_CREATE)', '11,110,770', '0x2da285ede948752500d351ecc1ad851ddc3870fca23aca6f66fc7c47fd944dae'],
+  ['Applicant A applies (throwaway key, no wallet)', '11,110,807', '0xd917a6655bd20544c93bf92dbda10fbe3b5cdda64825b1a578110daee8edb2c4'],
+  ['Applicant B applies', '11,110,810', '0xaa3d0aeacb560b7bbdedb7c01a0ee35dbdc78a07ed86958873fd71bf66f48c3b'],
+  ['Panel 1 commits scores (QoreX)', '11,111,261', '0xa2aaf1015439a4d8c8ce95f8ac7f2f1b3e975a49c6910b788b133bb30f162540'],
+  ['Panel 2 commits scores (QoreX)', '11,111,276', '0xdd301dad6bed8624b5f9aeb03b097c5636669d77b301412240b2c9f20c6cf42e'],
+  ['Panel 3 commits scores (QoreX)', '11,111,291', '0xd82ccaaf7c128d4dcbace0cf318261711ce4d6ee02bcc6a380e80a462456f2c7'],
+  ['Reveals 1, 2, 3 (after every commit)', '11,111,305', '0x8789affcf96a3595e11e9bd8096bd235110b78e9c0f285ca929ce5e089a54526'],
+  ['Shortlist on chain, signed by panel 1 and 2 (QoreX)', '11,111,618', '0x1ea11372da5df2e9435ce105cf13ebe448fda04f63e400a804b5f5245f9e39f6'],
+  ['Shortlisted applicant releases their key', '11,111,736', '0xc71cc672426a1f26cbf0e016bf285aef4487f409b2266f445503e9a5a5408e7f'],
+  ['Employer opens the name and acks (QoreX)', '11,111,763', '0xe486358cec7d427a438fe7cb28318ac19812e2ec81d3e1b50f12ea7c3c7994c6'],
+  ['Panel 1 opens the name and acks (QoreX)', '11,111,777', '0x5a63d0a7d26157ef920cc3957cebef21358bee87e221c04b36e6afb436b92ebb'],
+];
 
 export function Judges() {
   // START HERE step 3: opening the judges page is the step.
@@ -78,25 +58,36 @@ export function Judges() {
         </Banner>
       )}
 
-      <h2>Encrypted-track requirements</h2>
+      <section className="cr-card" data-testid="judges-path">
+        <h2>Three minutes</h2>
+        <ol className="cr-judgepath">
+          <li><Link to="/proof/19">Proof of job 19</Link>: one full round on chain, run from four QoreX wallets on this site. Every transaction is listed with its block.</li>
+          <li><Link to="/apply/20">Apply to job 20</Link>: no wallet needed. Your answers are sealed in your browser to the panel's ML-KEM-1024 keys; your name stays locked. Open until 16 Dec 2026. The panel reviews it after the window closes.</li>
+          <li><Link to="/employer">Employer desk</Link> and <Link to="/panel">panel desk</Link>: with QoreX on the Diana testnet, connect and watch every key read come back from the chain.</li>
+          <li><Link to="/lab">Attack lab</Link>: 22 attacks sent to the live contract, one mined transaction each. 21 reverted with the predicted error; one (a wrong key released) is accepted by design and caught by two negative acks on chain.</li>
+        </ol>
+      </section>
+
+      <h2>Encrypted Apps requirements</h2>
       <div className="cr-scrollx cr-status-cards">
       <table className="cr-table" data-testid="requirements-table">
-        <thead><tr><th>Requirement</th><th>Artifact</th><th>Status</th></tr></thead>
+        <thead><tr><th>Requirement</th><th>How Coldread meets it</th><th>Evidence</th></tr></thead>
         <tbody>
-          {REQUIREMENTS.map(([r, a], i) => (
-            <tr key={r}><td data-label="Requirement">{r}</td><td data-label="Artifact">{a}</td><td data-label="Status">{requirementStatus(i, st)}</td></tr>
+          {REQUIREMENTS.map(([r, a, e]) => (
+            <tr key={r}><td data-label="Requirement">{r}</td><td data-label="How">{a}</td><td data-label="Evidence">{e}</td></tr>
           ))}
         </tbody>
       </table>
       </div>
 
-      <h2>Claim to transaction</h2>
+      <h2>Job 19, step by step <Tag kind="RECORDED" /></h2>
+      <p>Posted, reviewed and opened from QoreX wallets on the live site, 1 to 2 December 2026. The applicants are team test runs; the chain checks are the same for anyone. <Link to="/proof/19">The proof page</Link> reads the same list live from the contract.</p>
       <div className="cr-scrollx cr-status-cards">
       <table className="cr-table" data-testid="claims-table">
-        <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+        <thead><tr><th>Step</th><th>Block</th><th>Transaction</th></tr></thead>
         <tbody>
-          {claimRows(st).map(([c, e, s2]) => (
-            <tr key={c}><td data-label="Claim">{c}</td><td data-label="Evidence">{e}</td><td data-label="Status">{s2}</td></tr>
+          {JOB19.map(([c, blk, tx]) => (
+            <tr key={tx}><td data-label="Step">{c}</td><td data-label="Block" className="cr-mono">{blk}</td><td data-label="Transaction" className="cr-mono"><Link to={`/check/${tx}`}>{tx.slice(0, 14)}…{tx.slice(-6)}</Link></td></tr>
           ))}
         </tbody>
       </table>
@@ -105,8 +96,8 @@ export function Judges() {
       <h2>Labels</h2>
       <p>
         <Tag kind="LIVE" /> read from the chain or API on this visit. <Tag kind="RECORDED" /> taken verbatim
-        from committed files or mined logs. <Tag kind="ILLUSTRATION" /> an explanatory drawing, no data claim.{' '}
-        <Tag kind="LAB" /> shortened-timing test job. <Tag kind="SNAPSHOT" /> recorded snapshot with its timestamp.
+        from mined logs or committed files. <Tag kind="ILLUSTRATION" /> an explanatory drawing, no data claim.{' '}
+        <Tag kind="LAB" /> the in-browser demo job, no chain transaction. <Tag kind="SNAPSHOT" /> recorded snapshot with its timestamp.
       </p>
 
       <h2>Relayer status</h2>
@@ -121,40 +112,18 @@ export function Judges() {
         ) : (
           <>The relayer API did not answer on this visit, so no window state is shown. </>
         )}
-        The relayer can censor or delay, never forge: every action is ML-DSA-signed by its actor, and anyone
-        may run another relayer (tools/relay.mjs).
+        The relayer can censor or delay, never forge: every action is ML-DSA-signed by its actor and the contract never reads msg.sender,
+        so anyone may run another relayer (tools/relay.mjs).
       </p>
 
-      <h2>Jobs 1 and 2 are smoke jobs with demo keys</h2>
-      <p data-testid="judges-lab-keys-caveat">
-        Job 1 is the LAB smoke job and job 2 is the demo job (its on-chain meta label is DEMO). Both were created to
-        prove the contract works, and both use label-hash pins: the KEM hashes pinned on them are hashes of label
-        strings, not of registered ML-KEM keys. Applications on them are sealed to the public LAB demo keys (a public
-        BIP-39 test mnemonic), so anyone can decrypt the skills part. They show that the contract, the signatures and
-        the flow work; they do not show private sealing. A job with real, team-held keys is the one to judge for
-        sealing: job 5, below. The QCAI report is triaged finding by finding in{' '}
-        <a href="https://github.com/mohamedwael201193/coldread/blob/main/docs/AUDIT.md">docs/AUDIT.md</a>.
-      </p>
-
-      <h2>Jobs 3 and 4: real, team-held keys (team tests)</h2>
-      <p data-testid="judges-real-keys-jobs">
-        Job 3 was created first and is superseded: its meta pinned recipient cards that were later found not to verify
-        (they were signed with the wrong key type), and a job meta cannot be edited, so job 3 takes no applications.
-        Job 4 is the evidence job for sealing: it carries the recorded lifecycle. Its panel and employer are four team-held accounts with registered
-        ML-DSA-87 and ML-KEM-1024 keys, and the job meta pins the sha256 of each recipient card. The Apply page reads
-        the meta from the chain, checks every pin, and refuses to seal if any check fails. Every application and
-        transaction on job 4 comes from the team or from our own test agents: they are labelled team tests and are not
-        outside participants. Applications from outside people belong on job 5.
-      </p>
-
-      <h2>Job 5 is the try-it job</h2>
-      <p data-testid="judges-try-it-job">
-        Job 5 is open to real applications from outside people. It is team-created, and its panel and employer are the
-        same four team-held accounts with registered ML-DSA-87 and ML-KEM-1024 keys; every KEM pin on it is the sha256
-        of the registered key (4/4, checked against the registry on 30 Nov 2026). Its apply window runs until 17 Dec
-        2026 00:19 UTC, so there is time to apply and to watch the shortlist and the reveal. Job 4 remains the evidence
-        job for the lifecycle already recorded, and every transaction on job 4 is a labelled team test.
-      </p>
+      <h2>What to discount</h2>
+      <ul className="cr-plainlist" data-testid="judges-caveats">
+        <li>Jobs 1 and 2 are smoke jobs sealed to public LAB demo keys: they prove the contract and signatures, not private sealing.</li>
+        <li>Jobs 3 to 18 are team test runs. Job 5's old panel keys are not on hand to review it, so new applications belong on job 20.</li>
+        <li>The default panel is three QoreX wallets the Coldread team runs. Any employer can name their own panel on the employer desk.</li>
+        <li>QoreX does not let a website register an ML-KEM key, so a wallet's KEM key and seal-key file come from <code>tools/qorex-kit.mjs</code>, run locally with the same recovery phrase. The phrase never reaches a page.</li>
+        <li>The chain proves the order of events, who signed, and how many names can ever unlock. It does not prove the panel was unbiased.</li>
+      </ul>
 
       <h2>Reverify</h2>
       <pre className="cr-receipt">node tools/reverify.mjs --job &lt;id&gt;   # must end "0 failed"</pre>

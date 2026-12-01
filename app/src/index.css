@@ -613,3 +613,5 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-modeswitch a:hover { background: var(--cr-fill); }
 .cr-modeswitch__on { background: var(--cr-ink); color: var(--cr-inv-ink); }
 .cr-ledgertable { margin: 0; min-width: 760px; }
+.cr-judgepath { display: grid; gap: 10px; padding-left: 22px; font-size: 16px; line-height: 1.6; }
+.cr-plainlist { display: grid; gap: 8px; padding-left: 20px; list-style: disc; font-size: 16px; line-height: 1.6; color: var(--cr-ink-2); }
