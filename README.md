@@ -9,22 +9,57 @@
 | What | Where |
 | --- | --- |
 | App | https://coldread-app-sepia.vercel.app |
+| Try it, no wallet needed | [Apply to job #20](https://coldread-app-sepia.vercel.app/apply/20), open until 15 Dec 2026 22:31 UTC |
+| A full round on chain | [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): posted, reviewed, shortlisted and opened from QoreX wallets |
+| For judges | https://coldread-app-sepia.vercel.app/judges |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
-| Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) |
-| Deploy tx | [`0x92980a9f…f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 · 3,790,225 gas |
-| Job #1, LAB demo | [`0xacc305b8…aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) · block 10,993,253 |
-| Job #2, open for applications | [`0x0f01f5dd…48706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) · block 10,993,677 · apply until 11 Dec 2026 22:29 UTC · public LAB demo panel |
-| Live applications on job #2 | [`0xf9c1aed8…1ca194`](https://coldread-app-sepia.vercel.app/check/0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194) · block 10,999,947 · [`0x94247b1a…03bb74`](https://coldread-app-sepia.vercel.app/check/0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74) · block 11,000,877 · all three `submitApplication`, status success, relayed through the scoped window; [`0xb35020dd…80a456`](https://coldread-app-sepia.vercel.app/check/0xb35020dddb336484c8ac893857679599867079d87ecd285c9f3a2e071680a456) · block 11,004,679 · a team test application · `getJob(2).applicationCount` read 3 |
-| Job #4, the evidence job | [`0xac9b5849…56da90`](https://coldread-app-sepia.vercel.app/check/0xac9b58491ea9d548085e7e809ab5b2e02ea0959fde4aa9d3e3d6bf6f0056da90) · block 11,012,183 · four registered ML-KEM-1024 keys, 4/4 pins match the registry |
-| Job #5, the try-it job, open for real applications | [`0x66d4ee18…cbf255`](https://coldread-app-sepia.vercel.app/check/0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255) · block 11,017,985 · team-created with the same four registered keys, 4/4 pins match · apply until 17 Dec 2026 00:19 UTC · min 6 applicants, shortlist cap 3 |
-| Featured image | `app/public/og.png`, 1200 by 630 |
-| Video walkthrough, 3 minutes | slot reserved for the owner's recording, link pasted here before submission |
+| Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
+| Demo film | <!-- FILM --> |
 
-Every transaction link here goes to the app's own check page, which reads that transaction straight from the chain RPC (chain 9800). The standalone explorer renders Cosmos transaction hashes only, so an EVM `0x` hash cannot be opened there; QoreChain's Dashboard explorer shows one at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is on Testnet (checked 30 Nov 2026 on the deploy transaction below). The contract address opens on the explorer's address page; both explorers open on Mainnet by default, so click Testnet once in the header and it stays for that browser.
+Every `0x` link goes to the app's own check page, which reads that transaction straight from the chain RPC (chain 9800). QoreChain's Dashboard explorer also renders them at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is switched to Testnet.
 
-Job 5 is the one to try: it is open to applications from outside people, and its apply window runs past judging. Job 4 is the evidence job, where the whole lifecycle was recorded; every transaction on job 4 is a labelled team test, not an outside participant. Both jobs pin four registered ML-KEM-1024 keys, and every pin is the sha256 of the registered key, 4/4 on each (`node tools/reverify.mjs --job 5`).
+The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back on every health call and reports `codeMatch: true`.
 
-The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back from the chain on every health call and compares it to the hash recorded at deploy time, so a silent bytecode swap shows up as `codeMatch: false`. Today it reports `codeMatch: true`.
+## A full round from QoreX wallets: job #19
+
+One job, run end to end through this app from four QoreX wallets on the Diana testnet (an employer and three panel members) and two applicants with throwaway keys. QoreX signed every employer and panel action: its `signArbitrary` produces an ML-DSA-87 signature over `qorechain-msg-v1|qorechain-diana|0x<digest>`, the exact bytes the contract checks with `pqcVerify`, against the key QoreX registered for the account with proof of possession. The applicants are team test runs; the chain checks are the same for anyone.
+
+| Step | Signed by | Block | Transaction |
+| --- | --- | --- | --- |
+| Job posted (`createJob`) | employer, QoreX | 11,110,770 | [`0x2da285ed…fd944dae`](https://coldread-app-sepia.vercel.app/check/0x2da285ede948752500d351ecc1ad851ddc3870fca23aca6f66fc7c47fd944dae) |
+| Application A | throwaway ML-DSA-87 key | 11,110,807 | [`0xd917a665…e8edb2c4`](https://coldread-app-sepia.vercel.app/check/0xd917a6655bd20544c93bf92dbda10fbe3b5cdda64825b1a578110daee8edb2c4) |
+| Application B | throwaway ML-DSA-87 key | 11,110,810 | [`0xaa3d0aea…66f48c3b`](https://coldread-app-sepia.vercel.app/check/0xaa3d0aeacb560b7bbdedb7c01a0ee35dbdc78a07ed86958873fd71bf66f48c3b) |
+| Score commit, panel 1 | QoreX | 11,111,261 | [`0xa2aaf101…0f162540`](https://coldread-app-sepia.vercel.app/check/0xa2aaf1015439a4d8c8ce95f8ac7f2f1b3e975a49c6910b788b133bb30f162540) |
+| Score commit, panel 2 | QoreX | 11,111,276 | [`0xdd301dad…0c6cf42e`](https://coldread-app-sepia.vercel.app/check/0xdd301dad6bed8624b5f9aeb03b097c5636669d77b301412240b2c9f20c6cf42e) |
+| Score commit, panel 3 | QoreX | 11,111,291 | [`0xd82ccaaf…2456f2c7`](https://coldread-app-sepia.vercel.app/check/0xd82ccaaf7c128d4dcbace0cf318261711ce4d6ee02bcc6a380e80a462456f2c7) |
+| Reveals 1, 2, 3 | none needed, must match a signed commit | 11,111,305 · 11,111,315 · 11,111,326 | [`0x8789affc…89a54526`](https://coldread-app-sepia.vercel.app/check/0x8789affcf96a3595e11e9bd8096bd235110b78e9c0f285ca929ce5e089a54526) · [`0x1217bf42…a23ad92a`](https://coldread-app-sepia.vercel.app/check/0x1217bf4219d939c27db2fbd7570c47be80b0b6b85d30c3491f694548a23ad92a) · [`0x2aa9c72b…5df19fd6`](https://coldread-app-sepia.vercel.app/check/0x2aa9c72b2341c335db0adcf61b5045d75e546ded81e1053b9d0d00f95df19fd6) |
+| Shortlist committed, 2 of 3 | panel 1 and 2, QoreX | 11,111,618 | [`0x1ea11372…5f9e39f6`](https://coldread-app-sepia.vercel.app/check/0x1ea11372da5df2e9435ce105cf13ebe448fda04f63e400a804b5f5245f9e39f6) |
+| Key released by the shortlisted applicant | throwaway key | 11,111,736 | [`0xc71cc672…a5408e7f`](https://coldread-app-sepia.vercel.app/check/0xc71cc672426a1f26cbf0e016bf285aef4487f409b2266f445503e9a5a5408e7f) |
+| Employer opens the name, acks | QoreX | 11,111,763 | [`0xe486358c…3c7994c6`](https://coldread-app-sepia.vercel.app/check/0xe486358cec7d427a438fe7cb28318ac19812e2ec81d3e1b50f12ea7c3c7994c6) |
+| Panel 1 opens the name, acks | QoreX | 11,111,777 | [`0x5a63d0a7…36b92ebb`](https://coldread-app-sepia.vercel.app/check/0x5a63d0a7d26157ef920cc3957cebef21358bee87e221c04b36e6afb436b92ebb) |
+
+The applicant who was not shortlisted is never revealable: their key never left their browser. Re-check the whole job from chain logs: `COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19` (9 passed, 0 failed, 3 skipped on 2 Dec 2026).
+
+The four QoreX wallets, public addresses only:
+
+| Role | qor1 | 0x |
+| --- | --- | --- |
+| Employer | `qor1lr0cj8paa8spd8kec24d02hvfc3wapugw025ck` | `0xf8dF891C3De9e0169eD9C2aAd7aaEC4E22eE8788` |
+| Panel 1 | `qor18gte990kma2u4s3sse0drax6cd0x2tu0jpcefk` | `0x3A179295F6DF55CaC230865eD1F4dAc35E652f8F` |
+| Panel 2 | `qor1vn2u4atwxhecpve64ehvup2a80gyfyjwyt75v0` | `0x64d5caF56e35f380B33aaE6EcE055d3bd044924E` |
+| Panel 3 | `qor1t3gxknh8ht0un29n6ekh8z8rm00ykf0k9m83sc` | `0x5c506B4ee7bADFc9a8B3D66D7388E3DBDE4b25f6` |
+
+## Use it with QoreX
+
+| Who | Where | What QoreX does | What the page reads from the chain first |
+| --- | --- | --- | --- |
+| Employer | [/employer](https://coldread-app-sepia.vercel.app/employer) | Signs `D_CREATE` for the job; later signs the ack after opening a released name | Your ML-DSA-87 key and proof of possession (`pqcKeyStatus`), your ML-KEM-1024 key (KEM registry), your recipient card (verified against both), the same for every panel member |
+| Panel member | [/panel](https://coldread-app-sepia.vercel.app/panel) | Signs the score commitment, the shortlist vote and the release ack | Your seat on the job (`panelOf`), the sealed answers (event logs), the revealed scores the shortlist is computed from |
+| Applicant | [/apply/20](https://coldread-app-sepia.vercel.app/apply/20) | Nothing: applicants use a throwaway key made in the tab, so no wallet links them to the application | The panel's pinned keys and cards; sealing is refused on any mismatch |
+
+QoreX registers the account's ML-DSA-87 key on its first send. It does not let a website register an ML-KEM key ("managed by the wallet itself"), so the KEM key, the recipient card and the decryption-only seal-key file come from one local command run with the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
+
+Every multi-step action shows its real progress: signed (the wallet answered), sent (the relayer's tx hash), on chain (the receipt's block).
 
 ## The problem
 
@@ -148,9 +183,9 @@ Everything below is on Diana, or in this repository, and every on-chain row link
 | Deployer funded, 30 QOR | `0932662B…233B` | 10,981,854 |
 | Deployer PQ key registered, proof of possession | `05F14759…324F` | 10,981,859 |
 | EVM window opened, hybrid signature | `6F81C378…C981` | 10,981,862 |
-| Contract deployed | [`0x92980a9f…f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) | 10,993,242 |
-| Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
-| Job #2 created, open to applications | [`0x0f01f5dd…48706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
+| Contract deployed | [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) | 10,993,242 |
+| Job #1 created, LAB demo, 2 of 3 panel | [`0xacc305b8…73aaa357`](https://coldread-app-sepia.vercel.app/check/0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357) | 10,993,253 |
+| Job #2 created, open to applications | [`0x0f01f5dd…03748706`](https://coldread-app-sepia.vercel.app/check/0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706) | 10,993,677 |
 
 The three Cosmos-form hashes at the top of that table (`0932662B…`, `05F14759…`, `6F81C378…`) are printed as text, not as links: neither QoreChain explorer carries the network in the URL, so a /tx/<hash> link opens on Mainnet and answers "Transaction Not Found" until the visitor switches the header to Testnet. The choice is a cookie in that browser (`qore-network`), not a link parameter: checked on 30 Nov 2026, `?network=`, `?net=` and `?chain=` change nothing, `/testnet/tx/<hash>` is a 404, and no testnet explorer subdomain resolves. To read one: open https://explore.qore.network, click **Testnet** once in the header, and paste the hash. The `0x` EVM hashes open on the app's check page, which reads the transaction from the chain RPC. They also render on QoreChain's own Dashboard explorer at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is on Testnet, verified on the deploy transaction below (block 10,993,242). The standalone explorer cannot render a `0x` hash at all: it answers "Transaction not found: encoding/hex: invalid byte: U+0078 'x'".
 
@@ -263,7 +298,7 @@ Re-verify the deployment from chain logs, with no key and no trust in this repos
 ```
 COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 \
 COLDREAD_DEPLOY_BLOCK=10993242 \
-node tools/reverify.mjs --job 2
+node tools/reverify.mjs --job 19
 ```
 
 The verifier checks the deployment, recorded receipts, event replay, ciphertext integrity, signature and key pins, the shortlist rule, KEM pins, the never-revealed set, the multisig anchor, the claims table and the relayer status. It prints one `PASS`, `FAIL` or `SKIP` line per check and exits non-zero on any failure.
