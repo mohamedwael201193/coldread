@@ -64,7 +64,8 @@ export function Judges() {
           <li><Link to="/proof/19">Proof of job 19</Link>: one full round on chain, run from four QoreX wallets on this site. Every transaction is listed with its block.</li>
           <li><Link to="/apply/20">Apply to job 20</Link>: no wallet needed. Your answers are sealed in your browser to the panel's ML-KEM-1024 keys; your name stays locked. Open until 16 Dec 2026. The panel reviews it after the window closes.</li>
           <li><Link to="/employer">Employer desk</Link> and <Link to="/panel">panel desk</Link>: with QoreX on the Diana testnet, connect and watch every key read come back from the chain.</li>
-          <li><Link to="/lab">Attack lab</Link>: 22 attacks sent to the live contract, one mined transaction each. 21 reverted with the predicted error; one (a wrong key released) is accepted by design and caught by two negative acks on chain.</li>
+          <li><Link to="/lab">Attack lab</Link>: 22 attacks sent to the live contract, one mined transaction each. 21 reverted with the predicted error; one (a wrong key released) is accepted by design and caught by two negative acks on chain. Press <em>Replay all attacks now</em> to re-run every recorded attack as a free eth_call against today&rsquo;s chain.</li>
+          <li><Link to="/proof/21">Proof of job 21</Link>: a second full round, run on this live site on 2 Dec 2026 from the same QoreX wallets: post, two applications, three commits and reveals, a 2-of-3 shortlist, release, and acks from the employer and panel member 1.</li>
         </ol>
       </section>
 
