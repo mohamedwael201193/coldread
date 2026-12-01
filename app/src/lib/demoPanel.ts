@@ -3,7 +3,7 @@
 // and no value, and exist so a visitor can click through the real reviewer
 // flow. Anyone can act as a reviewer on the demo job. Never use them for a
 // real hiring job. Real reviewers use their own keys (tools/reviewer-kit.mjs).
-export const DEMO_JOB_ID = BigInt((import.meta as any).env?.VITE_DEMO_JOB_ID || '7');
+export const DEMO_JOB_ID = BigInt(import.meta.env.VITE_DEMO_JOB_ID || '7');
 export const DEMO_PANEL_MNEMONICS = [
   'reveal toast gain protect fancy slush peasant helmet spot trumpet scare race write silent include similar else cram intact kite moon globe boat multiply',
   'frown hurdle top frog gas social clip material speed wrist dog symptom marine dentist fish wolf capable forget thunder maze ugly extend song earth',

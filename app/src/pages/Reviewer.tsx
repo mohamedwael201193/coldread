@@ -23,6 +23,12 @@ import { DEMO_JOB_ID, DEMO_PANEL_MNEMONICS, DEMO_EMPLOYER_MNEMONIC } from '../li
 import { Banner } from '../components/misc';
 import { requestReview } from '../components/SignReviewHost';
 
+// The demo reviewer reads the contract by function name at runtime (getJob,
+// stateOf, scoreStatus, jobAppIds, getApp) and decodes logs from the ABI, so
+// the shapes are dynamic by nature: each use is narrowed where it lands (a
+// tuple cast, Number(), a field read). The rule is switched off for this file
+// rather than sprinkling 12 casts that say nothing.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const CONTRACT = COLDREAD_ADDRESS as Address;
 const abi = COLDREAD_ABI as any;
 const STATES = ['None', 'Open', 'Review', 'Committed', 'RevealClosed', 'Expired'];
