@@ -127,8 +127,11 @@ test.describe('landing', () => {
     await page.getByRole('link', { name: /Apply cold — LAB/ }).first().click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     await page.goto('/');
+    await page.getByRole('link', { name: /Apply to the open job/ }).click();
+    await expect(page).toHaveURL(/\/apply\/\d+$/);
+    await page.goto('/');
     await page.getByRole('link', { name: /Read the proof page/ }).click();
-    await expect(page).toHaveURL(/\/proof\/lab-1$/);
+    await expect(page).toHaveURL(/\/proof\/\d+$/);
     await page.goto('/');
     await page.locator('.cr-final__card a', { hasText: 'Apply cold' }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);

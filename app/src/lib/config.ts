@@ -14,6 +14,9 @@ export const COLDREAD_ADDRESS = (env.VITE_COLDREAD_ADDRESS || '') as `0x${string
 // into the boot bundle. chain.ts re-exports them for its own callers.
 export const deployed = COLDREAD_ADDRESS !== '';
 export const contractAddress = COLDREAD_ADDRESS;
+// The job open to outside applicants, and the job whose full round is on chain (both from QoreX wallets).
+export const OPEN_JOB_ID: string = env.VITE_OPEN_JOB_ID || '20';
+export const SHOWCASE_JOB_ID: string = env.VITE_SHOWCASE_JOB_ID || '19';
 export const CHAIN_ID = 9800;
 export const COSMOS_CHAIN_ID = 'qorechain-diana';
 export const EXPLORER = 'https://explore.qore.network';

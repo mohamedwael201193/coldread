@@ -15,6 +15,7 @@ import heroSignature from '../data/heroSignature.json';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
 import { useLiveJobs } from '../lib/live';
+import { OPEN_JOB_ID, SHOWCASE_JOB_ID } from '../lib/config';
 import { totalLocalApps } from '../lib/progress';
 import { Rise, SvgCheck, Tag } from '../components/bits';
 import { EnvelopeField } from '../components/EnvelopeField';
@@ -102,9 +103,10 @@ export function Landing() {
               signatures; only then can the shortlisted release who they are.
             </p>
             <div className="cr-hero__ctas">
-              <Link className="cr-btn cr-btn--primary" to="/apply/lab-1"><span>Apply cold — LAB demo</span><span aria-hidden> →</span></Link>
-              <Link className="cr-btn cr-btn--ghost" to="/jobs"><span>Browse open jobs</span><span aria-hidden> →</span></Link>
+              <Link className="cr-btn cr-btn--primary" to={`/apply/${OPEN_JOB_ID}`}><span>Apply to the open job</span><span aria-hidden> →</span></Link>
+              <Link className="cr-btn cr-btn--ghost" to={`/proof/${SHOWCASE_JOB_ID}`}><span>See a full round on chain</span><span aria-hidden> →</span></Link>
             </div>
+            <p className="cr-hero__alt"><Link to="/jobs">Browse open jobs</Link> · <Link to="/apply/lab-1">Apply cold — LAB demo, in this browser only</Link></p>
           </div>
           <div className="cr-hero__art">
             <div className="cr-hero-panel cr-hero-panel--dark" data-testid="hero-specimen">
@@ -269,7 +271,7 @@ $ curl https://evm-testnet.qore.host -d '{"method":"eth_blockNumber"}'
               chain cannot see — ciphertext content, off-chain pressure, who the reviewers really are — the
               page says so in plain words.
             </p>
-            <Link className="cr-btn cr-btn--primary" to="/proof/lab-1"><span>Read the proof page</span><span aria-hidden> →</span></Link>
+            <Link className="cr-btn cr-btn--primary" to={`/proof/${SHOWCASE_JOB_ID}`}><span>Read the proof page</span><span aria-hidden> →</span></Link>
           </div>
         </div>
       </section>
