@@ -2,7 +2,9 @@
 // records). LIVE status from the contract when deployed, LAB status locally.
 // Release appears only when Shortlisted and inside the window; Withdraw
 // while open; Delete local secrets crypto-shreds the master.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Hex } from 'viem';
+import { deployed } from '../lib/config';
 import { Link } from 'react-router-dom';
 import { deleteLocalApp, listLocalApps, updateLocalApp, vaultKeyFor } from '../lib/localApps';
 import { vaultDel, vaultGet } from '../lib/store';
@@ -14,10 +16,44 @@ export function Me() {
   const [msg, setMsg] = useState('');
   const refresh = () => setApps(listLocalApps());
 
-  const withdraw = (appId: string) => {
-    updateLocalApp(appId as never, { status: 'Withdrawn' });
-    setMsg(`Application ${appId.slice(0, 10)}… marked withdrawn locally. On a live job this sends a signed withdraw through the relayer.`);
-    refresh();
+  // LIVE status comes from the contract on every visit; the local record only caches it.
+  useEffect(() => {
+    if (!deployed) return;
+    const live = listLocalApps().filter((a) => a.mode === 'LIVE');
+    if (!live.length) return;
+    const names = ['None', 'Applied', 'Withdrawn', 'Shortlisted', 'Released'] as const;
+    import('../lib/applicantOps').then(async (o) => {
+      for (const a of live) {
+        try {
+          const c = await o.chainApp(a.appId);
+          const st = names[c.status];
+          if (st && st !== 'None' && st !== a.status) updateLocalApp(a.appId, { status: st });
+        } catch { /* keep the cached status */ }
+      }
+      setApps(listLocalApps());
+    }).catch(() => {});
+  }, []);
+
+  const [busy, setBusy] = useState('');
+  const withdraw = async (appId: string) => {
+    const a = listLocalApps().find((x) => x.appId === appId);
+    if (!a) return;
+    if (a.mode === 'LAB') {
+      updateLocalApp(appId as never, { status: 'Withdrawn' });
+      setMsg(`LAB application ${appId.slice(0, 10)}… withdrawn locally (LAB makes no chain call).`);
+      refresh();
+      return;
+    }
+    setBusy(appId); setMsg('');
+    try {
+      const [{ withdrawApp }, kd] = await Promise.all([import('../lib/applicantOps'), import('../lib/keyderive')]);
+      const hex = await vaultGet(vaultKeyFor(appId as never));
+      if (!hex) throw new Error('No key for this application in this browser.');
+      const r = await withdrawApp(appId as Hex, kd.masterFromHex(hex));
+      updateLocalApp(appId as never, { status: 'Withdrawn' });
+      setMsg(`Withdrawn on chain at block ${r.block.toLocaleString('en-US')} (tx ${r.tx}). Your sealed work stays sealed and your name is never revealable.`);
+    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(''); refresh(); }
   };
 
   const shred = async (appId: string) => {
@@ -63,7 +99,7 @@ export function Me() {
                 <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/me/release/${a.appId}`}><span>Release my name</span></Link>
               )}
               {a.status === 'Applied' && (
-                <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => withdraw(a.appId)}>Withdraw</button>
+                <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => void withdraw(a.appId)} disabled={!!busy}>{busy === a.appId ? 'Withdrawing…' : 'Withdraw'}</button>
               )}
               <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => restoreCheck(a.appId)}>Check my backup</button>
               <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => shred(a.appId)}>Delete local secrets</button>
