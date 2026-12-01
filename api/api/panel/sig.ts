@@ -1,7 +1,7 @@
 // POST /api/panel/sig — store a panel member's ML-DSA-87 signature over a
 // shortlist digest. The signature is verified server-side against the member's
 // registered key (fetched from REST, hash-checked against the pinned panel key)
-// before storage. Public data only; body <= 8 KB; KV TTL 30 days.
+// before storage. Public data only; body <= 16 KB; KV TTL 30 days.
 import { keccak256, type Address, type Hex } from "viem";
 import { config } from "../../src/config.js";
 import { badRequest, unprocessable } from "../../src/errors.js";
@@ -22,7 +22,8 @@ async function handler(req: Request): Promise<Response> {
     if (req.method !== "POST") {
       return jsonResponse(req, 405, { error: { code: "MethodNotAllowed", message: "POST only" } });
     }
-    const raw = await readJsonBody(req, 8 * 1024);
+    // A 4,627-byte signature is 9,256 hex characters on its own, so the cap is 16 KB.
+    const raw = await readJsonBody(req, 16 * 1024);
     const parsed = panelSigBodySchema.safeParse(raw);
     if (!parsed.success) throw badRequest("InvalidBody", "panel sig body failed validation");
     const { jobId, memberIdx, digest, sigDeadline, signature } = parsed.data;
