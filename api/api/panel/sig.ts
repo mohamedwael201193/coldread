@@ -49,9 +49,11 @@ async function handler(req: Request): Promise<Response> {
     if (!pqcStatus.registered || !pqcStatus.pubkey) {
       throw unprocessable("KeyNotRegistered", "member has no registered PQ key");
     }
-    const keyBytes = typeof pqcStatus.pubkey === "string"
-      ? Buffer.from(pqcStatus.pubkey.replace(/^0x/, ""), "hex")
-      : Buffer.from(pqcStatus.pubkey);
+    // The SDK hands the key back as bytes, hex, or the REST base64 string.
+    const pk = pqcStatus.pubkey as unknown;
+    const keyBytes = typeof pk === "string"
+      ? (/^(0x)?[0-9a-fA-F]{5184}$/.test(pk) ? Buffer.from(pk.replace(/^0x/, ""), "hex") : Buffer.from(pk, "base64"))
+      : Buffer.from(pk as Uint8Array);
     if (keyBytes.length !== 2592) throw unprocessable("KeyBadLength", "registered key is not 2592 bytes");
     const keyHash = keccak256(`0x${keyBytes.toString("hex")}` as Hex);
     if (keyHash.toLowerCase() !== pinned.toLowerCase()) {
