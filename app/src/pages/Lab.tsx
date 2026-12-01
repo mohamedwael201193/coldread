@@ -27,7 +27,8 @@ interface Row {
   tx: string | null;
   txUrl: string | null;
   block?: number;
-  gasUsed?: string;
+  jobId?: string;
+  gasUsedReported?: string;
   revert?: Revert;
   note?: string;
 }
@@ -43,6 +44,8 @@ interface LabData {
   balanceAfterUqor: string | null;
   timing: Record<string, string> | null;
   counts: { rows: number; reverted: number; accepted: number; blocked: number };
+  jobs?: { main: string | null; a8: string | null; accidental: string; accidentalNote: string };
+  receiptFacts?: string;
   rows: Row[];
   a17?: {
     openedKMatchesCommit: boolean;
@@ -133,6 +136,9 @@ export function LabAttacksTable() {
                   '—'
                 )}
                 {r.block ? <span className="cr-fine"> block {r.block}</span> : null}
+                {r.jobId && r.jobId !== DATA.jobId ? (
+                  <span className="cr-fine"> · job {r.jobId}</span>
+                ) : null}
               </td>
             </tr>
           ))}
@@ -156,8 +162,9 @@ export function Lab() {
         <>
           <p className="cr-lead--sm">
             {DATA.counts.rows} attacks, one transaction each, on LAB job{' '}
-            {DATA.jobId ? <Link to={`/job/${DATA.jobId}`}>#{DATA.jobId}</Link> : null} — a real job on the
-            Diana testnet with shortened deadlines. Every attack is sent with an explicit gas limit so the
+            {DATA.jobId ? <Link to={`/job/${DATA.jobId}`}>#{DATA.jobId}</Link> : null} (and its sibling LAB
+            job #18 for the one attack that needs an application on a job with no commit yet) — real jobs on
+            the Diana testnet with shortened deadlines. Every attack is sent with an explicit gas limit so the
             refusal is mined rather than refused at estimation, and the error name is decoded by replaying
             the identical call at the block before the attack landed.
           </p>
@@ -202,8 +209,22 @@ export function Lab() {
                 ))}
               </ul>
               <p className="cr-fine">
-                The proof page for this job reads those acks and marks the release invalid — the chain
-                records the disagreement, and the product states the limit instead of hiding it.
+                An opener that gets a key which does not match the commitment records <span className="cr-mono">ok=false</span> on
+                chain, and that release is invalid: the chain stores the disagreement even though it cannot
+                see inside the envelope. The product states that limit instead of hiding it.
+              </p>
+            </section>
+          ) : null}
+          {DATA.jobs?.accidental ? (
+            <section>
+              <h2>One job was created by accident, and it is disclosed</h2>
+              <p>
+                The first attempt at A13 was accepted, because the two panel addresses had ended up with
+                different ML-DSA-87 keys, and that attempt created{' '}
+                <Link to={`/job/${DATA.jobs.accidental}`}>job #{DATA.jobs.accidental}</Link>. It is unused and
+                inert: its meta pins recipient cards for the team panel while its panel is a different set,
+                so the app refuses to seal an application to it. The retry, with one key registered at two
+                addresses, is the A13 row above.
               </p>
             </section>
           ) : null}

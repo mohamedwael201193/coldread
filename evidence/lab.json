@@ -7,7 +7,7 @@
   "label": "LAB — shortened timings",
   "note": "Every row is a real transaction on the Diana testnet, sent with an explicit gas limit so the revert is mined instead of refused at estimation. The decoded error comes from replaying the identical call at the block before the attack landed (eth_call at that block). A17 is the one row the chain cannot refuse: the contract accepts the release and the panel and employer flag it with ackRelease(ok=false) — both acks are mined and listed.",
   "startedAt": "2026-12-01T18:01:55.389Z",
-  "finishedAt": "2026-12-01T18:21:16.906Z",
+  "finishedAt": "2026-12-01T18:24:37.353Z",
   "balanceBeforeUqor": "46524022",
   "balanceAfterUqor": "41473556",
   "timing": {
@@ -17,6 +17,13 @@
     "revealWindow": "600",
     "commitEndsAt": "1796148608"
   },
+  "jobs": {
+    "main": "16",
+    "a8": "18",
+    "accidental": "17",
+    "accidentalNote": "Job 17 was created by the first A13 attempt, which the contract accepted because the two panel addresses had ended up with different ML-DSA-87 keys. It is unused and inert: its meta pins recipient cards for the team panel while its panel is a different set, so the app refuses to seal an application to it. Disclosed here and on /lab rather than hidden."
+  },
+  "receiptFacts": "The node reports gasUsed 0xaae60 (700,000) for every transaction on this contract, reverted or not, and returns no revertReason, so the receipt carries neither a per-attack gas figure nor the revert data. That is why each error is decoded by replaying the identical call at the block before the attack landed.",
   "a17": {
     "openedKMatchesCommit": false,
     "openedKHash": "0x78d17b38e8d4dd530183cb85ce32640d5e42318a4abea4fd86ff1cb028c2d181",
@@ -76,7 +83,8 @@
         "selector": "0xccc87fea",
         "raw": "0xccc87fea"
       },
-      "revertFrom": "eth_call at block 11101189"
+      "revertFrom": "eth_call at block 11101189",
+      "jobId": "16"
     },
     {
       "id": "A2",
@@ -106,7 +114,8 @@
         "selector": "0xc6841179",
         "raw": "0xc6841179"
       },
-      "revertFrom": "eth_call at block 11101347"
+      "revertFrom": "eth_call at block 11101347",
+      "jobId": "16"
     },
     {
       "id": "A3",
@@ -136,7 +145,8 @@
         "selector": "0xbc86543f",
         "raw": "0xbc86543f"
       },
-      "revertFrom": "eth_call at block 11101353"
+      "revertFrom": "eth_call at block 11101353",
+      "jobId": "16"
     },
     {
       "id": "A4",
@@ -170,7 +180,8 @@
         "selector": "0x9a7d38d9",
         "raw": "0x9a7d38d900000000000000000000000031acbb309b86bd629a2a1dbff49cd722130c519f"
       },
-      "revertFrom": "eth_call at block 11101357"
+      "revertFrom": "eth_call at block 11101357",
+      "jobId": "16"
     },
     {
       "id": "A5",
@@ -200,7 +211,8 @@
         "selector": "0x00a81806",
         "raw": "0x00a81806"
       },
-      "revertFrom": "eth_call at block 11101065"
+      "revertFrom": "eth_call at block 11101065",
+      "jobId": "16"
     },
     {
       "id": "A6",
@@ -230,7 +242,8 @@
         "selector": "0x3e30b86f",
         "raw": "0x3e30b86f"
       },
-      "revertFrom": "eth_call at block 11101071"
+      "revertFrom": "eth_call at block 11101071",
+      "jobId": "16"
     },
     {
       "id": "A7",
@@ -260,7 +273,8 @@
         "selector": "0x5a232c72",
         "raw": "0x5a232c72"
       },
-      "revertFrom": "eth_call at block 11101372"
+      "revertFrom": "eth_call at block 11101372",
+      "jobId": "16"
     },
     {
       "id": "A8",
@@ -290,7 +304,8 @@
         "selector": "0xdc0c8a1d",
         "raw": "0xdc0c8a1d"
       },
-      "revertFrom": "eth_call at block 11101795"
+      "revertFrom": "eth_call at block 11101795",
+      "jobId": "18"
     },
     {
       "id": "A9",
@@ -320,7 +335,8 @@
         "selector": "0x81b07242",
         "raw": "0x81b07242"
       },
-      "revertFrom": "eth_call at block 11101776"
+      "revertFrom": "eth_call at block 11101776",
+      "jobId": "16"
     },
     {
       "id": "A10",
@@ -356,7 +372,8 @@
         "selector": "0xad88e881",
         "raw": "0xad88e881000000000000000000000000c2f92bbbe3a9259ba39f05cf3f479026fa9828df0000000000000000000000000000000000000000000000000000000000000002"
       },
-      "revertFrom": "eth_call at block 11101073"
+      "revertFrom": "eth_call at block 11101073",
+      "jobId": "16"
     },
     {
       "id": "A11",
@@ -386,7 +403,8 @@
         "selector": "0x56a323ae",
         "raw": "0x56a323ae"
       },
-      "revertFrom": "eth_call at block 11101029"
+      "revertFrom": "eth_call at block 11101029",
+      "jobId": "16"
     },
     {
       "id": "A12",
@@ -416,7 +434,8 @@
         "selector": "0x29ca1a43",
         "raw": "0x29ca1a43"
       },
-      "revertFrom": "eth_call at block 11101031"
+      "revertFrom": "eth_call at block 11101031",
+      "jobId": "16"
     },
     {
       "id": "A13",
@@ -436,7 +455,7 @@
         "selector": "0xacd6e9f9",
         "raw": "0xacd6e9f9"
       },
-      "note": "panel[1] (0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2) is a second address carrying the same registered ML-DSA-87 key as panel[0] (0x31acBB309B86BD629a2A1dbfF49cd722130C519F); keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.",
+      "note": "panel[0] is the team's panel 1 account (0x31acBB309B86BD629a2A1dbfF49cd722130C519F); panel[1] (0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2) is a second address where that same ML-DSA-87 key was registered (registration tx 0x6D2D8864F5E3AEDB835A4054188ECEFDFA71601E73357CA2C2FA697FFBC65685). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.",
       "revert": {
         "ok": false,
         "decoded": {
@@ -446,7 +465,8 @@
         "selector": "0xacd6e9f9",
         "raw": "0xacd6e9f9"
       },
-      "revertFrom": "eth_call at block 11101094"
+      "revertFrom": "eth_call at block 11101094",
+      "jobId": "16"
     },
     {
       "id": "A14",
@@ -476,7 +496,8 @@
         "selector": "0xc140ef45",
         "raw": "0xc140ef45"
       },
-      "revertFrom": "eth_call at block 11101190"
+      "revertFrom": "eth_call at block 11101190",
+      "jobId": "16"
     },
     {
       "id": "A15",
@@ -506,7 +527,8 @@
         "selector": "0x014c5020",
         "raw": "0x014c5020"
       },
-      "revertFrom": "eth_call at block 11101354"
+      "revertFrom": "eth_call at block 11101354",
+      "jobId": "16"
     },
     {
       "id": "A16",
@@ -540,7 +562,8 @@
         "selector": "0x2db53802",
         "raw": "0x2db5380200000000000000000000000081be3bec88fdf3087b231553a236e0cbfe80bc96"
       },
-      "revertFrom": "eth_call at block 11101355"
+      "revertFrom": "eth_call at block 11101355",
+      "jobId": "16"
     },
     {
       "id": "A17",
@@ -554,7 +577,8 @@
       "simulated": {
         "ok": true
       },
-      "note": "the shortlisted candidate signs a release of an envelope sealing a different 32-byte K. The contract cannot see inside a ciphertext, so it accepts; the panel and the employer open the envelope, compare it with the committed kCommit, and ack ok=false. Both acks are mined below."
+      "note": "the shortlisted candidate signs a release of an envelope sealing a different 32-byte K. The contract cannot see inside a ciphertext, so it accepts; the panel and the employer open the envelope, compare it with the committed kCommit, and ack ok=false. Both acks are mined below.",
+      "jobId": "16"
     },
     {
       "id": "A18",
@@ -584,7 +608,8 @@
         "selector": "0xbfec5558",
         "raw": "0xbfec5558"
       },
-      "revertFrom": "eth_call at block 11101370"
+      "revertFrom": "eth_call at block 11101370",
+      "jobId": "16"
     },
     {
       "id": "A19",
@@ -618,7 +643,8 @@
         "selector": "0x22f26d96",
         "raw": "0x22f26d960000000000000000000000000000000000000000000000000000000000000001"
       },
-      "revertFrom": "eth_call at block 11101075"
+      "revertFrom": "eth_call at block 11101075",
+      "jobId": "16"
     },
     {
       "id": "A20",
@@ -648,7 +674,8 @@
         "selector": "0xddafad98",
         "raw": "0xddafad98"
       },
-      "revertFrom": "eth_call at block 11101183"
+      "revertFrom": "eth_call at block 11101183",
+      "jobId": "16"
     },
     {
       "id": "A21",
@@ -678,7 +705,8 @@
         "selector": "0x00a81806",
         "raw": "0x00a81806"
       },
-      "revertFrom": "eth_call at block 11101067"
+      "revertFrom": "eth_call at block 11101067",
+      "jobId": "16"
     },
     {
       "id": "A22",
@@ -708,7 +736,8 @@
         "selector": "0x3ba234a3",
         "raw": "0x3ba234a3"
       },
-      "revertFrom": "eth_call at block 11101035"
+      "revertFrom": "eth_call at block 11101035",
+      "jobId": "16"
     }
   ]
 }

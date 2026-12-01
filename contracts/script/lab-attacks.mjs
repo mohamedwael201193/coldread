@@ -99,6 +99,15 @@ function writeEvidence(s) {
     balanceBeforeUqor: s.balanceBefore ?? null,
     balanceAfterUqor: s.balanceAfter ?? null,
     timing: s.job?.timing ?? null,
+    jobs: {
+      main: s.job?.id ?? null,
+      a8: s.jobA8?.id ?? null,
+      accidental: "17",
+      accidentalNote:
+        "Job 17 was created by the first A13 attempt, which the contract accepted because the two panel addresses had ended up with different ML-DSA-87 keys. It is unused and inert: its meta pins recipient cards for the team panel while its panel is a different set, so the app refuses to seal an application to it. Disclosed here and on /lab rather than hidden.",
+    },
+    receiptFacts:
+      "The node reports gasUsed 0xaae60 (700,000) for every transaction on this contract, reverted or not, and returns no revertReason, so the receipt carries neither a per-attack gas figure nor the revert data. That is why each error is decoded by replaying the identical call at the block before the attack landed.",
     a17: s.a17 ?? null,
     counts: {
       rows: rows.length,
@@ -106,7 +115,7 @@ function writeEvidence(s) {
       accepted: rows.filter((r) => r.result === "accepted").length,
       blocked: rows.filter((r) => r.result === "blocked").length,
     },
-    rows,
+    rows: rows.map((r) => ({ ...r, jobId: r.jobId ?? s.job?.id ?? null })),
   };
   fs.mkdirSync(path.dirname(EVIDENCE), { recursive: true });
   fs.writeFileSync(EVIDENCE, bigJson(out) + "\n");
@@ -189,7 +198,7 @@ async function attack(s, id, spec, { to = CONTRACT, data, gas = GAS }) {
     tx: hash,
     txUrl: EXPL + hash,
     block: Number(receipt.blockNumber),
-    gasUsed: String(receipt.gasUsed ?? ""),
+    gasUsedReported: String(receipt.gasUsed ?? ""),
     result: receipt.status === "success" ? "accepted" : "reverted",
     simulated: before,
     note: spec.note ?? "",
@@ -202,6 +211,7 @@ async function attack(s, id, spec, { to = CONTRACT, data, gas = GAS }) {
     row.revert = replay.ok === false ? replay : before;
     row.revertFrom = replay.ok === false ? `eth_call at block ${Number(receipt.blockNumber) - 1}` : "eth_call before send";
   }
+  if (spec.jobId) row.jobId = spec.jobId;
   s.rows[id] = row;
   save(s);
   log(`  ${id} ${row.result}${row.revert?.decoded ? " " + row.revert.decoded.name : ""} tx ${hash} block ${row.block}`);
@@ -417,7 +427,7 @@ async function stageCreate() {
     await mk("A13", "Create a job with a reused ML-DSA key hash", "PanelKeyReuse", {
       panel: [base.panel[0], s.dupKey.evm, base.panel[2]],
       panelKemHash: [base.panelKemHash[0], base.panelKemHash[1], base.panelKemHash[2]],
-    }, `panel[1] (${s.dupKey.evm}) is a second address carrying the same registered ML-DSA-87 key as panel[0] (${base.panel[0]}); keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.`);
+    }, `panel[0] is the team's panel 1 account (${base.panel[0]}); panel[1] (${s.dupKey.evm}) is a second address where that same ML-DSA-87 key was registered (tx ${s.dupKey.note.replace(/^.*?(0x)?/, "").slice(0, 66)}). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.`);
   } else {
     s.rows.A13 = {
       id: "A13",
@@ -927,6 +937,7 @@ async function stageA8() {
   const dlR = nowS() + 1200n;
   const dgR = digestRelease(CHAIN_ID, CONTRACT, appId, kc, keccak256(toHex(envK)), dlR);
   await attack(s, "A8", {
+    jobId: jobId.toString(),
     attempt: "Release before the commit block",
     expected: "BeforeCommit",
     note: `application exists on LAB job ${jobId.toString()} and the job has no shortlist commit yet; release is refused before the shortlist status is even read.`,
