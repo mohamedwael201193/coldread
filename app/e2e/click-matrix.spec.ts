@@ -293,11 +293,14 @@ test.describe('jobs + job detail', () => {
   test('StartHere links and job card navigate', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/jobs');
-    await page.getByRole('link', { name: /Apply cold — LAB/ }).click();
+    await page.getByTestId('start-here').getByRole('link', { name: /Apply to job #\d+/ }).click();
+    await expect(page).toHaveURL(/\/apply\/\d+$/);
+    await page.goto('/jobs');
+    await page.getByTestId('start-here').getByRole('link', { name: /Apply cold — LAB/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     await page.goto('/jobs');
-    await page.getByRole('link', { name: /Read the proof/ }).click();
-    await expect(page).toHaveURL(/\/proof\/lab-1$/);
+    await page.getByTestId('start-here').getByRole('link', { name: /Proof of job #\d+/ }).click();
+    await expect(page).toHaveURL(/\/proof\/\d+$/);
     await page.goto('/jobs');
     // Scoped to the StartHere block: the app footer (R2-05) also carries a
     // "For judges" link, so a page-global lookup is ambiguous.

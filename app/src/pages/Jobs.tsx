@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useJobDoc } from '../lib/jobMeta';
 import { fetchJobs } from '../lib/api';
-import { deployed } from '../lib/config';
+import { deployed, OPEN_JOB_ID, SHOWCASE_JOB_ID } from '../lib/config';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { localAppCountForJob, readStartProgress, type StartProgress } from '../lib/progress';
 import { Tag } from '../components/bits';
@@ -46,17 +46,18 @@ export function Jobs() {
         <div className="cr-start__grid">
           <div className="cr-start__step">
             <span className="cr-start__n">1</span>
-            <h3>Try the LAB apply flow</h3>
+            <h3>Apply to the open job</h3>
             {progress.apply && <span className="cr-start__done">✓ Done — application sealed in this browser</span>}
-            <p>Make a throwaway key in this browser, seal a demo application, get a LAB receipt. Nothing leaves this tab.</p>
-            <Link className="cr-btn cr-btn--primary cr-btn--sm" to="/apply/lab-1"><span>Apply cold — LAB</span></Link>
+            <p>No wallet needed: the page makes a throwaway key, seals your answers to the panel and puts the application on chain. Or try it locally first.</p>
+            <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/apply/${OPEN_JOB_ID}`}><span>Apply to job #{OPEN_JOB_ID}</span></Link>
+            <Link className="cr-btn cr-btn--ghost cr-btn--sm" to="/apply/lab-1"><span>Apply cold — LAB</span></Link>
           </div>
           <div className="cr-start__step">
             <span className="cr-start__n">2</span>
             <h3>Read a proof page</h3>
             {progress.proof && <span className="cr-start__done">✓ Done — proof page visited</span>}
-            <p>Timeline, shortlist, releases and the never-revealed table — each row with a block number.</p>
-            <Link className="cr-btn cr-btn--ghost cr-btn--sm" to="/proof/lab-1"><span>Read the proof</span></Link>
+            <p>A full round run from QoreX wallets: every step and transaction, read from the contract, each with its block.</p>
+            <Link className="cr-btn cr-btn--ghost cr-btn--sm" to={`/proof/${SHOWCASE_JOB_ID}`}><span>Proof of job #{SHOWCASE_JOB_ID}</span></Link>
           </div>
           <div className="cr-start__step">
             <span className="cr-start__n">3</span>
