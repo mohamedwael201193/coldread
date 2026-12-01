@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { useJobDoc } from '../lib/jobMeta';
 import { fetchJobs } from '../lib/api';
 import { deployed } from '../lib/config';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
@@ -88,7 +89,7 @@ export function Jobs() {
           return (
           <li key={j.jobId} className="cr-jobcard">
             <div>
-              <h2><Link to={`/job/${j.jobId}`}>{j.title}</Link></h2>
+              <h2><Link to={`/job/${j.jobId}`}><JobTitle id={String(j.jobId)} fallback={j.title} /></Link></h2>
               <p className="cr-mono">{j.label} · {j.state} · {`panel: ${j.k} of ${j.n}`} · cap {j.maxShortlist}</p>
               {j.label === 'LAB' ? (
                 <ul className="cr-chips">
@@ -125,4 +126,10 @@ export function Jobs() {
       )}
     </div>
   );
+}
+
+/** A live job's title from its pinned meta; the plain fallback until it loads or when the meta has none. */
+function JobTitle({ id, fallback }: { id: string; fallback: string }) {
+  const doc = useJobDoc(/^\d+$/.test(id) ? BigInt(id) : null).data;
+  return <>{doc?.title ? `${doc.title} · #${id}` : fallback}</>;
 }
