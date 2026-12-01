@@ -322,9 +322,9 @@ test.describe('jobs + job detail', () => {
     await page.goto('/job/lab-1');
     await page.getByRole('link', { name: 'Jobs' }).first().click();
     await expect(page).toHaveURL(/\/jobs$/);
-    await page.goto('/job/7');
-    await expect(page.locator('h1')).toContainText('Job 7');
-    await expect(page.getByText('No job with id 7 exists on chain.')).toBeVisible();
+    await page.goto('/job/9999');
+    await expect(page.locator('h1')).toContainText('Job 9999');
+    await expect(page.getByText('No job with id 9999 exists on chain.')).toBeVisible();
     await page.getByRole('link', { name: 'All jobs' }).click();
     await expect(page).toHaveURL(/\/jobs$/);
     expectClean(c);
@@ -434,8 +434,8 @@ test.describe('apply states', () => {
 
   test('non-LAB apply shows the live-jobs banner', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/apply/7');
-    await expect(page.locator('h1')).toContainText('Apply — job 7');
+    await page.goto('/apply/9999');
+    await expect(page.locator('h1')).toContainText('Apply — job 9999');
     await expect(page.getByText('No such job on chain.')).toBeVisible();
     expectClean(c);
   });
