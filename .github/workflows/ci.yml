@@ -61,13 +61,13 @@ jobs:
           # tools/kem-holders.mjs, the denylist in app/src/lib/nativeTx.ts
           # (which exists to prove the strings never reach the bundle), and
           # UI copy in app/src/pages/Judges.tsx.
-          hits=$(grep -rni "registerkemkey(" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" || true)
+          hits=$(grep -rni "registerkemkey(" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/qorex-kit.mjs" || true)
           # The full type URL is also forbidden in production code — but test
           # files may assert the allowlist REFUSES it (app/test/nativeTx.test.ts),
           # which is the opposite of registration, so tests are excluded here.
-          typehits=$(grep -rn "qorechain.pqc.v1.MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/kem-holders.mjs" | grep -v "/test/" | grep -v "\.test\." || true)
-          if [ -n "$hits" ] || [ -n "$typehits" ]; then echo "$hits"; echo "$typehits"; echo "KEM registration outside tools/reviewer-kit.mjs"; exit 1; fi
-          echo "KEM registration only in tools/reviewer-kit.mjs"
+          typehits=$(grep -rn "qorechain.pqc.v1.MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/qorex-kit.mjs" | grep -v "tools/kem-holders.mjs" | grep -v "/test/" | grep -v "\.test\." || true)
+          if [ -n "$hits" ] || [ -n "$typehits" ]; then echo "$hits"; echo "$typehits"; echo "KEM registration outside the two CLI kits"; exit 1; fi
+          echo "KEM registration only in tools/reviewer-kit.mjs and tools/qorex-kit.mjs (CLI, never the app)"
       - name: No AI/tool attribution in commits
         run: |
           if git log --format=%B | grep -qiE "co-authored-by|claude|anthropic|generated with|openai|chatgpt|copilot"; then echo "attribution found in commit messages"; exit 1; fi

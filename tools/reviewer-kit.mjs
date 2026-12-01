@@ -1,4 +1,4 @@
-// reviewer-kit: the ONLY KEM-registration path in the repo.
+// reviewer-kit: KEM registration for a kit-made account (tools/qorex-kit.mjs is the same path for a QoreX account).
 // Every outside reviewer and employer runs this on their own machine.
 //   init [--show] [--out <file>] [--passphrase <pass>]  generate 24-word mnemonic, derive keys
 //   status [--secret <file>]                             balances, PQ/KEM status, byte-match, card
@@ -173,7 +173,7 @@ async function cmdRegisterPq(args) {
 }
 
 async function cmdRegisterKem(args) {
-  // THE ONLY KEM-registration path in the repo (CI-enforced by rg).
+  // KEM registration lives only in the two CLI kits, never the app (CI-enforced).
   const secret = loadSecret(args);
   const { account, seal } = await deriveAll(secret.mnemonic);
   const existing = await fetchKemKey({ rest: REST_URL, address: account.cosmos }).catch(() => ({ found: false }));
