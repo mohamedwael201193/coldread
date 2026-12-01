@@ -210,6 +210,9 @@ export function Employer() {
       const v = await verifyAttestation(wallet.qor, attestText, sig);
       if (!v.ok) {
         setAttest({ state: 'failed', text: explainVerifyFailure(v.code, v.message) });
+        // A failed attempt still spent the nonce, so the next try needs a
+        // fresh text: otherwise the retry would be refused as a replay.
+        setDraft('');
         return;
       }
       setAttest({ state: 'signed', text: attestationLabel(v, wallet.qor) });
@@ -217,6 +220,7 @@ export function Employer() {
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       setAttest({ state: 'failed', text: /4001|rejected/i.test(m) ? 'Refused in the wallet. Nothing was signed — that is a normal answer.' : m });
+      setDraft('');
     }
   };
 
