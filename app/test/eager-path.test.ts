@@ -57,6 +57,7 @@ const EAGER = [
   'lib/localApps.ts',
   'lib/nativeTx.ts',
   'lib/progress.ts',
+  'lib/qorex.ts',
   'lib/store.ts',
 ];
 
@@ -102,6 +103,7 @@ describe('eager path stays crypto-free', () => {
     };
     const deferred = new Set([
       'lib/chain.ts',
+      'lib/demoPanel.ts',
       'lib/contract.ts',
       'lib/digests.ts',
       'lib/keyderive.ts',

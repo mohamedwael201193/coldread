@@ -30,6 +30,13 @@ export const config = {
   funderSecpKey: (process.env.FUNDER_SECP_KEY ?? "") as Hex,
   funderPqcSeed: process.env.FUNDER_PQC_SEED ?? "",
   explorer: "https://explore.qore.network/tx/",
+  // Sites an attestation may be signed for. The page writes its own host into
+  // the signed text; this list is what the server accepts. Override with
+  // ATTEST_HOSTS (comma separated, no scheme) to add a preview host.
+  attestHosts: opt("ATTEST_HOSTS", "coldread-app.vercel.app,coldread-app-sepia.vercel.app")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean),
 };
 
 export function requireRelayerKey(): Hex {

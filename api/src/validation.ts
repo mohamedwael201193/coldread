@@ -40,3 +40,22 @@ export const statusBodySchema = z.object({
 export type FundBody = z.infer<typeof fundBodySchema>;
 export type TxBody = z.infer<typeof txBodySchema>;
 export type PanelSigBody = z.infer<typeof panelSigBodySchema>;
+
+// POST /api/qorex/verify: a QoreX message signature. Public data only — an
+// address, the exact message text and the signature object QoreX returned.
+export const qorexVerifyBodySchema = z.object({
+  signer: z.string().regex(/^qor1[0-9a-z]{38,}$/, "signer must be a qor1 address"),
+  message: z.string().min(1, "message is empty").max(4096, "message over 4096 bytes"),
+  signature: z.object({
+    signatureType: z.enum(["ml-dsa-87-hybrid", "secp256k1"]),
+    classical: z.object({
+      keyType: z.enum(["secp256k1", "eth_secp256k1"]),
+      publicKey: z.string().min(16).max(256),
+      signature: z.string().min(16).max(512),
+    }),
+    pq: z
+      .object({ algorithmId: z.number().int().nonnegative(), signature: z.string().min(16).max(20000) })
+      .optional(),
+  }),
+});
+export type QorexVerifyBody = z.infer<typeof qorexVerifyBodySchema>;

@@ -15,6 +15,7 @@ import indexJob from "./api/index/[jobId].js";
 import panelSig from "./api/panel/sig.js";
 import panelSigs from "./api/panel/sigs/[jobId].js";
 import rest from "./api/rest/[...path].js";
+import qorexVerify from "./api/qorex/verify.js";
 import { startWindowKeeper } from "./src/windowKeeper.js";
 import { corsHeaders, nodeRequestToWebRequest, writeWebResponse } from "./src/http.js";
 
@@ -29,6 +30,7 @@ const routes: Array<{ test: (path: string) => boolean; handler: Handler }> = [
   { test: (p) => p === "/api/panel/sig", handler: panelSig },
   { test: (p) => /^\/api\/index\/[^/]+$/.test(p), handler: indexJob },
   { test: (p) => /^\/api\/panel\/sigs\/[^/]+$/.test(p), handler: panelSigs },
+  { test: (p) => p === "/api/qorex/verify", handler: qorexVerify },
   { test: (p) => p === "/api/rest" || p.startsWith("/api/rest/"), handler: rest },
 ];
 

@@ -7,13 +7,26 @@
 // tab-switch path, and the boot bundle must not carry the 706 kB qore
 // chunk. The checker button already shows its own "Checking…" state while
 // the chunk loads on first use.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Address, Hex } from 'viem';
 import { LAB_JOB } from '../lib/ledger';
 import { deployed } from '../lib/config';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 import { requestReview } from '../components/SignReviewHost';
+import {
+  attestationLabel,
+  canSignMessage,
+  connectQorex,
+  explainVerifyFailure,
+  jobAttestation,
+  qorexNative,
+  randomNonce,
+  signAttestation,
+  siteHost,
+  verifyAttestation,
+  type QorexAccount,
+} from '../lib/qorex';
 
 interface CheckRow { who: string; address: string; pq: string; kem: string; card: string; ok: boolean }
 
@@ -27,6 +40,16 @@ export function Employer() {
   const [msg, setMsg] = useState('');
   const [sample, setSample] = useState('');
   const [error, setError] = useState('');
+  const [built, setBuilt] = useState<{ paramsHash: string; metaHash: string } | null>(null);
+  const [wallet, setWallet] = useState<QorexAccount | null>(null);
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletMsg, setWalletMsg] = useState('');
+  const [keyRow, setKeyRow] = useState<{ registered: boolean; algo: number; possession: boolean } | null>(null);
+  const [attest, setAttest] = useState<{ state: 'idle' | 'busy' | 'signed' | 'failed'; text: string }>({ state: 'idle', text: '' });
+  // One draft at a time: the text shown is exactly the text signed, with its
+  // own nonce and time. A new one is made after every signature.
+  const [draft, setDraft] = useState('');
+  const walletPresent = qorexNative() !== undefined;
 
   const runChecker = async () => {
     setChecking(true);
@@ -135,9 +158,65 @@ export function Employer() {
       });
       if (!ok) return;
       setPayload(JSON.stringify({ meta, paramsHash: ph, digest }, null, 2));
+      setBuilt({ paramsHash: ph, metaHash });
       setMsg(deployed ? 'Job payload ready — submit through /api/tx.' : 'LAB payload built (no chain transaction). On a live job this signs D_CREATE and submits createJob through the relayer.');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+
+  const makeDraft = (acct: QorexAccount, b: { paramsHash: string; metaHash: string }) =>
+    jobAttestation({
+      qor: acct.qor,
+      paramsHash: b.paramsHash,
+      metaHash: b.metaHash,
+      domain: siteHost(),
+      nonce: randomNonce(),
+      issuedAt: new Date().toISOString(),
+    });
+
+  useEffect(() => {
+    if (wallet && built && !draft) setDraft(makeDraft(wallet, built));
+  }, [wallet, built, draft]);
+
+  // QoreX: the employer's own wallet, one approval per site. Everything the
+  // wallet returns is shown as it came back; a refusal is a normal answer.
+  const connectWallet = async () => {
+    setWalletBusy(true);
+    setWalletMsg('');
+    try {
+      const acct = await connectQorex();
+      setWallet(acct);
+      setKeyRow(null);
+      const { keyStatus } = await import('../lib/chain');
+      const st = await keyStatus(acct.evm);
+      setKeyRow({ registered: st.registered, algo: st.algoId, possession: st.possessionProven });
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      setWalletMsg(/4001|rejected/i.test(m) ? 'Refused in the wallet. Nothing was connected — that is a normal answer.' : m);
+    } finally {
+      setWalletBusy(false);
+    }
+  };
+
+  const attestText = draft;
+
+  const signJob = async () => {
+    if (!wallet || !built) return;
+    setAttest({ state: 'busy', text: '' });
+    try {
+      const sig = await signAttestation(wallet.qor, attestText);
+      const v = await verifyAttestation(wallet.qor, attestText, sig);
+      if (!v.ok) {
+        setAttest({ state: 'failed', text: explainVerifyFailure(v.code, v.message) });
+        return;
+      }
+      setAttest({ state: 'signed', text: attestationLabel(v, wallet.qor) });
+      setDraft('');
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      setAttest({ state: 'failed', text: /4001|rejected/i.test(m) ? 'Refused in the wallet. Nothing was signed — that is a normal answer.' : m });
     }
   };
 
@@ -147,6 +226,47 @@ export function Employer() {
       <p className="cr-lead--sm">Set up the panel, create the job, read released identities.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
+
+
+      <section className="cr-card" data-testid="employer-wallet">
+        <h2>Wallet · QoreX</h2>
+        <p>Connect your own wallet to attest the job with it. The page never holds a key: QoreX signs the attestation with the account's classical key and its ML-DSA-87 key together, and the API checks that signature against the key the account has registered on chain — so the check rests on the chain, not on anything this page sends.</p>
+        {!walletPresent && (
+          <p className="cr-fine">QoreX is not in this browser, so there is no wallet to connect here. Every other step on this page works without it.</p>
+        )}
+        {walletPresent && (
+          <button className="cr-btn cr-btn--primary" onClick={connectWallet} disabled={walletBusy || !canSignMessage(qorexNative())}>
+            <span>{walletBusy ? 'Waiting for QoreX…' : wallet ? 'Reconnect QoreX' : 'Connect QoreX'}</span>
+          </button>
+        )}
+        {walletPresent && !canSignMessage(qorexNative()) && <p className="cr-fine">This QoreX build cannot sign a message (no signArbitrary), so the button stays disabled.</p>}
+        {walletMsg && <Banner kind="error">{walletMsg}</Banner>}
+        {wallet && (
+          <div className="cr-scrollx">
+            <table className="cr-table">
+              <tbody>
+                <tr><th>Account</th><td className="cr-mono">{wallet.qor}</td></tr>
+                <tr><th>Same account, EVM</th><td className="cr-mono">{wallet.evm}</td></tr>
+                <tr><th>Key type</th><td>{wallet.algo}</td></tr>
+                <tr>
+                  <th>PQ key on chain</th>
+                  <td>{keyRow ? (keyRow.registered ? `registered · algo ${keyRow.algo} · possession ${keyRow.possession ? 'proven' : 'NOT proven'}` : 'not registered yet — the wallet registers it on its first transaction') : 'reading…'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+        {wallet && (
+          <>
+            <button className="cr-btn cr-btn--ghost" onClick={signJob} disabled={!built || attest.state === 'busy'}>
+              <span>{attest.state === 'busy' ? 'Waiting for QoreX…' : 'Sign this job with QoreX'}</span>
+            </button>
+            {!built && <p className="cr-fine">Build the job payload in step 3 first: the attestation covers its two hashes.</p>}
+            {built && <pre className="cr-receipt" data-testid="employer-attest-text">{attestText}</pre>}
+            {attest.text && <Banner kind={attest.state === 'signed' ? 'info' : 'error'}>{attest.text}</Banner>}
+          </>
+        )}
+      </section>
 
       <section className="cr-card" data-testid="employer-key">
         <h2>1 · Load your key</h2>

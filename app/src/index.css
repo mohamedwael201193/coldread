@@ -83,6 +83,8 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-btn--primary:disabled { background: var(--cr-off-bg); color: var(--cr-off-ink); cursor: not-allowed; }
 .cr-btn--ghost { background: var(--cr-surface); border-color: var(--cr-line-2); color: var(--cr-ink); }
 .cr-btn--ghost:hover { background: var(--cr-fill); }
+.cr-btn:disabled { cursor: not-allowed; }
+.cr-btn--ghost:disabled { background: var(--cr-off-bg); color: var(--cr-off-ink); border-color: var(--cr-line-2); }
 .cr-btn--light { background: var(--cr-inv-ink); color: var(--cr-ink); }
 .cr-btn--light:hover { background: #fff; }
 .cr-btn--sm { padding: 9px 18px; font-size: 14px; min-height: 44px; }
