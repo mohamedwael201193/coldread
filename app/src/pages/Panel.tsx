@@ -239,6 +239,10 @@ export function Panel() {
 
   return (
     <div className="cr-page" data-testid="panel-page">
+      <nav className="cr-modeswitch" aria-label="Reviewer mode">
+        <Link to="/reviewer">Public demo panel</Link>
+        <span className="cr-modeswitch__on" aria-current="page">My QoreX wallet</span>
+      </nav>
       <p className="cr-kicker">Panel desk</p>
       <h1 className="cr-h1--sm">Review blind, with your own wallet</h1>
       <p className="cr-lead--sm">You read answers without names. QoreX signs your score commitment, your shortlist vote and your release ack with your registered ML-DSA-87 key, and the contract checks every signature on chain.</p>

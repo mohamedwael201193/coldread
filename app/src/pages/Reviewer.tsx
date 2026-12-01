@@ -263,6 +263,10 @@ export function Reviewer() {
 
   return (
     <div className="cr-page" data-testid="reviewer-page">
+      <nav className="cr-modeswitch" aria-label="Reviewer mode">
+        <span className="cr-modeswitch__on" aria-current="page">Public demo panel</span>
+        <Link to="/panel">My QoreX wallet</Link>
+      </nav>
       <h1 className="cr-h1--sm">Reviewer</h1>
       <p className="cr-lead--sm">Read only the work. Lock your scores before seeing anyone else’s. Then sign. Every step below is a real transaction on the QoreChain testnet.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
