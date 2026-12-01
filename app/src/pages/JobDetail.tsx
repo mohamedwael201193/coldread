@@ -6,17 +6,27 @@ import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
 import { addrUrl } from '../lib/config';
+import { useJobDoc } from '../lib/jobMeta';
 
 const when = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
 function LiveJobView({ j }: { j: LiveJob }) {
   const open = j.state === 'Open' && j.applyDeadline * 1000 > Date.now();
+  const doc = useJobDoc(BigInt(j.jobId)).data;
   return (
     <div className="cr-page" data-testid="job-page">
       <BackLink to="/jobs">Jobs</BackLink>
       <p><Tag kind="LIVE" /></p>
-      <h1 className="cr-h1--sm">On-chain job #{j.jobId}</h1>
-      <p className="cr-lead--sm">State {j.state}. Read from the contract on this visit. The title, rubric and fee wording are in the job meta, whose hash is pinned on chain.</p>
+      <h1 className="cr-h1--sm">{doc?.title ?? `On-chain job #${j.jobId}`}</h1>
+      {doc?.description && <p className="cr-lead--sm" data-testid="job-description">{doc.description}</p>}
+      <p className="cr-fine">Job #{j.jobId} · state {j.state} · read from the contract on this visit.{doc ? ' The text above is the job meta; its keccak256 hash is pinned on chain and checked before it is shown.' : ' This job pins a meta hash; its text carries no title.'}</p>
+      {doc?.skillsSchema && doc.skillsSchema.length > 0 && (
+        <section className="cr-card" data-testid="job-questions">
+          <h2>What you answer (sealed to the panel)</h2>
+          <ol>{doc.skillsSchema.map((q) => <li key={q.id}>{q.label}</li>)}</ol>
+          {doc.rubric && <p className="cr-fine">Scored on: {doc.rubric.map((r) => `${r.label} (0 to ${r.max})`).join(', ')}.</p>}
+        </section>
+      )}
       <div className="cr-jobgrid">
         <section>
           <h2>Counts on chain</h2>
