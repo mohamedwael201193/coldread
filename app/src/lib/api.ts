@@ -33,7 +33,11 @@ export type Health = z.infer<typeof HealthSchema>;
 
 async function getJson(path: string, init?: RequestInit): Promise<unknown> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
-  if (!res.ok) throw new Error(`API ${path} failed (HTTP ${res.status}).`);
+  if (!res.ok) {
+    let detail = '';
+    try { const b = (await res.json()) as { error?: { code?: string; message?: string } }; if (b?.error?.message) detail = ` ${b.error.code ?? 'Error'}: ${b.error.message}`; } catch { /* no body */ }
+    throw new Error(`API ${path} failed (HTTP ${res.status}).${detail}`);
+  }
   return res.json();
 }
 
