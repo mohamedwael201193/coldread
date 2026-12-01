@@ -90,17 +90,19 @@ export async function submitTx(calldata: string, _kind: string): Promise<{ tx: s
   return { tx: j.txHash.startsWith('0x') ? j.txHash : `0x${j.txHash}` };
 }
 
-/** Collect a panel signature for the shortlist (public data). */
-export async function submitPanelSig(jobId: bigint, memberIdx: number, digest: string, sig: string): Promise<void> {
+/** Store a panel member's shortlist signature (public data). The API verifies it against the member's pinned ML-DSA-87 key before it keeps it. */
+export async function submitPanelSig(jobId: bigint, memberIdx: number, digest: string, sigDeadline: bigint, signature: string): Promise<void> {
   await getJson('/api/panel/sig', {
     method: 'POST',
-    body: JSON.stringify({ jobId: jobId.toString(), memberIdx, digest, sig }),
+    body: JSON.stringify({ jobId: jobId.toString(), memberIdx, digest, sigDeadline: sigDeadline.toString(), signature }),
   });
 }
 
-export async function fetchPanelSigs(jobId: bigint): Promise<{ memberIdx: number; digest: string; sig: string }[]> {
-  const j = (await getJson(`/api/panel/sig?jobId=${jobId.toString()}`)) as { sigs?: { memberIdx: number; digest: string; sig: string }[] };
-  return j.sigs ?? [];
+export interface StoredSig { memberIdx: number; digest: string; sigDeadline: string; signature: string }
+/** Every stored shortlist signature for a job, grouped by digest. */
+export async function fetchPanelSigs(jobId: bigint): Promise<Record<string, StoredSig[]>> {
+  const j = (await getJson(`/api/panel/sigs/${jobId.toString()}`)) as { byDigest?: Record<string, StoredSig[]> };
+  return j.byDigest ?? {};
 }
 
 /** Indexer: jobs list (LIVE from logs) — falls back to snapshot when the API is down. */
