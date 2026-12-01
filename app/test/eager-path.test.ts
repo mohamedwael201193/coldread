@@ -53,6 +53,7 @@ const EAGER = [
   'lib/config.ts',
   'lib/identity.ts',
   'lib/leakcheck.ts',
+  'lib/jobLedger.ts',
   'lib/jobMeta.ts',
   'lib/ledger.ts',
   'lib/live.ts',

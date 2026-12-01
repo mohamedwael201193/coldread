@@ -12,15 +12,21 @@ import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
-import { addrUrl } from '../lib/config';
+import { addrUrl, dashTxUrl } from '../lib/config';
+import { useLedger } from '../lib/jobLedger';
+import { useJobDoc } from '../lib/jobMeta';
 
 function LiveProof({ j }: { j: LiveJob }) {
   const closed = j.applyDeadline * 1000 <= Date.now();
+  const ledger = useLedger(j.jobId);
+  const doc = useJobDoc(BigInt(j.jobId)).data as ({ title?: string; postedWith?: string } | null | undefined);
+  const releases = ledger.data?.filter((r) => r.event === 'KeyReleased') ?? [];
   return (
     <div className="cr-page" data-testid="proof-page">
       <BackLink to="/jobs">Jobs</BackLink>
       <p><Tag kind="LIVE" /></p>
       <h1 className="cr-h1--sm cr-h1--long">Proof — on-chain job #{j.jobId}</h1>
+      {doc?.title && <p className="cr-lead--sm"><strong>{doc.title}</strong>{doc.postedWith ? ` · posted and signed from ${doc.postedWith}` : ''}</p>}
       <p className="cr-lead--sm">Every row is read from the contract on this visit. A step that has not happened on chain says so.</p>
       <Timeline
         rows={[
@@ -28,9 +34,29 @@ function LiveProof({ j }: { j: LiveJob }) {
           { n: 2, title: 'Applications', detail: `${j.applicationCount} on chain, ${j.activeCount} active. The apply window ${closed ? 'has closed' : 'is open'}.`, tag: 'LIVE', done: j.applicationCount > 0 },
           { n: 3, title: 'Score commits and reveals', detail: j.commitCount + j.revealCount > 0 ? `${j.commitCount} commit${j.commitCount === 1 ? '' : 's'}, ${j.revealCount} reveal${j.revealCount === 1 ? '' : 's'}.` : 'None yet. No score is public before every commit or the window closes.', tag: 'LIVE', done: j.commitCount > 0 },
           { n: 4, title: 'Shortlist committed', detail: j.committed ? `Committed with ${j.shortlistCount} shortlisted.` : 'Not committed yet.', tag: 'LIVE', done: j.committed, ...(j.committed ? { block: j.committedBlock } : {}) },
-          { n: 5, title: 'Keys released', detail: j.committed ? 'Release is the candidate’s choice and must land after the commit block.' : 'Needs a committed shortlist first.', tag: 'LIVE', done: false },
+          { n: 5, title: 'Keys released', detail: releases.length ? `${releases.length} of ${j.shortlistCount} shortlisted released their key. Everyone else stays sealed for good.` : j.committed ? 'Release is the candidate’s choice and must land after the commit block.' : 'Needs a committed shortlist first.', tag: 'LIVE', done: releases.length > 0, ...(releases[0] ? { block: releases[0].block } : {}) },
         ]}
       />
+      <section className="cr-card" data-testid="proof-ledger">
+        <h2>Every transaction for this job</h2>
+        {ledger.isLoading && <p>Reading the contract's events…</p>}
+        {ledger.isError && <Banner kind="warn">The event read did not answer. Reload to try again.</Banner>}
+        {ledger.data && (
+          <div className="cr-tablewrap">
+            <table className="cr-table cr-ledgertable">
+              <thead><tr><th scope="col">Event</th><th scope="col">Who</th><th scope="col">Block</th><th scope="col">Transaction</th></tr></thead>
+              <tbody>
+                {ledger.data.map((r) => (
+                  <tr key={r.tx + r.event + r.who}>
+                    <td>{r.event}</td><td>{r.who}</td><td className="cr-mono">{r.block.toLocaleString('en-US')}</td>
+                    <td className="cr-mono"><Link to={`/check/${r.tx}`}>{r.tx.slice(0, 12)}…{r.tx.slice(-6)}</Link> · <a href={dashTxUrl(r.tx)} target="_blank" rel="noreferrer">explorer</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <section className="cr-card">
         <h2>Panel</h2>
         <ul>{j.panel.map((a) => (<li key={a} className="cr-mono"><a href={addrUrl(a)}>{a}</a></li>))}</ul>

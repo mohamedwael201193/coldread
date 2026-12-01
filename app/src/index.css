@@ -612,3 +612,4 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-modeswitch a, .cr-modeswitch__on { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; color: var(--cr-ink-2); transition: background-color 0.2s var(--cr-ease); }
 .cr-modeswitch a:hover { background: var(--cr-fill); }
 .cr-modeswitch__on { background: var(--cr-ink); color: var(--cr-inv-ink); }
+.cr-ledgertable { margin: 0; min-width: 760px; }
