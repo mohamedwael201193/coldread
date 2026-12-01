@@ -27,6 +27,7 @@ import { saveLocalApp, vaultKeyFor } from '../lib/localApps';
 import { requestReview } from '../components/SignReviewHost';
 import { Tag } from '../components/bits';
 import { Banner, ByteCounter, LeakPanel, BackLink } from '../components/misc';
+import { useJobDoc } from '../lib/jobMeta';
 
 // Public BIP-39 test-vector mnemonic — LAB demo panel keys ONLY. These are
 // demo keys printed in every BIP-39 test suite; they hold nothing real and
@@ -44,7 +45,16 @@ export function Apply() {
   const { id } = useParams();
   const isLab = id === 'lab-1';
   const isLive = !isLab && deployed && /^\d+$/.test(id ?? '');
-  const job = isLab ? LAB_JOB : { ...LAB_JOB, title: `On-chain job #${id}`, label: 'LIVE', fee: { amount: '—', currency: '—', payer: '—', status: 'No fee set by the owner' } };
+  // A live job's title and questions come from the job text pinned on chain (keccak256(meta) == metaHash).
+  const jobDoc = useJobDoc(isLive ? BigInt(id as string) : null).data;
+  const job = isLab ? LAB_JOB : {
+    ...LAB_JOB,
+    title: jobDoc?.title ? `${jobDoc.title} (job #${id})` : `On-chain job #${id}`,
+    description: jobDoc?.description ?? LAB_JOB.description,
+    skillsSchema: jobDoc?.skillsSchema?.length ? jobDoc.skillsSchema : LAB_JOB.skillsSchema,
+    label: 'LIVE',
+    fee: { amount: '—', currency: '—', payer: '—', status: 'No fee set by the owner' },
+  };
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState({ adult: false, oneApp: false, read: false });
   const [master, setMaster] = useState<Uint8Array | null>(null);
@@ -58,6 +68,10 @@ export function Apply() {
   const [payout, setPayout] = useState('');
   const [ackWarn, setAckWarn] = useState(false);
   const [delayMin, setDelayMin] = useState(0);
+  const schemaKey = job.skillsSchema.map((q) => q.id).join(',');
+  useEffect(() => {
+    setAnswers((a) => Object.fromEntries(schemaKey.split(',').map((k) => [k, a[k] ?? ''])));
+  }, [schemaKey]);
   const [busy, setBusy] = useState('');
   // For a live job: which keys will the application be sealed to? Read from the chain, fail closed.
   const [keysInfo, setKeysInfo] = useState<{ kind: 'checking' | 'real' | 'lab' | 'error'; text: string }>({ kind: 'checking', text: 'Checking the panel keys on the chain…' });
@@ -271,6 +285,7 @@ export function Apply() {
       <BackLink to="/jobs">{job.title}</BackLink>
       <p>{isLab ? <><Tag kind="LAB" /> <Tag kind="ILLUSTRATION" title="LAB demo: full local crypto, no chain transaction" /></> : <Tag kind="LIVE" />}</p>
       <h1 className="cr-h1--sm">Apply cold</h1>
+      {!isLab && jobDoc?.title && <p className="cr-lead--sm" data-testid="apply-jobtext"><strong>{jobDoc.title}.</strong> {jobDoc.description}</p>}
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
         You apply without a wallet so nobody can link you.{' '}
