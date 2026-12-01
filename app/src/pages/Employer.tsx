@@ -1,328 +1,338 @@
-// Employer page (plan §8.3): key load, panel setup checker, create job,
-// manage job, release inbox. "Create job" stays disabled until every
-// checker row is green. The page never broadcasts a KEM message.
+// Employer desk: post a real job from QoreX, then open the names the
+// shortlist released to you.
 //
-// Crypto (viem / digests / seal / chain) is dynamic-imported inside the
-// two click handlers, never at module top: the employer page is on the
-// tab-switch path, and the boot bundle must not carry the 706 kB qore
-// chunk. The checker button already shows its own "Checking…" state while
-// the chunk loads on first use.
-import { useEffect, useState } from 'react';
-import type { Address, Hex } from 'viem';
-import { LAB_JOB } from '../lib/ledger';
+// Post: connect QoreX -> live key checks for you and the panel (ML-DSA-87
+// key with possession proven, ML-KEM-1024 key, signed recipient card) ->
+// job text -> QoreX signs D_CREATE -> the relayer sends createJob -> job id.
+// Inbox: load your seal-key file (decryption keys only) -> open each released
+// key -> check it against the on-chain commitment -> decrypt the name ->
+// QoreX signs the ack.
+//
+// Crypto is dynamic-imported inside the handlers; this page sits on the
+// tab-switch path and the boot bundle stays crypto-free.
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { Hex } from 'viem';
 import { deployed } from '../lib/config';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
+import { Steps, TxProgress, type Step, type TxPhase } from '../components/Steps';
 import { requestReview } from '../components/SignReviewHost';
-import {
-  attestationLabel,
-  canSignMessage,
-  connectQorex,
-  explainVerifyFailure,
-  jobAttestation,
-  qorexNative,
-  randomNonce,
-  signAttestation,
-  siteHost,
-  verifyAttestation,
-  type QorexAccount,
-} from '../lib/qorex';
+import { connectQorex, qorexNative, qorexSignDigest, parseSealFile, type QorexAccount, type SealFile } from '../lib/wallet';
+import type { AccountReadiness } from '../lib/accountCheck';
+import { useLiveJobs } from '../lib/live';
+import { WALLET_PANEL } from '../lib/teamPanel';
 
-interface CheckRow { who: string; address: string; pq: string; kem: string; card: string; ok: boolean }
+const QOREX_STORE = 'https://chromewebstore.google.com/detail/qorex/cflpnggbnnifibblifgbeobogdpfjpcg';
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+const PRESETS = {
+  quick: { label: 'Short round: apply 10 min, score 8 min, review 40 min', timing: { applyS: 600, commitS: 480, reviewS: 2400, revealS: 3600 } },
+  day: { label: 'One day: apply 24 h, score 6 h, review 2 days', timing: { applyS: 86400, commitS: 21600, reviewS: 172800, revealS: 259200 } },
+  judging: { label: 'Judging window: apply 14 days, score 1 day, review 4 days', timing: { applyS: 14 * 86400, commitS: 86400, reviewS: 4 * 86400, revealS: 7 * 86400 } },
+} as const;
+type PresetKey = keyof typeof PRESETS;
+
+function ReadyRow({ who, r }: { who: string; r: AccountReadiness }) {
+  const cell = (ok: boolean, why: string) => (
+    <td><span className={ok ? 'cr-ok' : 'cr-bad'}>{ok ? 'Ready' : 'Missing'}</span><span className="cr-cellwhy">{why}</span></td>
+  );
+  return (
+    <tr>
+      <th scope="row">{who}<span className="cr-mono cr-cellwhy">{r.qor}</span></th>
+      {cell(r.pq.ok, r.pq.why)}
+      {cell(r.kem.ok, r.kem.why)}
+      {cell(r.card.ok, r.card.why)}
+    </tr>
+  );
+}
 
 export function Employer() {
-  const job = LAB_JOB;
-  const [rows, setRows] = useState<CheckRow[] | null>(null);
+  const [acct, setAcct] = useState<QorexAccount | null>(null);
+  const [connErr, setConnErr] = useState('');
+  const [panelText, setPanelText] = useState<string[]>(WALLET_PANEL.map((p) => p.qor));
+  const [checks, setChecks] = useState<{ employer: AccountReadiness; panel: AccountReadiness[] } | null>(null);
   const [checking, setChecking] = useState(false);
-  const [title, setTitle] = useState('LAB demo job — 40-second film');
-  const [feeAmount, setFeeAmount] = useState('');
-  const [payload, setPayload] = useState<string | null>(null);
-  const [msg, setMsg] = useState('');
-  const [sample, setSample] = useState('');
-  const [error, setError] = useState('');
-  const [built, setBuilt] = useState<{ paramsHash: string; metaHash: string } | null>(null);
-  const [wallet, setWallet] = useState<QorexAccount | null>(null);
-  const [walletBusy, setWalletBusy] = useState(false);
-  const [walletMsg, setWalletMsg] = useState('');
-  const [keyRow, setKeyRow] = useState<{ registered: boolean; algo: number; possession: boolean } | null>(null);
-  const [attest, setAttest] = useState<{ state: 'idle' | 'busy' | 'signed' | 'failed'; text: string }>({ state: 'idle', text: '' });
-  // One draft at a time: the text shown is exactly the text signed, with its
-  // own nonce and time. A new one is made after every signature.
-  const [draft, setDraft] = useState('');
-  const walletPresent = qorexNative() !== undefined;
+  const [checkErr, setCheckErr] = useState('');
+  const [title, setTitle] = useState('Cut a 40-second product film');
+  const [desc, setDesc] = useState('We need an editor to cut a 40-second film from 12 minutes of screen recording. Tell us how you would shape it. Your name stays sealed until the panel signs the shortlist on chain.');
+  const [q1, setQ1] = useState('In one paragraph, how would you cut this film?');
+  const [q2, setQ2] = useState('List the tools you would use, one per line.');
+  const [preset, setPreset] = useState<PresetKey>('day');
+  const [phase, setPhase] = useState<TxPhase>('idle');
+  const [txHash, setTxHash] = useState('');
+  const [txBlock, setTxBlock] = useState('');
+  const [txErr, setTxErr] = useState('');
+  const [posted, setPosted] = useState<bigint | null>(null);
 
-  const runChecker = async () => {
-    setChecking(true);
-    setError('');
-    try {
-      if (!deployed) {
-        // LAB: demo panel keys are the public test keys — checker rows are LAB, not live.
-        setRows([
-          ...job.panel.map((p, i) => ({
-            who: `Panel member ${i + 1}`, address: p.address,
-            pq: 'registered · algo 1 · PoP true (LAB demo key)',
-            kem: 'registered · ML-KEM-1024 (LAB demo key)',
-            card: 'verified against pinned hash (LAB demo card)',
-            ok: true,
-          })),
-          { who: 'Employer', address: job.employer.address, pq: 'registered · algo 1 · PoP true (LAB demo key)', kem: 'registered · ML-KEM-1024 (LAB demo key)', card: 'verified against pinned hash (LAB demo card)', ok: true },
-        ]);
-        setMsg('Panel setup checker: all rows green (LAB demo keys). On a live job these rows read pqcKeyStatus, the KEM registry and the recipient cards from the chain.');
-      } else {
-        const { keyStatus, readJob } = await import('../lib/chain');
-        const { fetchKemKeyStatus } = await import('../lib/seal');
-        const { findRealKeysJob, loadLiveRecipients } = await import('../lib/liveRecipients');
-        const jid = await findRealKeysJob();
-        if (jid === null) {
-          // No job with real keys yet: show the LAB sample, clearly labelled, instead of failing real addresses.
-          setSample('LAB sample: no job with real, team-held keys exists on chain yet. These rows are the placeholder LAB panel, not live accounts.');
-          setRows(job.panel.map((p, i) => ({ who: `LAB sample panel member ${i + 1}`, address: p.address, pq: 'LAB sample: not a live account', kem: 'LAB sample: not a live account', card: 'LAB sample', ok: false })));
-          return;
-        }
-        const { job: jv, panel: pv } = await readJob(jid);
-        setSample(`Live: the panel and employer of job ${jid.toString()} (real, team-held keys; a team test), read from the chain now.`);
-        let cardState = 'every pinned card verified against the chain keys and pins';
-        try { await loadLiveRecipients(jid); } catch (e) { cardState = `NOT verified: ${e instanceof Error ? e.message : String(e)}`; }
-        const addrs = [...(pv[0] as readonly string[]), (jv as unknown as { employer: string }).employer];
-        const out: CheckRow[] = [];
-        for (let i = 0; i < addrs.length; i++) {
-          const p = addrs[i];
-          const st = await keyStatus(p as Address);
-          const kem = await fetchKemKeyStatus(p);
-          out.push({
-            who: i < 3 ? `Panel member ${i + 1}` : 'Employer', address: p,
-            pq: st.registered ? `registered · algo ${st.algoId} · PoP ${st.possessionProven}` : 'NOT registered',
-            kem: kem.registered ? `registered · ${kem.algorithmName ?? 'ML-KEM-1024'}` : 'NOT registered',
-            card: cardState,
-            ok: st.registered && st.possessionProven && !!kem.registered && cardState.startsWith('every'),
-          });
-        }
-        setRows(out);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setChecking(false);
-    }
+  const native = typeof window !== 'undefined' ? qorexNative() : undefined;
+
+  const connect = async () => {
+    setConnErr('');
+    try { setAcct(await connectQorex()); setChecks(null); }
+    catch (e) { setConnErr(errText(e)); }
   };
 
-  const allGreen = rows !== null && rows.every((r) => r.ok);
-
-  const buildJob = async () => {
-    setError('');
+  const runChecks = async () => {
+    if (!acct) return;
+    setChecking(true); setCheckErr(''); setChecks(null);
     try {
-      const meta = {
-        v: 1, label: 'LAB', title, description: job.description,
-        employer: { handle: job.employer.handle, statement: '' },
-        fee: { amount: feeAmount || '—', currency: '—', payer: 'employer', status: feeAmount ? 'LAB demo' : 'No fee set by the owner yet — LAB demo' },
-        rubric: job.rubric, skillsSchema: job.skillsSchema,
-        identityFields: job.identityFields, identityWhy: job.identityWhy,
-        retention: { reviewersDeleteSkillsAfter: job.retention },
-        sealMode: 'hybrid', cards: [], employerCard: null, consentVersion: '1',
-      };
-      const metaBytes = new TextEncoder().encode(JSON.stringify(meta));
-      if (metaBytes.length > 8192) throw new Error('Meta is over the 8 KB limit.');
-      const { keccak256 } = await import('viem');
-      const { digestCreate, paramsHash } = await import('../lib/digests');
-      const metaHash = keccak256(metaBytes);
-      const p = {
-        panel: job.panel.map((x) => x.address as Address),
-        panelKemHash: job.panel.map(() => '0x0000000000000000000000000000000000000000000000000000000000000000' as Hex),
-        employerKemHash: '0x0000000000000000000000000000000000000000000000000000000000000000' as Hex,
-        threshold: 2, maxShortlist: job.maxShortlist, minApplicants: job.minApplicants, maxApplications: job.maxApplications,
-        applyDeadline: BigInt(Math.floor(new Date(job.timing.applyDeadline).getTime() / 1000)),
-        scoreCommitWindow: BigInt(job.timing.scoreCommitWindowS),
-        reviewDeadline: BigInt(Math.floor(new Date(job.timing.reviewDeadline).getTime() / 1000)),
-        revealWindow: BigInt(job.timing.revealWindowS),
-        metaHash,
-        panelMultisig: '0x0000000000000000000000000000000000000000' as Address,
-      };
-      const ph = paramsHash(p);
-      const digest = digestCreate({
-        contract: '0x0000000000000000000000000000000000000000' as Address,
-        employer: job.employer.address as Address, nonce: 0n,
-        sigDeadline: BigInt(Math.floor(Date.now() / 1000) + 3600), paramsHash: ph,
-      });
-      const ok = await requestReview({
-        title: 'Create this job',
-        rows: [
-          ['Title', title],
-          ['Panel', '3 members · threshold 2 of 3'],
-          ['Shortlist cap', String(job.maxShortlist)],
-          ['Meta hash', metaHash],
-          ['paramsHash', ph],
-          ['What is public', 'the meta JSON above, panel addresses, hashes, deadlines'],
+      const { checkAccount } = await import('../lib/accountCheck');
+      const list = panelText.map((s) => s.trim()).filter(Boolean);
+      if (list.length < 3 || list.length > 5) throw new Error('A panel has 3 to 5 members.');
+      const [employer, ...panel] = await Promise.all([checkAccount(acct.qor), ...list.map((a) => checkAccount(a))]);
+      setChecks({ employer, panel });
+    } catch (e) { setCheckErr(errText(e)); }
+    finally { setChecking(false); }
+  };
+
+  const allReady = !!checks && checks.employer.ready && checks.panel.every((p) => p.ready);
+  const textOk = title.trim().length >= 4 && desc.trim().length >= 20 && q1.trim().length >= 8;
+
+  const post = async () => {
+    if (!acct || !checks) return;
+    setTxErr(''); setTxHash(''); setTxBlock(''); setPosted(null);
+    try {
+      const { prepareJob, sendJob } = await import('../lib/postJob');
+      const doc = {
+        title: title.trim(), description: desc.trim(), purpose: 'Blind first round, posted from QoreX',
+        rubric: [
+          { id: 'c1', label: 'Clarity of the plan', max: 10 },
+          { id: 'c2', label: 'Fit to the brief', max: 10 },
+          { id: 'c3', label: 'Feasibility', max: 10 },
         ],
-        raw: `createJob(paramsHash=${ph}, meta=${metaBytes.length} bytes)\nD_CREATE digest=${digest}`,
-        approveLabel: 'Sign and create job',
+        skillsSchema: [
+          { id: 'q1', label: q1.trim(), maxChars: 1200 },
+          ...(q2.trim() ? [{ id: 'q2', label: q2.trim(), maxChars: 600 }] : []),
+        ],
+        identityFields: ['name', 'contact', 'payoutAddress'],
+      };
+      const prep = await prepareJob({ employer: checks.employer, panel: checks.panel, doc, timing: PRESETS[preset].timing, maxShortlist: 1, minApplicants: 2 });
+      const ok = await requestReview({
+        title: 'Post this job on chain',
+        rows: [
+          ['Title', doc.title],
+          ['Employer', acct.qor],
+          ['Panel', `${checks.panel.length} members, ${prep.params.threshold} must sign the shortlist`],
+          ['Shortlist', `up to ${prep.params.maxShortlist}, at least ${prep.params.minApplicants} applicants`],
+          ['Applications close', new Date(Number(prep.params.applyDeadline) * 1000).toUTCString()],
+          ['Job text', `${prep.metaBytes.toLocaleString('en-US')} bytes, hash pinned on chain`],
+          ['Signed with', 'QoreX, ML-DSA-87 (your registered key)'],
+        ],
+        raw: `D_CREATE ${prep.digest}\nmetaHash ${prep.params.metaHash}\nnonce ${prep.params.nonce}`,
+        approveLabel: 'Sign in QoreX',
       });
       if (!ok) return;
-      setPayload(JSON.stringify({ meta, paramsHash: ph, digest }, null, 2));
-      setBuilt({ paramsHash: ph, metaHash });
-      setMsg(deployed ? 'Job payload ready — submit through /api/tx.' : 'LAB payload built (no chain transaction). On a live job this signs D_CREATE and submits createJob through the relayer.');
+      setPhase('signing');
+      const sig = await qorexSignDigest(acct.qor, prep.digest);
+      setPhase('relaying');
+      const r = await sendJob(prep, sig, (tx) => setTxHash(tx));
+      setTxBlock(r.block.toLocaleString('en-US'));
+      setPosted(r.jobId);
+      setPhase('mined');
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setTxErr(errText(e)); setPhase('failed');
     }
   };
 
-
-  const makeDraft = (acct: QorexAccount, b: { paramsHash: string; metaHash: string }) =>
-    jobAttestation({
-      qor: acct.qor,
-      paramsHash: b.paramsHash,
-      metaHash: b.metaHash,
-      domain: siteHost(),
-      nonce: randomNonce(),
-      issuedAt: new Date().toISOString(),
-    });
-
-  useEffect(() => {
-    if (wallet && built && !draft) setDraft(makeDraft(wallet, built));
-  }, [wallet, built, draft]);
-
-  // QoreX: the employer's own wallet, one approval per site. Everything the
-  // wallet returns is shown as it came back; a refusal is a normal answer.
-  const connectWallet = async () => {
-    setWalletBusy(true);
-    setWalletMsg('');
-    try {
-      const acct = await connectQorex();
-      setWallet(acct);
-      setKeyRow(null);
-      const { keyStatus } = await import('../lib/chain');
-      const st = await keyStatus(acct.evm);
-      setKeyRow({ registered: st.registered, algo: st.algoId, possession: st.possessionProven });
-    } catch (e) {
-      const m = e instanceof Error ? e.message : String(e);
-      setWalletMsg(/4001|rejected/i.test(m) ? 'Refused in the wallet. Nothing was connected — that is a normal answer.' : m);
-    } finally {
-      setWalletBusy(false);
-    }
-  };
-
-  const attestText = draft;
-
-  const signJob = async () => {
-    if (!wallet || !built) return;
-    setAttest({ state: 'busy', text: '' });
-    try {
-      const sig = await signAttestation(wallet.qor, attestText);
-      const v = await verifyAttestation(wallet.qor, attestText, sig);
-      if (!v.ok) {
-        setAttest({ state: 'failed', text: explainVerifyFailure(v.code, v.message) });
-        // A failed attempt still spent the nonce, so the next try needs a
-        // fresh text: otherwise the retry would be refused as a replay.
-        setDraft('');
-        return;
-      }
-      setAttest({ state: 'signed', text: attestationLabel(v, wallet.qor) });
-      setDraft('');
-    } catch (e) {
-      const m = e instanceof Error ? e.message : String(e);
-      setAttest({ state: 'failed', text: /4001|rejected/i.test(m) ? 'Refused in the wallet. Nothing was signed — that is a normal answer.' : m });
-      setDraft('');
-    }
-  };
+  const steps: Step[] = [
+    { label: 'Connect QoreX', state: acct ? 'done' : 'active', detail: acct ? `${acct.qor.slice(0, 10)}…${acct.qor.slice(-4)}` : undefined },
+    { label: 'Check keys', state: !acct ? 'todo' : allReady ? 'done' : checks ? 'error' : 'active' },
+    { label: 'Write the job', state: !allReady ? 'todo' : textOk ? 'done' : 'active' },
+    { label: 'Sign and post', state: posted !== null ? 'done' : phase === 'failed' ? 'error' : allReady && textOk ? 'active' : 'todo', detail: posted !== null ? `job #${posted}` : undefined },
+  ];
 
   return (
     <div className="cr-page" data-testid="employer-page">
-      <h1 className="cr-h1--sm">Employer</h1>
-      <p className="cr-lead--sm">Set up the panel, create the job, read released identities.</p>
-      {msg && <Banner kind="info">{msg}</Banner>}
-      {error && <Banner kind="error">{error}</Banner>}
+      <p className="cr-kicker">Employer</p>
+      <h1 className="cr-h1--sm">Post a blind job from your wallet</h1>
+      <p className="cr-lead--sm">
+        Your QoreX wallet signs the job with its post-quantum key and the contract checks that signature on chain. Applicants seal their skills to the
+        panel's ML-KEM-1024 keys. You see names only after the panel signs a shortlist, and only for the people who choose to release.
+      </p>
+      {!deployed && <Banner kind="warn">This build has no contract address, so posting is off.</Banner>}
 
+      <Steps label="Post a job" steps={steps} />
 
-      <section className="cr-card" data-testid="employer-wallet">
-        <h2>Wallet · QoreX</h2>
-        <p>Connect your own wallet to attest the job with it. The page never holds a key: QoreX signs the attestation with the account's classical key and its ML-DSA-87 key together, and the API checks that signature against the key the account has registered on chain — so the check rests on the chain, not on anything this page sends.</p>
-        {!walletPresent && (
-          <p className="cr-fine">QoreX is not in this browser, so there is no wallet to connect here. Every other step on this page works without it.</p>
+      <section className="cr-card" data-testid="employer-connect">
+        <h2>1 · Connect QoreX</h2>
+        {!native ? (
+          <p>QoreX is not in this browser. <a href={QOREX_STORE} target="_blank" rel="noreferrer">Install QoreX</a>, switch it to the Diana testnet, send one transaction from it (that registers your ML-DSA-87 key), then come back.</p>
+        ) : acct ? (
+          <p>Connected: <span className="cr-mono">{acct.qor}</span> <span className="cr-mono cr-muted">({acct.evm})</span></p>
+        ) : (
+          <button className="cr-btn cr-btn--primary" onClick={() => void connect()} data-testid="employer-connect-btn"><span>Connect QoreX</span></button>
         )}
-        {walletPresent && (
-          <button className="cr-btn cr-btn--primary" onClick={connectWallet} disabled={walletBusy || !canSignMessage(qorexNative())}>
-            <span>{walletBusy ? 'Waiting for QoreX…' : wallet ? 'Reconnect QoreX' : 'Connect QoreX'}</span>
-          </button>
-        )}
-        {walletPresent && !canSignMessage(qorexNative()) && <p className="cr-fine">This QoreX build cannot sign a message (no signArbitrary), so the button stays disabled.</p>}
-        {walletMsg && <Banner kind="error">{walletMsg}</Banner>}
-        {wallet && (
-          <div className="cr-scrollx">
-            <table className="cr-table">
+        {connErr && <p className="cr-err" role="alert">{connErr}</p>}
+      </section>
+
+      <section className="cr-card" data-testid="panel-checker">
+        <h2>2 · Check your keys and the panel</h2>
+        <p>Every member needs three things on chain: an ML-DSA-87 key with proof of possession, an ML-KEM-1024 key, and a signed recipient card. Applications seal to these keys, so the page refuses to post until every cell is ready.</p>
+        <div className="cr-panelinputs">
+          {panelText.map((v, i) => (
+            <label key={i} className="cr-field">
+              Panel member {i + 1}{WALLET_PANEL[i] && v === WALLET_PANEL[i].qor ? <span className="cr-muted"> · {WALLET_PANEL[i].label}</span> : null}
+              <input value={v} onChange={(e) => setPanelText((p) => p.map((x, j) => (j === i ? e.target.value : x)))} spellCheck={false} autoComplete="off" className="cr-mono" />
+            </label>
+          ))}
+        </div>
+        <p className="cr-fine">The default panel is three QoreX wallets the Coldread team runs, so a job posted here gets reviewed. Put your own reviewers' addresses here to run the whole round yourselves.</p>
+        <button className="cr-btn cr-btn--ghost" onClick={() => void runChecks()} disabled={!acct || checking} data-testid="check-panel-btn">
+          <span>{checking ? 'Reading the chain…' : 'Check keys on chain'}</span>
+        </button>
+        {!acct && <p className="cr-fine">Connect QoreX first.</p>}
+        {checkErr && <p className="cr-err" role="alert">{checkErr}</p>}
+        {checks && (
+          <div className="cr-tablewrap">
+            <table className="cr-table cr-readytable">
+              <thead><tr><th scope="col">Who</th><th scope="col">ML-DSA-87 key</th><th scope="col">ML-KEM-1024 key</th><th scope="col">Recipient card</th></tr></thead>
               <tbody>
-                <tr><th>Account</th><td className="cr-mono">{wallet.qor}</td></tr>
-                <tr><th>Same account, EVM</th><td className="cr-mono">{wallet.evm}</td></tr>
-                <tr><th>Key type</th><td>{wallet.algo}</td></tr>
-                <tr>
-                  <th>PQ key on chain</th>
-                  <td>{keyRow ? (keyRow.registered ? `registered · algo ${keyRow.algo} · possession ${keyRow.possession ? 'proven' : 'NOT proven'}` : 'not registered yet — the wallet registers it on its first transaction') : 'reading…'}</td>
-                </tr>
+                <ReadyRow who="You (employer)" r={checks.employer} />
+                {checks.panel.map((p, i) => <ReadyRow key={p.qor} who={`Panel ${i + 1}`} r={p} />)}
               </tbody>
             </table>
           </div>
         )}
-        {wallet && (
-          <>
-            <button className="cr-btn cr-btn--ghost" onClick={signJob} disabled={!built || attest.state === 'busy'}>
-              <span>{attest.state === 'busy' ? 'Waiting for QoreX…' : 'Sign this job with QoreX'}</span>
-            </button>
-            {!built && <p className="cr-fine">Build the job payload in step 3 first: the attestation covers its two hashes.</p>}
-            {built && <pre className="cr-receipt" data-testid="employer-attest-text">{attestText}</pre>}
-            {attest.text && <Banner kind={attest.state === 'signed' ? 'info' : 'error'}>{attest.text}</Banner>}
-          </>
+        {checks && !checks.employer.kem.ok && (
+          <Banner kind="info">
+            Your wallet has no ML-KEM-1024 key yet. QoreX does not let a website register one, so it is a one-time command from the same recovery phrase:
+            <code className="cr-codeline">node tools/qorex-kit.mjs register-kem --phrase-file my-phrase.txt</code>
+            then <code className="cr-codeline">node tools/qorex-kit.mjs card --phrase-file my-phrase.txt</code> to make your recipient card. The phrase never leaves your machine.
+          </Banner>
         )}
       </section>
 
-      <section className="cr-card" data-testid="employer-key">
-        <h2>1 · Load your key</h2>
-        <p>The employer registers PQ and KEM keys with the reviewer kit — never here, and never by pasting a mnemonic into this page. LAB mode uses the demo employer key. If a step is missing, the checker below shows the exact reviewer-kit command for it.</p>
+      <section className="cr-card" data-testid="employer-job">
+        <h2>3 · Write the job</h2>
+        <label className="cr-field">Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} /></label>
+        <label className="cr-field">What the job is<textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} /></label>
+        <label className="cr-field">Question 1 (sealed answer)<input value={q1} onChange={(e) => setQ1(e.target.value)} maxLength={200} /></label>
+        <label className="cr-field">Question 2 (optional)<input value={q2} onChange={(e) => setQ2(e.target.value)} maxLength={200} /></label>
+        <label className="cr-field">Timing
+          <select value={preset} onChange={(e) => setPreset(e.target.value as PresetKey)}>
+            {(Object.keys(PRESETS) as PresetKey[]).map((k) => <option key={k} value={k}>{PRESETS[k].label}</option>)}
+          </select>
+        </label>
+        <p className="cr-fine">Fixed rules: 2 of 3 panel members sign the shortlist, the shortlist holds 1 name, and it needs at least 2 applicants. Names are asked for only after the shortlist.</p>
       </section>
 
-      <section className="cr-card" data-testid="panel-checker">
-        <h2>2 · Panel setup checker</h2>
-        <button className="cr-btn cr-btn--primary" onClick={runChecker} disabled={checking}>
-          <span>{checking ? 'Checking…' : 'Check panel setup'}</span>
+      <section className="cr-card" data-testid="employer-post">
+        <h2>4 · Sign and post</h2>
+        <button className="cr-btn cr-btn--primary" onClick={() => void post()} disabled={!deployed || !allReady || !textOk || phase === 'signing' || phase === 'relaying'} data-testid="post-job-btn">
+          <span>{phase === 'signing' ? 'Waiting for QoreX…' : phase === 'relaying' ? 'Posting…' : 'Sign with QoreX and post'}</span>
         </button>
-        {rows && sample && <p className="cr-fine" data-testid="checker-scope">{sample}</p>}
-        {rows && (
-          <div className="cr-scrollx">
-          <table className="cr-table">
-            <thead><tr><th>Who</th><th>PQ key</th><th>KEM key</th><th>Card</th><th>Ready</th></tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.address}>
-                  <td>{r.who}<br /><span className="cr-mono">{r.address}</span></td>
-                  <td>{r.pq}</td><td>{r.kem}</td><td>{r.card}</td>
-                  <td>{r.ok ? '✓ Green' : '✗ Blocked'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
+        {!allReady && <p className="cr-fine">Enabled when every key check is ready.</p>}
+        <TxProgress phase={phase} hash={txHash} block={txBlock} error={txErr} signer="QoreX" />
+        {posted !== null && (
+          <Banner kind="info">
+            <strong>Job #{posted.toString()} is live.</strong> <Link to={`/job/${posted}`}>Open the job page</Link> · <Link to={`/apply/${posted}`}>apply link to share</Link> · <Link to={`/proof/${posted}`}>proof page</Link>
+          </Banner>
         )}
-        <p>Independence signals: panel members hold their own keys and fund their own accounts (traced by tools/independence.mjs once live). Human independence stays <Tag kind="DECLARED" /> — the chain cannot prove it.</p>
       </section>
 
-      <section className="cr-card" data-testid="employer-new">
-        <h2>3 · Create a job</h2>
-        <label className="cr-field">Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        <label className="cr-field">Fee amount (set by the owner — leave blank for the LAB demo)
-          <input value={feeAmount} onChange={(e) => setFeeAmount(e.target.value)} placeholder="LAB demo — no fee set" />
-        </label>
-        <p className="cr-fine">Panel 3 · threshold 2 · cap {job.maxShortlist} · min applicants {job.minApplicants} · max {job.maxApplications}. Identity fields: {job.identityFields.join(', ')} — {job.identityWhy}</p>
-        <button className="cr-btn cr-btn--primary" onClick={buildJob} disabled={!allGreen}>
-          <span>Build job payload</span>
-        </button>
-        {!allGreen && <p className="cr-fine">Disabled with a plain reason: run the panel setup checker first — every row must be green.</p>}
-        {payload && <pre className="cr-receipt" data-testid="job-payload">{payload}</pre>}
-      </section>
-
-      <section className="cr-card" data-testid="release-inbox">
-        <h2>4 · Release inbox</h2>
-        <p>No releases yet. After the commit, released applications appear here: open the K, check keccak256(“coldread/kcommit/v1”, appId, K) == kCommit, decrypt the identity, and post an ack. Identical names or contacts across different appIds are flagged as informational only.</p>
-        <Tag kind="LAB" />
-      </section>
+      <ReleaseInbox acct={acct} />
     </div>
+  );
+}
+
+interface InboxRow { jobId: bigint; appId: Hex; applicant: string; status: number; opened?: { ok: boolean; identity: Record<string, string> | null }; ack?: number; ackTx?: string; err?: string }
+
+function ReleaseInbox({ acct }: { acct: QorexAccount | null }) {
+  const live = useLiveJobs();
+  const mine = useMemo(() => (acct && live.data ? live.data.jobs.filter((j) => j.employer.toLowerCase() === acct.evm.toLowerCase()) : []), [acct, live.data]);
+  const [seal, setSeal] = useState<SealFile | null>(null);
+  const [sealErr, setSealErr] = useState('');
+  const [rows, setRows] = useState<InboxRow[] | null>(null);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+
+  const loadSeal = async (f: File | undefined) => {
+    setSealErr('');
+    if (!f) return;
+    try {
+      const s = parseSealFile(await f.text());
+      if (acct && s.address !== acct.qor) throw new Error(`This seal-key file is for ${s.address}, not the connected wallet.`);
+      setSeal(s);
+    } catch (e) { setSealErr(errText(e)); }
+  };
+
+  const scan = async () => {
+    setBusy('scan'); setErr('');
+    try {
+      const ops = await import('../lib/jobOps');
+      const out: InboxRow[] = [];
+      for (const j of mine) {
+        const snap = await ops.loadJob(BigInt(j.jobId));
+        for (const a of snap.apps.filter((x) => x.status === 3 || x.status === 4)) {
+          const row: InboxRow = { jobId: snap.jobId, appId: a.appId, applicant: a.applicant, status: a.status };
+          if (a.status === 4) {
+            row.ack = await ops.ackOf(a.appId, snap.n);
+            if (seal) { try { row.opened = await ops.openRelease(seal.keys, a, snap.jobId); } catch (e) { row.err = errText(e); } }
+          }
+          out.push(row);
+        }
+      }
+      setRows(out);
+    } catch (e) { setErr(errText(e)); }
+    finally { setBusy(''); }
+  };
+
+  const ack = async (r: InboxRow) => {
+    if (!acct || !r.opened) return;
+    setBusy(r.appId); setErr('');
+    try {
+      const [ops, { digestAck }] = await Promise.all([import('../lib/jobOps'), import('../lib/digests')]);
+      const snap = await ops.loadJob(r.jobId);
+      const app = snap.apps.find((a) => a.appId === r.appId);
+      if (!app) throw new Error('Application not found.');
+      const sigDeadline = BigInt(Math.floor(Date.now() / 1000) + 1800);
+      const digest = digestAck({ contract: ops.CONTRACT, appId: r.appId, envHash: app.envHash, signerIdx: snap.n, ok: r.opened.ok, sigDeadline });
+      const sig = await qorexSignDigest(acct.qor, digest);
+      const res = await ops.relay('ackRelease', [r.appId, snap.n, r.opened.ok, sigDeadline, sig]);
+      setRows((rs) => rs?.map((x) => (x.appId === r.appId ? { ...x, ack: r.opened!.ok ? 1 : 2, ackTx: res.tx } : x)) ?? null);
+    } catch (e) { setErr(errText(e)); }
+    finally { setBusy(''); }
+  };
+
+  return (
+    <section className="cr-card cr-inbox" data-testid="release-inbox">
+      <h2>5 · Release inbox</h2>
+      <p>Names reach you only when a shortlisted applicant releases their key. Your seal-key file opens the key in this tab; the page checks it against the commitment stored on chain before it shows a name. Then QoreX signs your ack.</p>
+      {!acct ? <p className="cr-fine">Connect QoreX to see the jobs you posted.</p> : (
+        <>
+          <p>{live.isLoading ? 'Reading your jobs…' : `${mine.length} job${mine.length === 1 ? '' : 's'} posted by this wallet: ${mine.map((j) => `#${j.jobId}`).join(', ') || 'none yet'}.`}</p>
+          <label className="cr-field">Seal-key file (from <code>tools/qorex-kit.mjs seal-file</code>)
+            <input type="file" accept="application/json,.json" onChange={(e) => void loadSeal(e.target.files?.[0])} data-testid="seal-file" />
+          </label>
+          {seal && <p className="cr-fine">Seal keys loaded for {seal.address}. They stay in this tab and are gone on reload.</p>}
+          {sealErr && <p className="cr-err" role="alert">{sealErr}</p>}
+          <button className="cr-btn cr-btn--ghost" onClick={() => void scan()} disabled={!!busy || mine.length === 0} data-testid="scan-inbox-btn"><span>{busy === 'scan' ? 'Reading…' : seal ? 'Open released names' : 'List shortlisted applications'}</span></button>
+        </>
+      )}
+      {err && <p className="cr-err" role="alert">{err}</p>}
+      {rows && rows.length === 0 && <p>No releases yet.</p>}
+      {rows && rows.length > 0 && (
+        <ul className="cr-inboxlist">
+          {rows.map((r) => (
+            <li key={r.appId}>
+              <p className="cr-mono">Job #{r.jobId.toString()} · application {r.appId.slice(0, 14)}… · <Tag kind="LIVE" /> {r.status === 3 ? 'shortlisted, not released yet' : 'released'}</p>
+              {r.opened?.identity && (
+                <dl className="cr-identity">
+                  <div><dt>Name</dt><dd>{r.opened.identity.name}</dd></div>
+                  <div><dt>Contact</dt><dd>{r.opened.identity.contact}</dd></div>
+                  {r.opened.identity.payoutAddress && <div><dt>Payout</dt><dd className="cr-mono">{r.opened.identity.payoutAddress}</dd></div>}
+                </dl>
+              )}
+              {r.opened && !r.opened.ok && <p className="cr-err">The released key does not match the commitment on chain. Ack it as bad.</p>}
+              {r.err && <p className="cr-err">{r.err}</p>}
+              {r.status === 4 && r.opened && (r.ack ? <p className="cr-fine">Ack on chain: {r.ack === 1 ? 'key opens' : 'bad key'}{r.ackTx ? <> · <Link to={`/check/${r.ackTx}`}>{r.ackTx.slice(0, 18)}…</Link></> : null}</p> : (
+                <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => void ack(r)} disabled={!!busy}><span>{busy === r.appId ? 'Waiting for QoreX…' : 'Ack with QoreX'}</span></button>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

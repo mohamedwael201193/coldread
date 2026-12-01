@@ -133,12 +133,18 @@ describe('Apply step copy on a live job', () => {
   });
 });
 
-describe('Employer checker on a live build', () => {
+describe('Employer desk on a live build', () => {
   const emp = readFileSync(new URL('../src/pages/Employer.tsx', import.meta.url), 'utf8');
-  it('checks the real job panel from the chain, and labels the LAB placeholder as a sample', () => {
-    expect(emp).toContain('findRealKeysJob');
-    expect(emp).toContain('LAB sample: no job with real, team-held keys exists on chain yet');
-    expect(emp).toContain('data-testid="checker-scope"');
-    expect(emp).not.toContain("[...job.panel.map((x) => x.address), job.employer.address]");
+  const chk = readFileSync(new URL('../src/lib/accountCheck.ts', import.meta.url), 'utf8');
+  it('checks every member on chain (PQ key with possession, KEM key, verified card) before posting', () => {
+    expect(emp).toContain("import('../lib/accountCheck')");
+    expect(emp).toContain('disabled={!deployed || !allReady || !textOk');
+    expect(chk).toContain('keyUsable');
+    expect(chk).toContain('fetchKemKeyStatus');
+    expect(chk).toContain('verifyCard');
+  });
+  it('signs the job digest with QoreX, never with a key in the page', () => {
+    expect(emp).toContain('qorexSignDigest(acct.qor, prep.digest)');
+    expect(emp).not.toMatch(/mldsa\.sign|DEMO_EMPLOYER_MNEMONIC/);
   });
 });
