@@ -15,7 +15,7 @@ export function LabDetail() {
   const { id } = useParams();
   const raw = (id ?? '').trim();
   if (!JOB_ID) return <NotFound />;
-  if (/^0*\d+$/.test(raw) && BigInt(raw) === BigInt(JOB_ID)) return <Navigate to={`/lab/${JOB_ID}`} replace />;
+  if (raw !== JOB_ID && /^0*\d+$/.test(raw) && BigInt(raw) === BigInt(JOB_ID)) return <Navigate to={`/lab/${JOB_ID}`} replace />;
   if (raw !== JOB_ID) return <NotFound />;
   return (
     <div className="cr-page" data-testid="lab-detail-page">
