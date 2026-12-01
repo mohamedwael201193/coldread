@@ -17,12 +17,14 @@ export interface StoredPanelSig {
 
 const mem = new Map<string, StoredPanelSig>();
 
-function key(jobId: string, digest: Hex): string {
-  return `coldread:panel-sig:${jobId}:${digest.toLowerCase()}`;
+// One row per (job, digest, member): two members signing the same shortlist
+// digest must both be kept, so the member index is part of the key.
+function key(jobId: string, digest: Hex, memberIdx: number): string {
+  return `coldread:panel-sig:${jobId}:${digest.toLowerCase()}:${memberIdx}`;
 }
 
 export async function storePanelSig(sig: StoredPanelSig): Promise<void> {
-  const k = key(sig.jobId, sig.digest);
+  const k = key(sig.jobId, sig.digest, sig.memberIdx);
   mem.set(k, sig);
   if (hasKv()) {
     await fetch(`${config.upstashUrl}/set/${encodeURIComponent(k)}/${encodeURIComponent(JSON.stringify(sig))}?EX=${30 * 24 * 3600}`, {
