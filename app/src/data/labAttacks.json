@@ -1,0 +1,714 @@
+{
+  "kind": "coldread attack lab",
+  "chain": "qorechain-diana",
+  "chainId": 9800,
+  "contract": "0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133",
+  "jobId": "16",
+  "label": "LAB — shortened timings",
+  "note": "Every row is a real transaction on the Diana testnet, sent with an explicit gas limit so the revert is mined instead of refused at estimation. The decoded error comes from replaying the identical call at the block before the attack landed (eth_call at that block). A17 is the one row the chain cannot refuse: the contract accepts the release and the panel and employer flag it with ackRelease(ok=false) — both acks are mined and listed.",
+  "startedAt": "2026-12-01T18:01:55.389Z",
+  "finishedAt": "2026-12-01T18:21:16.906Z",
+  "balanceBeforeUqor": "46524022",
+  "balanceAfterUqor": "41473556",
+  "timing": {
+    "applyDeadline": "1796148368",
+    "scoreCommitWindow": "240",
+    "reviewDeadline": "1796148848",
+    "revealWindow": "600",
+    "commitEndsAt": "1796148608"
+  },
+  "a17": {
+    "openedKMatchesCommit": false,
+    "openedKHash": "0x78d17b38e8d4dd530183cb85ce32640d5e42318a4abea4fd86ff1cb028c2d181",
+    "kCommit": "0x61369e9c0fbdfebe2fb922b1a8d8d9885ec2b823f76763454185698f53b09850",
+    "envelopeBytes": 6744,
+    "acks": [
+      {
+        "signerIdx": 0,
+        "signer": "panel0",
+        "ok": false,
+        "tx": "0x0fd5add825e253e53431d56dacb9c5c92b60a980999df1a97ea07c4a472cb8f1",
+        "txUrl": "https://explore.qore.network/tx/0x0fd5add825e253e53431d56dacb9c5c92b60a980999df1a97ea07c4a472cb8f1",
+        "block": 11101378
+      },
+      {
+        "signerIdx": 3,
+        "signer": "employer",
+        "ok": false,
+        "tx": "0xaf35a3426ff41695f1c4fbd09fd78d0c20dd984feb2455fa70c20765f5c81502",
+        "txUrl": "https://explore.qore.network/tx/0xaf35a3426ff41695f1c4fbd09fd78d0c20dd984feb2455fa70c20765f5c81502",
+        "block": 11101379
+      }
+    ]
+  },
+  "counts": {
+    "rows": 22,
+    "reverted": 21,
+    "accepted": 1,
+    "blocked": 0
+  },
+  "rows": [
+    {
+      "id": "A1",
+      "attempt": "Reveal scores before the commit window closes",
+      "expected": "RevealNotOpen",
+      "tx": "0x0b4cc7acde14907ff36e5ce2048ef5161f591739b2040de523716e82c908a550",
+      "txUrl": "https://explore.qore.network/tx/0x0b4cc7acde14907ff36e5ce2048ef5161f591739b2040de523716e82c908a550",
+      "block": 11101190,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "RevealNotOpen",
+          "args": []
+        },
+        "selector": "0xccc87fea",
+        "raw": "0xccc87fea"
+      },
+      "note": "member 0 has committed but only 1 of 3 members has; the reveal stays shut until every member commits or the commit window ends.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "RevealNotOpen",
+          "args": []
+        },
+        "selector": "0xccc87fea",
+        "raw": "0xccc87fea"
+      },
+      "revertFrom": "eth_call at block 11101189"
+    },
+    {
+      "id": "A2",
+      "attempt": "Reveal with the wrong salt",
+      "expected": "CommitMismatch",
+      "tx": "0x622fe65d83a6f3ef53d6ccae5056d0b66049a96e01f9046ed5434ae7bd7d0e71",
+      "txUrl": "https://explore.qore.network/tx/0x622fe65d83a6f3ef53d6ccae5056d0b66049a96e01f9046ed5434ae7bd7d0e71",
+      "block": 11101348,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "CommitMismatch",
+          "args": []
+        },
+        "selector": "0xc6841179",
+        "raw": "0xc6841179"
+      },
+      "note": "the reveal opens (all three members committed) but the salt does not reproduce the committed hash.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "CommitMismatch",
+          "args": []
+        },
+        "selector": "0xc6841179",
+        "raw": "0xc6841179"
+      },
+      "revertFrom": "eth_call at block 11101347"
+    },
+    {
+      "id": "A3",
+      "attempt": "Commit a shortlist over the cap",
+      "expected": "ShortlistTooLarge",
+      "tx": "0xaac33df94e34379648939c7be27abd50170956af4ef11bbb90fac970560def91",
+      "txUrl": "https://explore.qore.network/tx/0xaac33df94e34379648939c7be27abd50170956af4ef11bbb90fac970560def91",
+      "block": 11101354,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "ShortlistTooLarge",
+          "args": []
+        },
+        "selector": "0xbc86543f",
+        "raw": "0xbc86543f"
+      },
+      "note": "three ids against maxShortlist = 2; refused before any signature is checked.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "ShortlistTooLarge",
+          "args": []
+        },
+        "selector": "0xbc86543f",
+        "raw": "0xbc86543f"
+      },
+      "revertFrom": "eth_call at block 11101353"
+    },
+    {
+      "id": "A4",
+      "attempt": "Commit a shortlist with a forged ML-DSA signature",
+      "expected": "BadSignature",
+      "tx": "0xa1f0e982b5ee8cdbceb4da76adc7b6531d62be96ce4ca9a6159f3366746968ae",
+      "txUrl": "https://explore.qore.network/tx/0xa1f0e982b5ee8cdbceb4da76adc7b6531d62be96ce4ca9a6159f3366746968ae",
+      "block": 11101358,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "BadSignature",
+          "args": [
+            "0x31acBB309B86BD629a2A1dbfF49cd722130C519F"
+          ]
+        },
+        "selector": "0x9a7d38d9",
+        "raw": "0x9a7d38d900000000000000000000000031acbb309b86bd629a2a1dbff49cd722130c519f"
+      },
+      "note": "signer 0's slot carries a valid ML-DSA-87 signature by an outsider key, not by panel member 0.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "BadSignature",
+          "args": [
+            "0x31acBB309B86BD629a2A1dbfF49cd722130C519F"
+          ]
+        },
+        "selector": "0x9a7d38d9",
+        "raw": "0x9a7d38d900000000000000000000000031acbb309b86bd629a2a1dbff49cd722130c519f"
+      },
+      "revertFrom": "eth_call at block 11101357"
+    },
+    {
+      "id": "A5",
+      "attempt": "Apply twice from one throwaway account",
+      "expected": "AlreadyApplied",
+      "tx": "0x6982a4f8cf984c89dd19e6aa3c2600ab0d22f30de35efb08eec9dd9249a4ddea",
+      "txUrl": "https://explore.qore.network/tx/0x6982a4f8cf984c89dd19e6aa3c2600ab0d22f30de35efb08eec9dd9249a4ddea",
+      "block": 11101066,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyApplied",
+          "args": []
+        },
+        "selector": "0x00a81806",
+        "raw": "0x00a81806"
+      },
+      "note": "the same account applies a second time with a fresh, valid signature; appId keccak256(jobId, applicant) already exists.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyApplied",
+          "args": []
+        },
+        "selector": "0x00a81806",
+        "raw": "0x00a81806"
+      },
+      "revertFrom": "eth_call at block 11101065"
+    },
+    {
+      "id": "A6",
+      "attempt": "Apply as a panel member",
+      "expected": "ApplicantIsPanelOrEmployer",
+      "tx": "0xf9c42b6abe3bcda5631a744657715ae55b4b78e1fc96d4d1985a938778fbd697",
+      "txUrl": "https://explore.qore.network/tx/0xf9c42b6abe3bcda5631a744657715ae55b4b78e1fc96d4d1985a938778fbd697",
+      "block": 11101072,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "ApplicantIsPanelOrEmployer",
+          "args": []
+        },
+        "selector": "0x3e30b86f",
+        "raw": "0x3e30b86f"
+      },
+      "note": "panel member index 0 applies with its own valid ML-DSA-87 signature; the contract refuses the applicant address before any key or signature check.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "ApplicantIsPanelOrEmployer",
+          "args": []
+        },
+        "selector": "0x3e30b86f",
+        "raw": "0x3e30b86f"
+      },
+      "revertFrom": "eth_call at block 11101071"
+    },
+    {
+      "id": "A7",
+      "attempt": "Release a rejected application",
+      "expected": "NotShortlisted",
+      "tx": "0x68a70676ac7ce1b5ca8b762e5c726d10ce21f49204a852e480e2dc589f6b16de",
+      "txUrl": "https://explore.qore.network/tx/0x68a70676ac7ce1b5ca8b762e5c726d10ce21f49204a852e480e2dc589f6b16de",
+      "block": 11101373,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "NotShortlisted",
+          "args": []
+        },
+        "selector": "0x5a232c72",
+        "raw": "0x5a232c72"
+      },
+      "note": "application 2 was rejected by the shortlist commit, so its identity key can never be released.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "NotShortlisted",
+          "args": []
+        },
+        "selector": "0x5a232c72",
+        "raw": "0x5a232c72"
+      },
+      "revertFrom": "eth_call at block 11101372"
+    },
+    {
+      "id": "A8",
+      "attempt": "Release before the commit block",
+      "expected": "BeforeCommit",
+      "tx": "0xc5cea0693f6e8731a1fbb54b94c52d5ff604d62f6a5d49c3b70afdcde21627b8",
+      "txUrl": "https://explore.qore.network/tx/0xc5cea0693f6e8731a1fbb54b94c52d5ff604d62f6a5d49c3b70afdcde21627b8",
+      "block": 11101796,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "BeforeCommit",
+          "args": []
+        },
+        "selector": "0xdc0c8a1d",
+        "raw": "0xdc0c8a1d"
+      },
+      "note": "application exists on LAB job 18 and the job has no shortlist commit yet; release is refused before the shortlist status is even read.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "BeforeCommit",
+          "args": []
+        },
+        "selector": "0xdc0c8a1d",
+        "raw": "0xdc0c8a1d"
+      },
+      "revertFrom": "eth_call at block 11101795"
+    },
+    {
+      "id": "A9",
+      "attempt": "Release after the reveal deadline",
+      "expected": "RevealWindowClosed",
+      "tx": "0xe9f429b0be2465ec6b70db5471072756bdd6d2f42b6d9e55c779a816c8ec212f",
+      "txUrl": "https://explore.qore.network/tx/0xe9f429b0be2465ec6b70db5471072756bdd6d2f42b6d9e55c779a816c8ec212f",
+      "block": 11101777,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "RevealWindowClosed",
+          "args": []
+        },
+        "selector": "0x81b07242",
+        "raw": "0x81b07242"
+      },
+      "note": "sent after revealDeadline 1796149232; application 1 was shortlisted and never released, and its key is now sealed for good.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "RevealWindowClosed",
+          "args": []
+        },
+        "selector": "0x81b07242",
+        "raw": "0x81b07242"
+      },
+      "revertFrom": "eth_call at block 11101776"
+    },
+    {
+      "id": "A10",
+      "attempt": "Apply with an unregistered key (no PoP)",
+      "expected": "KeyNotUsable",
+      "tx": "0xda74854cafc74765e24c3cce9817bfb784999257aed493f5849d32590365e1d1",
+      "txUrl": "https://explore.qore.network/tx/0xda74854cafc74765e24c3cce9817bfb784999257aed493f5849d32590365e1d1",
+      "block": 11101074,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "KeyNotUsable",
+          "args": [
+            "0xc2F92BBBE3a9259BA39f05CF3f479026Fa9828Df",
+            2
+          ]
+        },
+        "selector": "0xad88e881",
+        "raw": "0xad88e881000000000000000000000000c2f92bbbe3a9259ba39f05cf3f479026fa9828df0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "note": "applicant 0xc2F92BBBE3a9259BA39f05CF3f479026Fa9828Df has never registered an ML-DSA-87 key, so pqcKeyStatus is empty and the contract refuses with the key check code.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "KeyNotUsable",
+          "args": [
+            "0xc2F92BBBE3a9259BA39f05CF3f479026Fa9828Df",
+            2
+          ]
+        },
+        "selector": "0xad88e881",
+        "raw": "0xad88e881000000000000000000000000c2f92bbbe3a9259ba39f05cf3f479026fa9828df0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      "revertFrom": "eth_call at block 11101073"
+    },
+    {
+      "id": "A11",
+      "attempt": "Create a job with a duplicate panel member",
+      "expected": "PanelDuplicate",
+      "tx": "0x25d135e89fcb83f43795129871de72bdf5ff8e497998b24102025ad1c9099883",
+      "txUrl": "https://explore.qore.network/tx/0x25d135e89fcb83f43795129871de72bdf5ff8e497998b24102025ad1c9099883",
+      "block": 11101030,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "PanelDuplicate",
+          "args": []
+        },
+        "selector": "0x56a323ae",
+        "raw": "0x56a323ae"
+      },
+      "note": "panel[1] repeats panel[0]; the contract refuses before any signature check.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "PanelDuplicate",
+          "args": []
+        },
+        "selector": "0x56a323ae",
+        "raw": "0x56a323ae"
+      },
+      "revertFrom": "eth_call at block 11101029"
+    },
+    {
+      "id": "A12",
+      "attempt": "Create a job with the employer in the panel",
+      "expected": "EmployerInPanel",
+      "tx": "0xde80b086b76e030be0db161a0b49698e65cb990e3bdd2973bd9545aa565c9c23",
+      "txUrl": "https://explore.qore.network/tx/0xde80b086b76e030be0db161a0b49698e65cb990e3bdd2973bd9545aa565c9c23",
+      "block": 11101032,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "EmployerInPanel",
+          "args": []
+        },
+        "selector": "0x29ca1a43",
+        "raw": "0x29ca1a43"
+      },
+      "note": "the employer's address sits at panel index 0.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "EmployerInPanel",
+          "args": []
+        },
+        "selector": "0x29ca1a43",
+        "raw": "0x29ca1a43"
+      },
+      "revertFrom": "eth_call at block 11101031"
+    },
+    {
+      "id": "A13",
+      "attempt": "Create a job with a reused ML-DSA key hash",
+      "expected": "PanelKeyReuse",
+      "tx": "0x534a169a92c120b724afc4e7ae80dcd3d2b5280f0b9b00d6e4aeb56e743ba316",
+      "txUrl": "https://explore.qore.network/tx/0x534a169a92c120b724afc4e7ae80dcd3d2b5280f0b9b00d6e4aeb56e743ba316",
+      "block": 11101095,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "PanelKeyReuse",
+          "args": []
+        },
+        "selector": "0xacd6e9f9",
+        "raw": "0xacd6e9f9"
+      },
+      "note": "panel[1] (0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2) is a second address carrying the same registered ML-DSA-87 key as panel[0] (0x31acBB309B86BD629a2A1dbfF49cd722130C519F); keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "PanelKeyReuse",
+          "args": []
+        },
+        "selector": "0xacd6e9f9",
+        "raw": "0xacd6e9f9"
+      },
+      "revertFrom": "eth_call at block 11101094"
+    },
+    {
+      "id": "A14",
+      "attempt": "Commit scores twice for one member",
+      "expected": "AlreadyCommittedScores",
+      "tx": "0x6324259cbcb05b54d3253cb254aa4ec2a960b5064397d4df7fa41e06812c89af",
+      "txUrl": "https://explore.qore.network/tx/0x6324259cbcb05b54d3253cb254aa4ec2a960b5064397d4df7fa41e06812c89af",
+      "block": 11101191,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyCommittedScores",
+          "args": []
+        },
+        "selector": "0xc140ef45",
+        "raw": "0xc140ef45"
+      },
+      "note": "member 0 commits a second hash inside the same commit window; the first commit is already stored.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyCommittedScores",
+          "args": []
+        },
+        "selector": "0xc140ef45",
+        "raw": "0xc140ef45"
+      },
+      "revertFrom": "eth_call at block 11101190"
+    },
+    {
+      "id": "A15",
+      "attempt": "Commit a shortlist with fewer than k signers",
+      "expected": "NotEnoughSigners",
+      "tx": "0x033032786504c0c07f2504fb9f020a3264d7feeccb19cf4273c4411cc633cdb5",
+      "txUrl": "https://explore.qore.network/tx/0x033032786504c0c07f2504fb9f020a3264d7feeccb19cf4273c4411cc633cdb5",
+      "block": 11101355,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "NotEnoughSigners",
+          "args": []
+        },
+        "selector": "0x014c5020",
+        "raw": "0x014c5020"
+      },
+      "note": "one signer against threshold k = 2.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "NotEnoughSigners",
+          "args": []
+        },
+        "selector": "0x014c5020",
+        "raw": "0x014c5020"
+      },
+      "revertFrom": "eth_call at block 11101354"
+    },
+    {
+      "id": "A16",
+      "attempt": "Commit a shortlist with a non-revealed signer",
+      "expected": "ScoresNotRevealed",
+      "tx": "0xddd08ebe3f76cbb06957bf8f62b5dc4ca460398d9763b7d66b391d8e89b671f1",
+      "txUrl": "https://explore.qore.network/tx/0xddd08ebe3f76cbb06957bf8f62b5dc4ca460398d9763b7d66b391d8e89b671f1",
+      "block": 11101356,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "ScoresNotRevealed",
+          "args": [
+            "0x81BE3BEc88FDF3087B231553a236e0cBFe80bc96"
+          ]
+        },
+        "selector": "0x2db53802",
+        "raw": "0x2db5380200000000000000000000000081be3bec88fdf3087b231553a236e0cbfe80bc96"
+      },
+      "note": "signers 0 and 2; member 2 committed but never revealed, so its score hash is zero and its signature cannot count.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "ScoresNotRevealed",
+          "args": [
+            "0x81BE3BEc88FDF3087B231553a236e0cBFe80bc96"
+          ]
+        },
+        "selector": "0x2db53802",
+        "raw": "0x2db5380200000000000000000000000081be3bec88fdf3087b231553a236e0cbfe80bc96"
+      },
+      "revertFrom": "eth_call at block 11101355"
+    },
+    {
+      "id": "A17",
+      "attempt": "Release a wrong K (ack flags it)",
+      "expected": "no revert · ack ok=false",
+      "tx": "0x362078d8ee848c3c96536dbadb69e5b9538fe6139ad128a17a73f4146bba3a24",
+      "txUrl": "https://explore.qore.network/tx/0x362078d8ee848c3c96536dbadb69e5b9538fe6139ad128a17a73f4146bba3a24",
+      "block": 11101377,
+      "gasUsed": "700000",
+      "result": "accepted",
+      "simulated": {
+        "ok": true
+      },
+      "note": "the shortlisted candidate signs a release of an envelope sealing a different 32-byte K. The contract cannot see inside a ciphertext, so it accepts; the panel and the employer open the envelope, compare it with the committed kCommit, and ack ok=false. Both acks are mined below."
+    },
+    {
+      "id": "A18",
+      "attempt": "Withdraw after commit",
+      "expected": "AlreadyCommitted",
+      "tx": "0x332b404b1e7060e81c1f85cc6162d9699952427002aa25b67e27f3d7e68cce2c",
+      "txUrl": "https://explore.qore.network/tx/0x332b404b1e7060e81c1f85cc6162d9699952427002aa25b67e27f3d7e68cce2c",
+      "block": 11101371,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyCommitted",
+          "args": []
+        },
+        "selector": "0xbfec5558",
+        "raw": "0xbfec5558"
+      },
+      "note": "application 2 is still Applied (not shortlisted); the withdraw door closed at the shortlist commit.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyCommitted",
+          "args": []
+        },
+        "selector": "0xbfec5558",
+        "raw": "0xbfec5558"
+      },
+      "revertFrom": "eth_call at block 11101370"
+    },
+    {
+      "id": "A19",
+      "attempt": "Apply with an oversized skills envelope",
+      "expected": "BadSize",
+      "tx": "0x6e8cfaf18ff910a3c9a010e476f6fa9b90c25d2c8e9dc462e8695ebfdc39df31",
+      "txUrl": "https://explore.qore.network/tx/0x6e8cfaf18ff910a3c9a010e476f6fa9b90c25d2c8e9dc462e8695ebfdc39df31",
+      "block": 11101076,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "BadSize",
+          "args": [
+            1
+          ]
+        },
+        "selector": "0x22f26d96",
+        "raw": "0x22f26d960000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "note": "17,000-byte envelope against the 16,384-byte cap; refused before the application is created or the signature is checked.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "BadSize",
+          "args": [
+            1
+          ]
+        },
+        "selector": "0x22f26d96",
+        "raw": "0x22f26d960000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "revertFrom": "eth_call at block 11101075"
+    },
+    {
+      "id": "A20",
+      "attempt": "Apply after the deadline",
+      "expected": "NotOpen",
+      "tx": "0xf01e3828d7360118e841a1790f80bbaa464abceb5a8b2e0a25b214c1e92b0050",
+      "txUrl": "https://explore.qore.network/tx/0xf01e3828d7360118e841a1790f80bbaa464abceb5a8b2e0a25b214c1e92b0050",
+      "block": 11101184,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "NotOpen",
+          "args": []
+        },
+        "selector": "0xddafad98",
+        "raw": "0xddafad98"
+      },
+      "note": "sent after applyDeadline 1796148368; the job has moved to Review, so the application window is closed.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "NotOpen",
+          "args": []
+        },
+        "selector": "0xddafad98",
+        "raw": "0xddafad98"
+      },
+      "revertFrom": "eth_call at block 11101183"
+    },
+    {
+      "id": "A21",
+      "attempt": "Replay a signed apply (same sig twice)",
+      "expected": "AlreadyApplied",
+      "tx": "0x5b20e86e0b8c87f341879973705d0bb0f3a7f6cea70a774a4fdf0c69e18eb673",
+      "txUrl": "https://explore.qore.network/tx/0x5b20e86e0b8c87f341879973705d0bb0f3a7f6cea70a774a4fdf0c69e18eb673",
+      "block": 11101068,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyApplied",
+          "args": []
+        },
+        "selector": "0x00a81806",
+        "raw": "0x00a81806"
+      },
+      "note": "byte-identical replay of the mined apply 0xe49355fb2a5514ecd0785c0f98399262098710d99645e4ba6ab0476e7f4588e0; the signature is still valid, the application already exists.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "AlreadyApplied",
+          "args": []
+        },
+        "selector": "0x00a81806",
+        "raw": "0x00a81806"
+      },
+      "revertFrom": "eth_call at block 11101067"
+    },
+    {
+      "id": "A22",
+      "attempt": "Create a job with an expired signature deadline",
+      "expected": "SigExpired",
+      "tx": "0x16703d7fae5c672f3106b2e1f271862426d921079145d22d110b8a58c0302f1a",
+      "txUrl": "https://explore.qore.network/tx/0x16703d7fae5c672f3106b2e1f271862426d921079145d22d110b8a58c0302f1a",
+      "block": 11101036,
+      "gasUsed": "700000",
+      "result": "reverted",
+      "simulated": {
+        "ok": false,
+        "decoded": {
+          "name": "SigExpired",
+          "args": []
+        },
+        "selector": "0x3ba234a3",
+        "raw": "0x3ba234a3"
+      },
+      "note": "sigDeadline is one minute in the past; the deadline is the first check in createJob.",
+      "revert": {
+        "ok": false,
+        "decoded": {
+          "name": "SigExpired",
+          "args": []
+        },
+        "selector": "0x3ba234a3",
+        "raw": "0x3ba234a3"
+      },
+      "revertFrom": "eth_call at block 11101035"
+    }
+  ]
+}

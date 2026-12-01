@@ -95,6 +95,18 @@
       "label": "LAB",
       "evm": "0x5171b74e622c0d880F973F9603Cb7aF29e609fD0",
       "qor1": "qor129cmwnnz9sxcsruh87tq8jm6720xp87s40cud7"
+    },
+    {
+      "role": "lab-dupkey-1",
+      "label": "LAB",
+      "evm": "0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2",
+      "qor1": "qor1uj0nr4eu24gw6g27s8yc0hv7lsxdfnkj3zpdq9"
+    },
+    {
+      "role": "lab-dupkey-2",
+      "label": "LAB",
+      "evm": "0x174F928897B2744D76B4f04BE8D6397b4B137632",
+      "qor1": "qor1za8e9zyhkf6y6a457p97343e0d93xa3j4j0tvl"
     }
   ]
 }

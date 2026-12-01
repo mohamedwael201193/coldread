@@ -17,7 +17,7 @@ without a source: live facts carry a date and a command/output reference.
 | PR-07 | QoreSeal | PENDING | Client-side; attack A16 is a script log + screenshot |
 | PR-08 | KEM registration | DONE for job 4, 2026-11-30 | Job 4 (real keys) pins the registered ML-KEM-1024 keys: sha256 over each 1,568-byte registered key (`/qorechain/pqc/v1/kem_key/<qor1>`) equals the on-chain pin for 3 panel members and the employer, 4/4 (reverify check 7). Jobs 1 and 2 (LAB) pin deterministic `keccak256("coldread-kem/<role>")` labels and are labelled as such |
 | PR-09 | Relay lane logs | NOT BUILDER 1 | API/relayer builder |
-| PR-10 | Mined reverts (attack lab) | BLOCKED on PR-12 | All 22 attacks have unit tests proving the expected error; mined txs need a funded deployer |
+| PR-10 | Mined reverts (attack lab) | DONE 2026-12-01 | 22 attacks, one mined tx each, on LAB job 16 (`0x6c45ee47…537ded`, block 11101018) and its sibling LAB job 18 for A8: 21 reverted with the predicted error, decoded by replaying the call at the block before the attack; A17 accepted by design with both `ackRelease(ok=false)` acks mined. `evidence/lab.json`, `/lab` |
 | PR-11 | Browser keys, PoP, drip | NOT BUILDER 1 | Frontend builder (browser) |
 | PR-12 | Faucet behaviour + funding trace | BLOCKED — OWNER ACTION | See below |
 | PR-13 | KEM holders (panel recruitment) | NOT BUILDER 1 | Real-user program (Phase 6) |

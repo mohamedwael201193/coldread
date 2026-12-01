@@ -1,46 +1,140 @@
-// /lab — attack lab results (RECORDED) with live revert decoding.
-// The attacks run on LAB jobs with shortened timings; every row is a mined
-// tx (or honestly labelled simulated) once the lab runs. Until then the
-// table lists the planned attacks with their expected reverts.
+// /lab — the attack lab, rendered from the lab run's own evidence file
+// (app/src/data/labAttacks.json, written by contracts/script/lab-attacks.mjs).
+//
+// Every row is a real transaction on the Diana testnet, sent with an explicit
+// gas limit so a refusal is mined instead of being refused at estimation. The
+// error name is decoded by replaying the identical call at the block before the
+// attack landed, and the row links to the transaction.
+//
+// A17 is the one row the chain cannot refuse: it cannot see inside a ciphertext.
+// The release is accepted, the openers' ackRelease(ok=false) transactions are
+// mined, and the off-chain mismatch is stated. Nothing here is a stand-in.
 import { Link } from 'react-router-dom';
+import labData from '../data/labAttacks.json';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 
-export const ATTACKS: [string, string, string, string][] = [
-  ['A1', 'Reveal scores before the commit window closes', 'RevealNotOpen', 'Planned — not yet run on chain'],
-  ['A2', 'Reveal with the wrong salt', 'CommitMismatch', 'Planned — not yet run on chain'],
-  ['A3', 'Commit a shortlist over the cap', 'ShortlistTooLarge', 'Planned — not yet run on chain'],
-  ['A4', 'Commit a shortlist with a forged ML-DSA signature', 'BadSignature', 'Planned — not yet run on chain'],
-  ['A5', 'Apply twice from one throwaway account', 'AlreadyApplied', 'Planned — not yet run on chain'],
-  ['A6', 'Apply as a panel member', 'ApplicantIsPanelOrEmployer', 'Planned — not yet run on chain'],
-  ['A7', 'Release a rejected application', 'NotShortlisted', 'Planned — not yet run on chain'],
-  ['A8', 'Release before the commit block', 'BeforeCommit', 'Planned — not yet run on chain'],
-  ['A9', 'Release after the reveal deadline', 'RevealWindowClosed', 'Planned — not yet run on chain'],
-  ['A10', 'Apply with an unregistered key (no PoP)', 'KeyNotUsable', 'Planned — not yet run on chain'],
-  ['A11', 'Create a job with a duplicate panel member', 'PanelDuplicate', 'Planned — not yet run on chain'],
-  ['A12', 'Create a job with the employer in the panel', 'EmployerInPanel', 'Planned — not yet run on chain'],
-  ['A13', 'Create a job with a reused ML-DSA key hash', 'PanelKeyReuse', 'Planned — not yet run on chain'],
-  ['A14', 'Commit scores twice for one member', 'AlreadyCommittedScores', 'Planned — not yet run on chain'],
-  ['A15', 'Commit a shortlist with fewer than k signers', 'NotEnoughSigners', 'Planned — not yet run on chain'],
-  ['A16', 'Commit a shortlist with a non-revealed signer', 'ScoresNotRevealed', 'Planned — not yet run on chain'],
-  ['A17', 'Release a wrong K (ack flags it)', 'ackRelease ok=false (off-chain detection)', 'Planned — not yet run on chain'],
-  ['A18', 'Withdraw after commit', 'AlreadyCommitted', 'Planned — not yet run on chain'],
-  ['A19', 'Apply with an oversized skills envelope', 'BadSize', 'Planned — not yet run on chain'],
-  ['A20', 'Apply after the deadline', 'NotOpen', 'Planned — not yet run on chain'],
-  ['A21', 'Replay a signed apply (same sig twice)', 'AlreadyApplied', 'Planned — not yet run on chain'],
-  ['A22', 'Create a job with an expired signature deadline', 'SigExpired', 'Planned — not yet run on chain'],
-];
+interface Revert {
+  decoded?: { name: string; args: (string | number)[] } | null;
+  message?: string;
+  raw?: string | null;
+}
+interface Row {
+  id: string;
+  attempt: string;
+  expected: string;
+  result: 'reverted' | 'accepted' | 'blocked';
+  tx: string | null;
+  txUrl: string | null;
+  block?: number;
+  gasUsed?: string;
+  revert?: Revert;
+  note?: string;
+}
+interface LabData {
+  kind: string;
+  contract: string;
+  jobId: string | null;
+  label: string;
+  note: string;
+  startedAt: string;
+  finishedAt?: string;
+  balanceBeforeUqor: string | null;
+  balanceAfterUqor: string | null;
+  timing: Record<string, string> | null;
+  counts: { rows: number; reverted: number; accepted: number; blocked: number };
+  rows: Row[];
+  a17?: {
+    openedKMatchesCommit: boolean;
+    openedKHash: string;
+    kCommit: string;
+    envelopeBytes: number;
+    acks: { signerIdx: number; signer: string; ok: boolean; tx: string; txUrl: string; block: number }[];
+  };
+}
 
-// The attack-plan table, shared with the per-job lab detail page
-// (/lab/:id) so the two pages can never drift apart: one table, one source.
+const DATA = labData as unknown as LabData;
+
+const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
+const qor = (uqor: string | null) =>
+  uqor === null ? null : (Number(uqor) / 1e6).toFixed(3);
+
+function Result({ r }: { r: Row }) {
+  if (r.result === 'reverted')
+    return (
+      <>
+        <Tag kind="LIVE" /> reverted
+        {r.revert?.decoded ? (
+          <span className="cr-mono">
+            {' '}
+            {r.revert.decoded.name}
+            {r.revert.decoded.args.length ? `(${r.revert.decoded.args.join(', ')})` : ''}
+          </span>
+        ) : (
+          <span className="cr-mono"> {r.revert?.message ?? 'error not decoded'}</span>
+        )}
+      </>
+    );
+  if (r.result === 'accepted')
+    return (
+      <>
+        <Tag kind="LIVE" /> accepted by the contract
+      </>
+    );
+  return (
+    <>
+      <Tag kind="ILLUSTRATION" /> not reproducible on chain
+    </>
+  );
+}
+
 export function LabAttacksTable() {
+  if (!DATA.rows?.length)
+    return (
+      <p className="cr-fine" data-testid="lab-table-empty">
+        No lab run is recorded in this build. The table is not filled with zeros or placeholders: run
+        contracts/script/lab-attacks.mjs against the testnet and the rows appear here.
+      </p>
+    );
   return (
     <div className="cr-scrollx">
-      <table className="cr-table" data-testid="lab-table">
-        <thead><tr><th>Attack</th><th>Attempt</th><th>Expected revert</th><th>Status</th></tr></thead>
+      <table className="cr-table" data-testid="lab-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+        <colgroup>
+          <col style={{ width: 72 }} />
+          <col style={{ width: '36%' }} />
+          <col style={{ width: 235 }} />
+          <col style={{ width: 265 }} />
+          <col style={{ width: 150 }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Attack</th>
+            <th>Attempt</th>
+            <th>Expected revert</th>
+            <th>Result on chain</th>
+            <th>Transaction</th>
+          </tr>
+        </thead>
         <tbody>
-          {ATTACKS.map(([id, a, r, s]) => (
-            <tr key={id}><td className="cr-mono">{id}</td><td>{a}</td><td className="cr-mono">{r}</td><td><Tag kind="ILLUSTRATION" /> {s}</td></tr>
+          {DATA.rows.map((r) => (
+            <tr key={r.id}>
+              <td className="cr-mono">{r.id}</td>
+              <td>{r.attempt}</td>
+              <td className="cr-mono">{r.expected}</td>
+              <td>
+                <Result r={r} />
+              </td>
+              <td className="cr-mono">
+                {r.txUrl ? (
+                  <a href={r.txUrl} target="_blank" rel="noreferrer">
+                    {short(r.tx ?? '')}
+                  </a>
+                ) : (
+                  '—'
+                )}
+                {r.block ? <span className="cr-fine"> block {r.block}</span> : null}
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
@@ -49,20 +143,73 @@ export function LabAttacksTable() {
 }
 
 export function Lab() {
+  const cost =
+    DATA.balanceBeforeUqor && DATA.balanceAfterUqor
+      ? qor(String(BigInt(DATA.balanceBeforeUqor) - BigInt(DATA.balanceAfterUqor)))
+      : null;
   return (
     <div className="cr-page" data-testid="lab-page">
       <h1 className="cr-h1--sm">Attack lab</h1>
-      <p className="cr-lead--sm">Attack lab — 22 planned attacks. Each row states the revert the contract must return and its status. No row claims a mined transaction: no attack has been run on chain yet, so every row is planned.</p>
-      <Banner kind="info">
-        The contract is deployed on the testnet. None of the 22 attacks has been mined yet, so every row below
-        is still planned. Each row states the revert the contract must return, and it will show a mined
-        transaction only after the lab actually mines it.
-      </Banner>
-      <LabAttacksTable />
-      <p>
-        The wrong-K release (A17) is detected off chain only, by the openers’ acks — the chain cannot see
-        inside a ciphertext. That limit is stated on the <Link to="/proof/lab-1">proof page</Link>, not hidden.
-      </p>
+      {!DATA.rows?.length ? (
+        <p className="cr-lead--sm">No lab run is recorded in this build.</p>
+      ) : (
+        <>
+          <p className="cr-lead--sm">
+            {DATA.counts.rows} attacks, one transaction each, on LAB job{' '}
+            {DATA.jobId ? <Link to={`/job/${DATA.jobId}`}>#{DATA.jobId}</Link> : null} — a real job on the
+            Diana testnet with shortened deadlines. Every attack is sent with an explicit gas limit so the
+            refusal is mined rather than refused at estimation, and the error name is decoded by replaying
+            the identical call at the block before the attack landed.
+          </p>
+          <p>
+            <Tag kind="LAB" /> <Tag kind="LIVE" />{' '}
+            <span className="cr-fine">
+              {DATA.counts.reverted} reverted · {DATA.counts.accepted} accepted (A17, by design) ·{' '}
+              {DATA.counts.blocked} not reproducible · run {DATA.startedAt.slice(0, 16).replace('T', ' ')} UTC
+              {cost ? ` · ${cost} QOR of testnet gas` : ''}
+            </span>
+          </p>
+          <Banner kind="info">
+            LAB job: the panel, employer and applicants are team-run lab accounts and the deadlines are
+            shortened to minutes so the whole lifecycle fits one run. Nothing on this page is an outside
+            participant, and no attack is claimed that does not have a transaction behind it.
+          </Banner>
+          <LabAttacksTable />
+          {DATA.a17 ? (
+            <section>
+              <h2>A17 — the one row the chain cannot refuse</h2>
+              <p>
+                A released envelope is a ciphertext: the contract can check who signed the release and that
+                it happened inside the reveal window, but it cannot see whether the 32-byte key inside
+                matches the commitment made at application time. So A17 is accepted, and the detection is
+                the openers' job:
+              </p>
+              <ul>
+                <li>
+                  the released envelope opened to a key whose keccak256 is{' '}
+                  <span className="cr-mono">{short(DATA.a17.openedKHash)}</span>, while the application
+                  committed <span className="cr-mono">{short(DATA.a17.kCommit)}</span> — they differ
+                  ({DATA.a17.envelopeBytes} bytes sealed to the panel and the employer);
+                </li>
+                {DATA.a17.acks.map((a) => (
+                  <li key={a.signerIdx}>
+                    {a.signer} acked <span className="cr-mono">ok={String(a.ok)}</span> in{' '}
+                    <a href={a.txUrl} target="_blank" rel="noreferrer" className="cr-mono">
+                      {short(a.tx)}
+                    </a>{' '}
+                    (block {a.block});
+                  </li>
+                ))}
+              </ul>
+              <p className="cr-fine">
+                The proof page for this job reads those acks and marks the release invalid — the chain
+                records the disagreement, and the product states the limit instead of hiding it.
+              </p>
+            </section>
+          ) : null}
+          <p className="cr-fine">{DATA.note}</p>
+        </>
+      )}
     </div>
   );
 }
