@@ -29,7 +29,7 @@
   --cr-fill-hover: #E7DFCE;
   --cr-err: #9E2B1E;
   --cr-off-bg: #E7E1D3;
-  --cr-off-ink: #7A7268;
+  --cr-off-ink: #5F584F; /* 5.4:1 on --cr-off-bg (was 3.6:1) */
   --cr-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --cr-gut: clamp(20px, 4vw, 56px);
 }
@@ -47,7 +47,7 @@ body {
 .cr-nowrap { white-space: nowrap; }
 h1, h2, h3 { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-weight: 400; letter-spacing: 0; }
 .cr-mono, code, pre { font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.cr-mono { font-size: 13px; }
+.cr-mono { font-size: 14px; }
 .font-money, .cr-big { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-variant-numeric: tabular-nums lining-nums; }
 .cr-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--cr-gut); }
 /* Fixed nav (64px) must never obscure content: every section gets a scroll
@@ -57,14 +57,14 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-h1--sm { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; font-weight: 400; }
 .cr-h2 { font-size: clamp(32px, 3.6vw, 44px); line-height: 1.08; font-weight: 400; }
 .cr-h2--light { color: var(--cr-inv-ink); }
-.cr-kicker { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-accent); font-weight: 500; }
+.cr-kicker { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-accent); font-weight: 500; }
 .cr-lead { font-size: 19px; line-height: 1.6; color: var(--cr-ink-2); max-width: 56ch; }
 .cr-lead--sm { font-size: 18px; color: var(--cr-ink-2); max-width: 64ch; }
 .cr-muted { color: var(--cr-muted); }
-.cr-fine { font-size: 13px; color: var(--cr-muted); line-height: 1.5; }
+.cr-fine { font-size: 14px; color: var(--cr-muted); line-height: 1.5; }
 
 /* Tags — mono uppercase labels. Green is semantic (LIVE) only. */
-.cr-tag { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--cr-line-2); color: var(--cr-ink-2); background: var(--cr-surface); white-space: nowrap; }
+.cr-tag { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--cr-line-2); color: var(--cr-ink-2); background: var(--cr-surface); white-space: nowrap; }
 .cr-tag--live { border-color: #BFE8D2; background: #E9F7EF; color: #14532D; }
 .cr-tag--lab { border-color: #E8D9A8; background: #FBF6E3; color: #7A5A00; }
 .cr-tag--recorded { border-color: var(--cr-line-2); background: var(--cr-fill); }
@@ -118,10 +118,10 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-nav__brand { display: flex; align-items: center; gap: 10px; font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 24px; color: var(--cr-ink); text-decoration: none; }
 .cr-mark { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--cr-accent); color: #fff; }
 .cr-nav__links { display: flex; gap: 28px; }
-.cr-nav__links a { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ink-2); text-decoration: none; }
+.cr-nav__links a { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-ink-2); text-decoration: none; }
 .cr-nav__links a:hover { color: var(--cr-accent); text-decoration: underline; text-underline-offset: 4px; }
 .cr-nav__end { display: flex; align-items: center; gap: 16px; }
-.cr-nav__net { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--cr-muted); font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.cr-nav__net { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--cr-muted); font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .cr-nav__menu { display: none; width: 44px; height: 44px; border: 1px solid var(--cr-line-2); border-radius: 8px; background: var(--cr-surface); cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 /* F-13: the trigger hides while the sheet is open (layout kept, no shift). */
 .cr-nav__menu[aria-expanded="true"] { visibility: hidden; }
@@ -187,7 +187,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * it holds the envelope artefact, the flow diagram and the signature strip. */
 .cr-hero-panel { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 20px 20px 16px; box-shadow: 0 1px 2px rgba(27,24,21,0.05); }
 .cr-hero-panel__title { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
-.cr-hero-panel__sig { font-size: 11px; color: var(--cr-muted); margin-top: 12px; overflow-wrap: anywhere; }
+.cr-hero-panel__sig { font-size: 13px; color: var(--cr-muted); margin-top: 12px; overflow-wrap: anywhere; }
 /* Dark panel (hero v3): ink surface, parchment ink, flow diagram re-inked
  * for dark — the pulse nodes flash wax on ink, never on light surface. */
 .cr-hero-panel--dark { background: var(--cr-inv-surface); border-color: #3A352F; box-shadow: none; }
@@ -227,7 +227,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-flow__dot { fill: var(--cr-wax); }
 .cr-flow__halo { fill: rgba(158,43,30,0.18); }
 .cr-flow__pulse { animation: cr-flow-pulse 3.2s linear infinite; }
-.cr-flow__label { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--cr-ink-2); }
+.cr-flow__label { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--cr-ink-2); }
 .cr-flow__row { display: flex; justify-content: flex-end; margin-top: 2px; }
 .cr-flow--paused .cr-flow__pulse, .cr-flow--paused .cr-flow__node { animation-play-state: paused; }
 @keyframes cr-flow-pulse { from { transform: translateX(0); } to { transform: translateX(504px); } }
@@ -244,7 +244,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 /* Honest status bar: the LAB state is the first thing under the CTAs, not a
  * small tag. The hero must not present 0-counts as a live dashboard. */
-.cr-status { margin-top: 24px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: var(--cr-ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--cr-line); border-radius: 10px; background: var(--cr-surface); }
+.cr-status { margin-top: 24px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; color: var(--cr-ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--cr-line); border-radius: 10px; background: var(--cr-surface); }
 .cr-hero__cap { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .cr-hero__cap p { font-size: 14px; color: var(--cr-muted); line-height: 1.5; }
 .cr-hero__under { margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--cr-line-2); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; row-gap: 4px; gap: 12px; background: var(--cr-surface); }
@@ -267,10 +267,10 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * Same words, different structure: a ledger, not a grid. */
 .cr-ledger { margin-top: 48px; border-top: 1px solid var(--cr-line); }
 .cr-ledger__row { display: grid; grid-template-columns: 72px 1fr 320px; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--cr-line); align-items: start; }
-.cr-ledger__n { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.08em; color: var(--cr-accent); padding-top: 8px; }
+.cr-ledger__n { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.08em; color: var(--cr-accent); padding-top: 8px; }
 .cr-ledger__main h3 { font-size: 28px; margin: 0 0 8px; }
 .cr-ledger__main p { color: var(--cr-ink-2); line-height: 1.6; max-width: 56ch; }
-.cr-ledger__art { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--cr-muted); line-height: 1.7; word-break: break-all; padding-top: 8px; }
+.cr-ledger__art { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; color: var(--cr-muted); line-height: 1.7; word-break: break-all; padding-top: 8px; }
 .cr-ledger__art strong { color: var(--cr-ink-2); font-weight: 500; }
 
 .cr-shatter { padding: 96px 0; }
@@ -293,9 +293,9 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-diagram-steps { display: grid; gap: 0; margin: 24px 0; border-left: 2px solid var(--cr-accent-on-ink); padding-left: 20px; }
   .cr-diagram-steps > div { padding: 12px 0; }
   .cr-diagram-steps strong { display: block; color: var(--cr-inv-ink); font-size: 16px; margin-bottom: 2px; }
-  .cr-diagram-steps span { color: var(--cr-inv-muted); font-size: 13px; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .cr-diagram-steps span { color: var(--cr-inv-muted); font-size: 14px; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 }
-.cr-term { background: var(--cr-inv-surface); border: 1px solid #3A352F; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.6; overflow-x: auto; color: #D4D4D0; }
+.cr-term { background: var(--cr-inv-surface); border: 1px solid #3A352F; border-radius: 12px; padding: 20px; font-size: 14px; line-height: 1.6; overflow-x: auto; color: #D4D4D0; }
 .cr-stage__note { color: var(--cr-inv-muted); font-size: 14px; margin: 16px 0 24px; }
 
 .cr-proof { padding: 96px 0 64px; }
@@ -303,7 +303,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * marquee was a Pocket Drop form; the byte sizes are real evidence and stay,
  * still. */
 .cr-specimen { border: 1px solid var(--cr-line); border-radius: 12px; background: var(--cr-surface); margin-top: 32px; }
-.cr-specimen__row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--cr-line); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; }
+.cr-specimen__row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--cr-line); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; }
 .cr-specimen__row:last-child { border-bottom: none; }
 .cr-specimen__row span:first-child { color: var(--cr-ink-2); }
 .cr-specimen__row span:last-child { color: var(--cr-muted); text-align: right; }
@@ -320,7 +320,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * status colour. */
 .cr-checkmark__ring { fill: none; stroke: var(--cr-ink); stroke-width: 2; }
 .cr-checkmark__tick { fill: none; stroke: var(--cr-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.cr-receipt { background: var(--cr-inv-bg); color: #D4D4D0; border-radius: 12px; padding: 20px; font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
+.cr-receipt { background: var(--cr-inv-bg); color: #D4D4D0; border-radius: 12px; padding: 20px; font-size: 14px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; }
 
 .cr-final { padding: 0 0 24px; }
 .cr-final__card { margin-inline: 5%; border-radius: 12px; background: var(--cr-inv-bg); color: var(--cr-inv-ink); padding: 64px var(--cr-gut); text-align: center; position: relative; overflow: hidden; }
@@ -335,11 +335,11 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-footer__brand { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 28px; }
 .cr-footer__blurb { font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: var(--cr-muted); line-height: 1.6; margin-top: 12px; max-width: 32ch; }
 .cr-footer__blurb + .cr-btn { margin-top: 20px; }
-.cr-footer__col h3 { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 16px; }
+.cr-footer__col h3 { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 16px; }
 .cr-footer__col a { display: block; color: var(--cr-ink-2); text-decoration: none; margin-bottom: 10px; font-size: 15px; }
 .cr-footer__col a:hover { color: var(--cr-accent); }
-.cr-footer__scope { font-size: 13px; color: var(--cr-muted); margin-top: 12px; line-height: 1.6; }
-.cr-footer__bar { border-top: 1px solid var(--cr-line); padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--cr-muted); }
+.cr-footer__scope { font-size: 14px; color: var(--cr-muted); margin-top: 12px; line-height: 1.6; }
+.cr-footer__bar { border-top: 1px solid var(--cr-line); padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; color: var(--cr-muted); }
 
 /* App shell */
 .cr-shell { display: flex; min-height: 100vh; }
@@ -360,7 +360,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-side__link.is-active { color: var(--cr-ink); font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px var(--cr-line); }
 .cr-side__sep { height: 1px; background: var(--cr-line); margin: 12px 8px; }
 .cr-side__collapse { margin-top: auto; background: none; border: 1px solid var(--cr-line-2); border-radius: 8px; padding: 6px; cursor: pointer; color: var(--cr-muted); }
-.cr-side__status { font-size: 12px; color: var(--cr-muted); display: flex; flex-direction: column; gap: 4px; padding: 12px 8px 0; }
+.cr-side__status { font-size: 14px; color: var(--cr-muted); display: flex; flex-direction: column; gap: 4px; padding: 12px 8px 0; }
 /* N-03: status lines never wrap — the short "block N" form fits the 224px
  * sidebar on one line, and nowrap guards against a future orphan. */
 .cr-side__status span { white-space: nowrap; }
@@ -374,11 +374,11 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * number is the live signal. */
 .cr-mtop .cr-dot { animation: none; }
 .cr-mtop__brand { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-size: 20px; color: var(--cr-ink); text-decoration: none; }
-.cr-mtop__net { font-size: 12px; color: var(--cr-muted); display: flex; gap: 6px; align-items: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.cr-mtop__net { font-size: 14px; color: var(--cr-muted); display: flex; gap: 6px; align-items: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 /* F-12: the mobile tab bar carries all 7 sections (was 5 — Proof and Lab
  * were reachable on mobile only via in-page links). */
 .cr-tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(7, 1fr); background: var(--cr-surface); border-top: 1px solid var(--cr-line); padding-bottom: env(safe-area-inset-bottom); }
-.cr-tab { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 11px; color: var(--cr-muted); text-decoration: none; text-align: center; padding: 4px 2px; }
+.cr-tab { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 12px; color: var(--cr-muted); text-decoration: none; text-align: center; padding: 4px 2px; }
 .cr-tab.is-active { color: var(--cr-accent); font-weight: 600; }
 .cr-main { flex: 1; min-width: 0; padding: 32px var(--cr-gut) 64px; max-width: 1100px; display: flex; flex-direction: column; }
 /* R6-3 / UI pass 1: short pages (404, /proof, /jobs) used to centre the
@@ -413,8 +413,8 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-jobcard p { color: var(--cr-ink-2); line-height: 1.55; margin-top: 6px; font-size: 15px; }
 .cr-jobcard__end { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none; }
 .cr-start { border: 1px solid var(--cr-line); background: var(--cr-surface); border-radius: 12px; padding: 28px; margin: 24px 0; }
-.cr-start__k { font-size: 12px; letter-spacing: 0.08em; color: var(--cr-accent); font-weight: 700; }
-.cr-start__done { display: block; color: var(--cr-accent); font-weight: 700; font-size: 13px; margin: -2px 0 8px; }
+.cr-start__k { font-size: 14px; letter-spacing: 0.08em; color: var(--cr-accent); font-weight: 700; }
+.cr-start__done { display: block; color: var(--cr-accent); font-weight: 700; font-size: 14px; margin: -2px 0 8px; }
 .cr-start h2 { font-size: 26px; margin: 8px 0 20px; }
 .cr-start__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .cr-start__step { background: var(--cr-bg); border: 1px solid var(--cr-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; }
@@ -427,7 +427,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-jobgrid ul { display: grid; gap: 8px; color: var(--cr-ink-2); line-height: 1.55; }
 .cr-jobgrid aside { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 24px; height: fit-content; }
 .cr-rubric li { list-style: none; }
-.cr-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; background: var(--cr-surface); }
+.cr-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; background: var(--cr-surface); }
 /* Tables scroll inside their own box on narrow screens: the table keeps
  * its natural width (revert names stay whole) and the PAGE never overflows.
  * Audit finding 2026-11-29: at 390px the judges table overflowed the page
@@ -438,7 +438,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
  * sizes to the longest one and the box scrolls instead. */
 .cr-table td.cr-mono { white-space: nowrap; }
 .cr-table th, .cr-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--cr-line); vertical-align: top; line-height: 1.5; }
-.cr-table th { font-size: 13px; color: var(--cr-muted); }
+.cr-table th { font-size: 14px; color: var(--cr-muted); }
 /* N-01: the Status table (680px) clipped its Detail column at 390px — the
  * default view showed mid-word truncation reachable only by an
  * undiscoverable horizontal swipe. At <=900px the Status table becomes
@@ -453,7 +453,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-status-cards tbody, .cr-status-cards tr { display: block; }
   .cr-status-cards tr { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 4px 16px; margin-bottom: 12px; }
   .cr-status-cards td { display: block; border-bottom: 0; padding: 10px 0; overflow-wrap: anywhere; }
-  .cr-status-cards td::before { content: attr(data-label); display: block; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 2px; }
+  .cr-status-cards td::before { content: attr(data-label); display: block; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cr-muted); margin-bottom: 2px; }
 }
 .cr-timeline { list-style: none; margin: 24px 0; display: grid; gap: 0; }
 .cr-timeline li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--cr-line); }
@@ -464,14 +464,14 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-indep { background: var(--cr-surface); border: 1px solid var(--cr-line); border-radius: 12px; padding: 24px; margin: 24px 0; }
 .cr-indep ul { display: grid; gap: 10px; margin-top: 12px; }
 .cr-indep li { line-height: 1.55; color: var(--cr-ink-2); font-size: 15px; }
-.cr-signal { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
+.cr-signal { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
 .cr-signal--on-chain { background: #E9F7EF; color: #14532D; border: 1px solid #BFE8D2; }
 .cr-signal--declared { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
 .cr-banner { border-radius: 12px; padding: 14px 18px; margin: 16px 0; font-size: 15px; line-height: 1.55; }
 .cr-banner--info { background: var(--cr-surface); border: 1px solid var(--cr-line-2); color: var(--cr-ink-2); }
 .cr-banner--warn { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
 .cr-banner--error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
-.cr-bytecount { font-size: 12px; color: var(--cr-muted); font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.cr-bytecount { font-size: 14px; color: var(--cr-muted); font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .cr-bytecount.is-over { color: var(--cr-err); font-weight: 700; }
 .cr-leak { margin: 12px 0; }
 /* "ok" is a status, so the semantic green is correct here (not the accent). */
@@ -483,7 +483,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-review__rows dt { color: var(--cr-muted); }
 .cr-review__raw { margin-top: 16px; }
 .cr-review__raw summary { cursor: pointer; font-weight: 600; }
-.cr-review__raw pre { background: var(--cr-fill); padding: 14px; border-radius: 10px; margin-top: 8px; white-space: pre-wrap; font-size: 12px; }
+.cr-review__raw pre { background: var(--cr-fill); padding: 14px; border-radius: 10px; margin-top: 8px; white-space: pre-wrap; font-size: 14px; }
 .cr-sheet-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(24, 24, 27, 0.5); display: flex; align-items: flex-end; justify-content: center; }
 .cr-review { background: #fff; border-radius: 20px 20px 0 0; padding: 28px; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; }
 .cr-review h2 { font-size: 24px; margin-bottom: 6px; }
@@ -492,7 +492,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-back { color: var(--cr-accent); text-decoration: none; font-weight: 600; font-size: 15px; }
 .cr-txlink { color: var(--cr-accent); }
 .cr-scores { display: grid; gap: 8px; }
-.cr-scores label { font-size: 13px; font-weight: 600; }
+.cr-scores label { font-size: 14px; font-weight: 600; }
 .cr-scores input { display: block; width: 72px; margin-top: 4px; padding: 8px; border: 1px solid var(--cr-line-2); border-radius: 8px; font-size: 16px; }
 .cr-commitgrid { display: grid; gap: 10px; margin-top: 16px; }
 .cr-commitrow { display: flex; gap: 12px; align-items: center; font-size: 14px; flex-wrap: wrap; }
@@ -608,3 +608,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-steps__item--active .cr-steps__dot, .cr-txprog, .cr-inboxlist > li { animation: none; }
   .cr-steps__item, .cr-steps__dot { transition: none; }
 }
+.cr-modeswitch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--cr-line-2); border-radius: 12px; background: var(--cr-surface); margin-bottom: 20px; }
+.cr-modeswitch a, .cr-modeswitch__on { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; color: var(--cr-ink-2); transition: background-color 0.2s var(--cr-ease); }
+.cr-modeswitch a:hover { background: var(--cr-fill); }
+.cr-modeswitch__on { background: var(--cr-ink); color: var(--cr-inv-ink); }
