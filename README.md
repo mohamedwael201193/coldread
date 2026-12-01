@@ -41,6 +41,8 @@ One job, run end to end through this app from four QoreX wallets on the Diana te
 
 The applicant who was not shortlisted is never revealable: their key never left their browser. Re-check the whole job from chain logs: `COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19` (9 passed, 0 failed, 3 skipped on 2 Dec 2026).
 
+A second round, job #21, ran on the live site itself on 2 Dec 2026 (00:50 to 01:40 Cairo, UTC+2) with the same wallets: post [`0xb3318b73…0b09e29027`](https://coldread-app-sepia.vercel.app/check/0xb3318b73841b37d18068ec42378a952af70b2bd2bc0caa06b5574b0b09e29027) (block 11,112,852), applications at blocks 11,112,874 and 11,112,924, three QoreX commits and three reveals, the 2-of-3 shortlist [`0xc4943043…33575165`](https://coldread-app-sepia.vercel.app/check/0xc4943043af5065630bc155501b17230827502fc378a02dbd82dd065333575165) (block 11,113,474), the release [`0x9cb64710…0c0cf2f9`](https://coldread-app-sepia.vercel.app/check/0x9cb64710a956ebadff72ed6e6d528c665661371120b38ace6ee3a8eb0c0cf2f9) (block 11,113,497), and acks from the employer [`0x8087ca26…1c9de683f4`](https://coldread-app-sepia.vercel.app/check/0x8087ca26ef6c3093df8890905b978a5465ab629f5ec899691551f51c9de683f4) and panel member 1 [`0x5a7c3125…e3d54fbb`](https://coldread-app-sepia.vercel.app/check/0x5a7c312504b101b0d2737eb932d05cac05a2f8685597dc4880d75ff1e3d54fbb). `tools/reverify.mjs --job 21`: 10 passed, 0 failed. Its title reads "Cut a 40-second product filmEdit a 60-second launch film" because a test script typed into the field without clearing it; the chain keeps it as posted.
+
 The four QoreX wallets, public addresses only:
 
 | Role | qor1 | 0x |
@@ -59,6 +61,8 @@ The four QoreX wallets, public addresses only:
 | Applicant | [/apply/20](https://coldread-app-sepia.vercel.app/apply/20) | Nothing: applicants use a throwaway key made in the tab, so no wallet links them to the application | The panel's pinned keys and cards; sealing is refused on any mismatch |
 
 QoreX registers the account's ML-DSA-87 key on its first send. It does not let a website register an ML-KEM key ("managed by the wallet itself"), so the KEM key, the recipient card and the decryption-only seal-key file come from one local command run with the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
+
+The [attack lab](https://coldread-app-sepia.vercel.app/lab) has a **Replay all attacks now** button: it re-sends every recorded attack transaction as a free `eth_call` against the latest block (same sender, same calldata, nothing signed). On 2 Dec 2026 at block 11,114,816 it reported 22 of 22 refused. Six give the same error as the recorded run; the rest now stop at an earlier gate, because the deadlines have passed and the shortlists are on chain since.
 
 Every multi-step action shows its real progress: signed (the wallet answered), sent (the relayer's tx hash), on chain (the receipt's block).
 
