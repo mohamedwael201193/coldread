@@ -35,21 +35,6 @@ async function applyToForm(page: Page): Promise<string[]> {
   return words;
 }
 
-/** Drive the LAB apply all the way to the receipt. */
-async function applyToReceipt(page: Page): Promise<string> {
-  await applyToForm(page);
-  await page.locator('[data-testid="apply-form"] textarea').nth(0).fill(Q1);
-  await page.locator('[data-testid="apply-form"] textarea').nth(1).fill(Q2);
-  await page.getByLabel('Name', { exact: true }).fill('Test Person');
-  await page.getByLabel(/Contact \(email or handle/).fill('test-person@example.invalid');
-  await page.getByRole('button', { name: 'Review my application' }).click();
-  await page.getByRole('button', { name: 'Seal and submit' }).click();
-  await page.getByRole('button', { name: 'Seal and issue LAB receipt' }).click();
-  await expect(page.getByTestId('apply-receipt')).toBeVisible();
-  const m = (await page.getByTestId('apply-receipt').innerText()).match(/0x[0-9a-f]{64}/);
-  return m![0];
-}
-
 test.describe('shell', () => {
   test('desktop sidebar: all tabs navigate, active pill moves, collapse persists', async ({ page }) => {
     test.skip(!isDesktop(), 'desktop shell only');
@@ -441,102 +426,43 @@ test.describe('apply states', () => {
   });
 });
 
-test.describe('reviewer states', () => {
-  // These tests apply first (full seal + sign), then run the reviewer flow.
-  test.setTimeout(300_000);
-  test('empty state: no LAB demo applications in this browser yet, with a working link to apply', async ({ page }) => {
+test.describe('reviewer desks', () => {
+  // /reviewer is the public demo panel on the live demo job (public keys);
+  // /panel is the same desk with the visitor's own QoreX wallet.
+  test.setTimeout(180_000);
+  test('demo panel: job state from chain, three demo seats, skills decrypt in the browser', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/reviewer');
-    await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
-    await expect(page.getByText('No LAB demo applications in this browser yet.', { exact: false })).toBeVisible();
-    await page.getByRole('link', { name: /Apply cold — LAB/ }).click();
-    await expect(page).toHaveURL(/\/apply\/lab-1$/);
+    await expect(page.getByText(/Job \d+ state: /)).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('select').first().locator('option')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
+    await expect(page.getByText('Encrypted. Decrypt to read the work.', { exact: false })).toHaveCount(0, { timeout: 90_000 });
     expectClean(c);
   });
-
-  test('shortlist with fewer than 2 reveals is refused with a plain reason', async ({ page }) => {
+  test('mode switch moves between the demo panel and the QoreX desk', async ({ page }) => {
     const c = collectErrors(page);
-    await applyToReceipt(page);
     await page.goto('/reviewer');
-    await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
-    await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
-    await expect(page.getByText(Q1.slice(0, 40))).toBeVisible();
-    const inputs = page.locator('[data-testid="reviewer-apps"] input[type="number"]');
-    for (let i = 0; i < 3; i++) await inputs.nth(i).fill('8');
-    await page.getByRole('button', { name: 'Commit my scores (blind)' }).click();
-    await page.getByRole('button', { name: 'Sign and send' }).click();
-    await expect(page.getByText(/Scores committed \(LAB, member 1\)/)).toBeVisible();
-    await page.locator('.cr-commitrow', { hasText: 'Member 1' }).getByRole('button', { name: 'Reveal' }).click();
-    await page.getByRole('button', { name: 'Build and sign the shortlist' }).click();
-    await expect(page.getByText('Need at least 2 revealed score sets (k=2) before signing a shortlist.')).toBeVisible();
-    expectClean(c);
-  });
-
-  test('recuse checkbox toggles and uncommitted reveal is disabled, not clickable', async ({ page }) => {
-    const c = collectErrors(page);
-    await applyToReceipt(page);
-    await page.goto('/reviewer');
-    await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
-    await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
-    const recuse = page.getByLabel('Recuse from this application');
-    await expect(recuse).not.toBeChecked();
-    await recuse.check();
-    await expect(recuse).toBeChecked();
-    await recuse.uncheck();
-    // The UI guards the error path: Member 2 has not committed, so its
-    // Reveal button is disabled (the "has not committed scores yet" error
-    // is unreachable by click — the guard, not the error, is the behaviour).
-    const reveal2 = page.locator('.cr-commitrow', { hasText: 'Member 2' }).getByRole('button', { name: 'Reveal' });
-    await expect(reveal2).toBeDisabled();
+    await page.getByRole('navigation', { name: 'Reviewer mode' }).getByRole('link', { name: 'My QoreX wallet' }).click();
+    await expect(page).toHaveURL(/\/panel$/);
+    await expect(page.getByText('QoreX is not in this browser', { exact: false })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Reviewer mode' }).getByRole('link', { name: 'Public demo panel' }).click();
+    await expect(page).toHaveURL(/\/reviewer$/);
     expectClean(c);
   });
 });
 
 test.describe('employer', () => {
-  test('checker gates the build button; build + cancel leaves no payload; approve shows it', async ({ page }) => {
+  // The desk signs with the visitor's QoreX wallet; without QoreX every
+  // signing step stays disabled with a plain reason, and nothing is posted.
+  test('without QoreX: checks and post stay disabled with reasons', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/employer');
-    const build = page.getByRole('button', { name: 'Build job payload' });
-    await expect(build).toBeDisabled();
-    await expect(page.getByText('Disabled with a plain reason: run the panel setup checker first')).toBeVisible();
-    await page.getByRole('button', { name: 'Check panel setup' }).click();
-    const rows = page.locator('[data-testid="panel-checker"] tbody tr');
-    await expect(rows).toHaveCount(4);
-    const scope = page.getByTestId('checker-scope');
-    if (await scope.count()) {
-      // Live build: the checker reads the real panel and employer of the newest real-keys job from the chain.
-      await expect(scope).toContainText(/real, team-held keys|LAB sample/);
-      if (/real, team-held keys/.test(await scope.innerText())) {
-        await expect(page.locator('[data-testid="panel-checker"]')).toContainText('✓ Green');
-        await expect(page.locator('[data-testid="panel-checker"]')).not.toContainText('✗ Blocked');
-        expectClean(c);
-        return;
-      }
-    } else {
-      await expect(page.getByText('Panel setup checker: all rows green (LAB demo keys).')).toBeVisible();
-    }
-    await expect(page.locator('[data-testid="panel-checker"]')).toContainText('✓ Green');
-    await expect(build).toBeEnabled();
-    await page.getByLabel('Title', { exact: true }).fill('Edit plan for a 40-second demo film (matrix check)');
-    await page.getByRole('button', { name: 'Build job payload' }).click();
-    await expect(page.getByTestId('sign-review')).toBeVisible();
-    await expect(page.getByText('matrix check')).toBeVisible();
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.getByTestId('job-payload')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Build job payload' }).click();
-    await page.getByRole('button', { name: 'Sign and create job' }).click();
-    const payload = page.getByTestId('job-payload');
-    await expect(payload).toBeVisible();
-    await expect(payload).toContainText('paramsHash');
-    await expect(payload).toContainText('matrix check');
-    await shot(page, 'click-employer-payload');
-    expectClean(c);
-  });
-
-  test('release inbox is empty with a plain LAB label', async ({ page }) => {
-    const c = collectErrors(page);
-    await page.goto('/employer');
-    await expect(page.getByTestId('release-inbox')).toContainText('No releases yet.');
+    await expect(page.getByText('QoreX is not in this browser', { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Install QoreX' })).toBeVisible();
+    await expect(page.getByTestId('check-panel-btn')).toBeDisabled();
+    await expect(page.getByText('Connect QoreX first.')).toBeVisible();
+    await expect(page.getByTestId('post-job-btn')).toBeDisabled();
+    await expect(page.getByText('Enabled when every key check is ready.')).toBeVisible();
     expectClean(c);
   });
 });
@@ -561,18 +487,19 @@ test.describe('proof, judges, lab, me', () => {
     await expect(page.getByTestId('claims-table')).toBeVisible();
     // Scoped to the page: the app footer (R2-05) also carries an
     // "Attack lab" link, so a page-global lookup is ambiguous.
-    await page.getByTestId('judges-page').getByRole('link', { name: 'attack lab' }).click();
+    await page.getByTestId('judges-path').getByRole('link', { name: 'Attack lab' }).click();
     await expect(page).toHaveURL(/\/lab$/);
     expectClean(c);
   });
 
-  test('lab page: 22 attack rows and the proof link navigates', async ({ page }) => {
+  test('lab page: 22 attack rows, replay button, and the lab job link navigates', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/lab');
     await expect(page.locator('h1')).toContainText('Attack lab');
     await expect(page.locator('[data-testid="lab-table"] tbody tr')).toHaveCount(22);
-    await page.getByRole('link', { name: 'proof page' }).click();
-    await expect(page).toHaveURL(/\/proof\/lab-1$/);
+    await expect(page.getByTestId('lab-replay-btn')).toBeEnabled();
+    await page.getByTestId('lab-page').getByRole('link', { name: /^#\d+$/ }).first().click();
+    await expect(page).toHaveURL(/\/job\/\d+$/);
     expectClean(c);
   });
 

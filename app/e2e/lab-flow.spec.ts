@@ -133,7 +133,7 @@ test.describe.serial('LAB chain', () => {
     await shot(page, 'me-applied');
 
     await card.getByRole('button', { name: 'Withdraw' }).click();
-    await expect(page.getByText(/marked withdrawn locally/)).toBeVisible();
+    await expect(page.getByText(/withdrawn locally/)).toBeVisible();
     await expect(card.getByText('Withdrawn')).toBeVisible();
 
     await card.getByRole('button', { name: 'Delete local secrets' }).click();

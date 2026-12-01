@@ -26,8 +26,8 @@ import { collectErrors, expectClean } from './helpers';
 
 const SHORT_PAGES: [string, string][] = [
   ['/does-not-exist-xyz', 'not-found-page'],
-  ['/proof', 'proof-index'],
-  ['/jobs', 'jobs-page'],
+  // /proof and /jobs list every on-chain job (21 on 2 Dec 2026), so they
+  // are no longer short pages and are not checked here.
 ];
 
 function luminance(r: number, g: number, b: number): number {
