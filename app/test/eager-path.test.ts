@@ -107,6 +107,7 @@ describe('eager path stays crypto-free', () => {
       return out;
     };
     const deferred = new Set([
+      'lib/applicantOps.ts',
       'lib/chain.ts',
       'lib/demoPanel.ts',
       'lib/contract.ts',
