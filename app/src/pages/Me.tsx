@@ -14,6 +14,7 @@ import { Banner } from '../components/misc';
 export function Me() {
   const [apps, setApps] = useState(listLocalApps);
   const [msg, setMsg] = useState('');
+  const [passed, setPassed] = useState<Record<string, true>>({});
   const refresh = () => setApps(listLocalApps());
 
   // LIVE status comes from the contract on every visit; the local record only caches it.
@@ -22,14 +23,18 @@ export function Me() {
     const live = listLocalApps().filter((a) => a.mode === 'LIVE');
     if (!live.length) return;
     const names = ['None', 'Applied', 'Withdrawn', 'Shortlisted', 'Released'] as const;
-    import('../lib/applicantOps').then(async (o) => {
+    Promise.all([import('../lib/applicantOps'), import('../lib/jobOps')]).then(async ([o, j]) => {
+      const shut: Record<string, true> = {};
       for (const a of live) {
         try {
           const c = await o.chainApp(a.appId);
           const st = names[c.status];
           if (st && st !== 'None' && st !== a.status) updateLocalApp(a.appId, { status: st });
+          // An application still 'Applied' after the shortlist is on chain was not picked.
+          if (st === 'Applied' && (await j.loadJob(c.jobId)).committed) shut[a.appId] = true;
         } catch { /* keep the cached status */ }
       }
+      setPassed(shut);
       setApps(listLocalApps());
     }).catch(() => {});
   }, []);
@@ -91,14 +96,14 @@ export function Me() {
           <li key={a.appId} className="cr-jobcard">
             <div>
               <h2 className="cr-mono">{a.appId.slice(0, 18)}…</h2>
-              <p>Job {a.jobId} · {a.status} · {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
+              <p>Job {a.jobId} · {passed[a.appId] ? 'Not shortlisted: the shortlist is on chain and your name stays sealed' : a.status} · {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
               <p className="cr-mono">applicant {a.applicant}<br />applied {a.createdAt}{a.tx ? <><br />tx {a.tx}</> : ''}</p>
             </div>
             <div className="cr-jobcard__end">
               {a.status === 'Shortlisted' && (
                 <Link className="cr-btn cr-btn--primary cr-btn--sm" to={`/me/release/${a.appId}`}><span>Release my name</span></Link>
               )}
-              {a.status === 'Applied' && (
+              {a.status === 'Applied' && !passed[a.appId] && (
                 <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => void withdraw(a.appId)} disabled={!!busy}>{busy === a.appId ? 'Withdrawing…' : 'Withdraw'}</button>
               )}
               <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => restoreCheck(a.appId)}>Check my backup</button>
