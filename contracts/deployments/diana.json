@@ -124,6 +124,66 @@
       ],
       "applyDeadline": "1797466795",
       "reviewDeadline": "1798676395"
+    },
+    {
+      "jobId": 6,
+      "label": "TEAM TEST on-chain demo run (Dec 1)",
+      "tx": "0x7a403661f14301153627998e816123ae1dcb178d36042bc585ebb78e09d2b97b",
+      "txUrl": "https://explore.qore.network/tx/0x7a403661f14301153627998e816123ae1dcb178d36042bc585ebb78e09d2b97b",
+      "blockNumber": "11088114",
+      "employer": "0x7Ed909798528B837DdC0B736C0B7F65Ee921163E",
+      "panel": [
+        "0x31acBB309B86BD629a2A1dbfF49cd722130C519F",
+        "0xa1Ed0866c29e7245F9C51c3ac9985fC6b8aFeC29",
+        "0x81BE3BEc88FDF3087B231553a236e0cBFe80bc96"
+      ],
+      "applyDeadline": "1796129656",
+      "reviewDeadline": "1796132836"
+    },
+    {
+      "jobId": 7,
+      "label": "DEMO PANEL job: reviewer keys are public demo keys (TEAM TEST applicants)",
+      "tx": "0xaefd860e5e003932c2affdf467435f1dd367021d50230e65c4e7881cd25b6aa2",
+      "txUrl": "https://explore.qore.network/tx/0xaefd860e5e003932c2affdf467435f1dd367021d50230e65c4e7881cd25b6aa2",
+      "blockNumber": "11089188",
+      "employer": "0xF188850cc89f4DCe7b8FB57588C8B6a32E729a9e",
+      "panel": [
+        "0x8Bca263086abD885D552C377360ff13610F62211",
+        "0x2aA02E179A2B296c2fAd7e8e2B483679aB412703",
+        "0xF190B18B005f7891f70CEAfC4a4FB5C9B99749Bd"
+      ],
+      "applyDeadline": "1796133205",
+      "reviewDeadline": "1796238805"
+    },
+    {
+      "jobId": 8,
+      "label": "TEAM TEST pre-flight for the demo reviewer page",
+      "tx": "0xf956a031cbd300d3767b995bd5e8ad1797fd1962ec61e0bff714d198762223c0",
+      "txUrl": "https://explore.qore.network/tx/0xf956a031cbd300d3767b995bd5e8ad1797fd1962ec61e0bff714d198762223c0",
+      "blockNumber": "11089301",
+      "employer": "0xF188850cc89f4DCe7b8FB57588C8B6a32E729a9e",
+      "panel": [
+        "0x8Bca263086abD885D552C377360ff13610F62211",
+        "0x2aA02E179A2B296c2fAd7e8e2B483679aB412703",
+        "0xF190B18B005f7891f70CEAfC4a4FB5C9B99749Bd"
+      ],
+      "applyDeadline": "1796131211",
+      "reviewDeadline": "1796136371"
+    },
+    {
+      "jobId": 9,
+      "label": "TEAM TEST pre-flight 2 for the demo reviewer page",
+      "tx": "0xd702fbccc7d96b91c3f4488c244ec7cec2aa985fd9cb6d4329184860a03a1994",
+      "txUrl": "https://explore.qore.network/tx/0xd702fbccc7d96b91c3f4488c244ec7cec2aa985fd9cb6d4329184860a03a1994",
+      "blockNumber": "11089989",
+      "employer": "0xF188850cc89f4DCe7b8FB57588C8B6a32E729a9e",
+      "panel": [
+        "0x8Bca263086abD885D552C377360ff13610F62211",
+        "0x2aA02E179A2B296c2fAd7e8e2B483679aB412703",
+        "0xF190B18B005f7891f70CEAfC4a4FB5C9B99749Bd"
+      ],
+      "applyDeadline": "1796132165",
+      "reviewDeadline": "1796137385"
     }
   ]
 }
