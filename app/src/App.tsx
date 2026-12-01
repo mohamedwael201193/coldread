@@ -29,6 +29,7 @@ import { Status } from './pages/Status';
 // with its (small, prefetched) chunk.
 const Apply = lazy(() => import('./pages/Apply').then((m) => ({ default: m.Apply })));
 const Reviewer = lazy(() => import('./pages/Reviewer').then((m) => ({ default: m.Reviewer })));
+const Panel = lazy(() => import('./pages/Panel').then((m) => ({ default: m.Panel })));
 const preloadApply = () => void import('./pages/Apply');
 const preloadReviewer = () => void import('./pages/Reviewer');
 
@@ -102,6 +103,7 @@ export function App() {
               <Route path="/my-applications" element={<Me />} />
               <Route path="/me/release/:appId" element={<Release />} />
               <Route path="/reviewer" element={<Suspense fallback={null}><Reviewer /></Suspense>} />
+              <Route path="/panel" element={<Suspense fallback={null}><Panel /></Suspense>} />
               <Route path="/proof" element={<ProofIndex />} />
               <Route path="/proof/:id" element={<Proof />} />
               <Route path="/judges" element={<Judges />} />
