@@ -114,6 +114,7 @@ describe('eager path stays crypto-free', () => {
       'lib/contract.ts',
       'lib/digests.ts',
       'lib/jobOps.ts',
+      'lib/labReplay.ts',
       'lib/postJob.ts',
       'pages/Panel.tsx',
       'lib/keyderive.ts',
