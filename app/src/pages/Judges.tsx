@@ -150,7 +150,7 @@ export function Judges() {
 
       <h2>Reverify</h2>
       <p>In the browser: every live proof page has a <em>Re-check it here</em> panel (<Link to="/proof/19">job 19</Link>, <Link to="/proof/21">job 21</Link>). It reads the chain, verifies every signature in the tab, and lets you download the evidence file and open it again offline. From a terminal, key-less and read-only:</p>
-      <pre className="cr-receipt">COLDREAD_ADDRESS={contractAddress} node tools/reverify.mjs --job &lt;id&gt;   # must end "0 failed"</pre>
+      <pre className="cr-receipt">COLDREAD_ADDRESS={contractAddress} node tools/reverify.mjs --job &lt;id&gt;   # Node 20.19+, must end "0 failed"</pre>
 
       <p>
         Threat model: <Link to="/lab">attack lab</Link>. One-line departure from the founder’s vault demo:
