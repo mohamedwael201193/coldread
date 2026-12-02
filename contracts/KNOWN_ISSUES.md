@@ -36,7 +36,7 @@ README; each entry states the impact and the plan.
   `evidence/rotation-pin.json`; `test/Coldread.rotation.t.sol`). This is deliberate: a stolen key
   rotated by the thief cannot take a seat. The job continues if the other members still reach the
   threshold `k` (the contract requires `k > n/2`, so one lost seat in a panel of 3 leaves exactly
-  `k = 2`). If too many seats are lost, the job reaches `reviewDeadline` without a shortlist and
+  `k = 2`; reveals then open when the commit window ends instead of after the last commit). If too many seats are lost, the job reaches `reviewDeadline` without a shortlist and
   becomes `Expired`; no name is ever released. Rotating back to the pinned key restores the seat.
 - **Withdrawals close once k scores are revealed.** The signed shortlist digest
   carries `activeCount`, so a late withdrawal could invalidate collected panel
