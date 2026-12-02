@@ -1,0 +1,194 @@
+{
+  "what": "Key rotation meets Coldread's pinned panel keys. After a panel member rotates its ML-DSA-87 key on x/pqc (MsgRotatePQCKey), neither the new key nor the retired one can sign for that member on a job created before the rotation.",
+  "builderRun": "Fresh test accounts created and funded for this run by the builder (main test wallet qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus). The job takes no applications; its KEM key hashes are placeholders because no envelope is ever sealed to them. Diana testnet; QOR has no value.",
+  "script": "tools/rotation-pin.mjs",
+  "contract": "0x86910dcb5dCb22a2baf5ac4f2E672ba76d99C133",
+  "employer": "0x7B6ccE7E99A19082f324139c5f52Cce670D8fA94",
+  "panel": [
+    "0x638D72b5104255D25Efb3CD6169f0cE016266b95",
+    "0x61AE0Cd6CDB7EBB93d4a6247D08fB98fE5D0Df68",
+    "0x68d416b26EDe277d01a8F7FEF9F5A698deCdB0ea"
+  ],
+  "m1KeyHashA": "0x29e66e5372ade0dd4e48b7350dc4deef030f59ff6fefe72b1cf1cf548bdd0950",
+  "m1KeyHashB": "0x9ac62860d67013da76bff54cd0bbb211f2e472e9b4a8cb71e77924b98b7c2ddd",
+  "startedAt": "2026-12-02T14:48:45.883Z",
+  "steps": [
+    {
+      "id": "N1",
+      "step": "main test wallet funds the employer (1 QOR) and three panel members (0.1 QOR each); one hybrid tx",
+      "lane": "native",
+      "hash": "2B891F8296BBA05B135A31FBE0A9CAE6D03CA481BE3A5C8F75D3F3F840214521",
+      "url": "https://explore.qore.network/tx/2B891F8296BBA05B135A31FBE0A9CAE6D03CA481BE3A5C8F75D3F3F840214521",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/2B891F8296BBA05B135A31FBE0A9CAE6D03CA481BE3A5C8F75D3F3F840214521",
+      "height": "11152235",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N2",
+      "step": "employer registers its ML-DSA-87 key with proof of possession (classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "0985B93D269EA37A3AF14F74689BDA44CA80F870FFBD8578306AC134BF35486B",
+      "url": "https://explore.qore.network/tx/0985B93D269EA37A3AF14F74689BDA44CA80F870FFBD8578306AC134BF35486B",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/0985B93D269EA37A3AF14F74689BDA44CA80F870FFBD8578306AC134BF35486B",
+      "height": "11152239",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N3",
+      "step": "panel member 1 (key A) registers its ML-DSA-87 key with proof of possession (classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "4DBD01C7823844AF4E93AD1426209B0D98D66FB8D5A4E2C4A0682DA594A5294E",
+      "url": "https://explore.qore.network/tx/4DBD01C7823844AF4E93AD1426209B0D98D66FB8D5A4E2C4A0682DA594A5294E",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/4DBD01C7823844AF4E93AD1426209B0D98D66FB8D5A4E2C4A0682DA594A5294E",
+      "height": "11152243",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N4",
+      "step": "panel member 2 registers its ML-DSA-87 key with proof of possession (classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "4C4543170B4E6935A1688453FE02C5054CA32D032B009D0EC397144F6B321F9D",
+      "url": "https://explore.qore.network/tx/4C4543170B4E6935A1688453FE02C5054CA32D032B009D0EC397144F6B321F9D",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/4C4543170B4E6935A1688453FE02C5054CA32D032B009D0EC397144F6B321F9D",
+      "height": "11152247",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N5",
+      "step": "panel member 3 registers its ML-DSA-87 key with proof of possession (classical-signed, as the chain requires for the first key)",
+      "lane": "native",
+      "hash": "77A927F45130795F43489A630ABB7EFD8EEA5B112417A78F85A3B1F5165E36B2",
+      "url": "https://explore.qore.network/tx/77A927F45130795F43489A630ABB7EFD8EEA5B112417A78F85A3B1F5165E36B2",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/77A927F45130795F43489A630ABB7EFD8EEA5B112417A78F85A3B1F5165E36B2",
+      "height": "11152251",
+      "code": 0,
+      "pqcHybridVerify": null
+    },
+    {
+      "id": "N6",
+      "step": "employer opens its own EVM window, hybrid-signed, scoped to the Coldread contract only (4 txs, 2,500 blocks)",
+      "lane": "native",
+      "hash": "AFD7E1597DCB9E6D9C7482FA216EEE7A353E65C88EC6DA4987CE53EDE1D98DA8",
+      "url": "https://explore.qore.network/tx/AFD7E1597DCB9E6D9C7482FA216EEE7A353E65C88EC6DA4987CE53EDE1D98DA8",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AFD7E1597DCB9E6D9C7482FA216EEE7A353E65C88EC6DA4987CE53EDE1D98DA8",
+      "height": "11152255",
+      "code": 0,
+      "pqcHybridVerify": "address=qor10dkvul5e5xgg9ueyzww975kvuecd3755tjnncw algorithm_id=dilithium5 status=verified",
+      "maxValueUqor": "1270000"
+    },
+    {
+      "id": "E1",
+      "step": "employer creates a job: panel of 3, threshold 2, no applications; the contract pins all four ML-DSA-87 key hashes",
+      "lane": "evm",
+      "hash": "0xe1e5603fd9317da2ce65a33bd0648d0e746da9693fc9cb34facb6bd5631610cf",
+      "url": "https://explore.qore.network/tx/0xe1e5603fd9317da2ce65a33bd0648d0e746da9693fc9cb34facb6bd5631610cf",
+      "block": "11152259",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "825604"
+    },
+    {
+      "id": "N1b",
+      "step": "main test wallet tops up panel member 1 (0.2 QOR) for the rotation fee",
+      "lane": "native",
+      "hash": "5A51B8DE414BAA83E35D743B66AE45544A8B7DB85EFAE291130F083D9F1942B0",
+      "url": "https://explore.qore.network/tx/5A51B8DE414BAA83E35D743B66AE45544A8B7DB85EFAE291130F083D9F1942B0",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/5A51B8DE414BAA83E35D743B66AE45544A8B7DB85EFAE291130F083D9F1942B0",
+      "height": "11152269",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "N7",
+      "step": "panel member 1 rotates its x/pqc key A -> B (MsgRotatePQCKey: both keys sign; the tx is hybrid-signed with A)",
+      "lane": "native",
+      "hash": "195E27EDA22530147B452FB78F98A30586DF81B5564A85E4175BFF4EB7EDE185",
+      "url": "https://explore.qore.network/tx/195E27EDA22530147B452FB78F98A30586DF81B5564A85E4175BFF4EB7EDE185",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/195E27EDA22530147B452FB78F98A30586DF81B5564A85E4175BFF4EB7EDE185",
+      "height": "11152273",
+      "code": 0,
+      "pqcHybridVerify": "address=qor1vwxh9dgsgf2ayhhm8ntpd8cvuqtzv6u4ynt324 algorithm_id=dilithium5 status=verified"
+    },
+    {
+      "id": "E2",
+      "step": "control: panel member 2 commits its scores with its own key",
+      "lane": "evm",
+      "hash": "0xd35a882466290171fea5fd1042ea2f683df6c65cf625628cfd55a7571e8fd374",
+      "url": "https://explore.qore.network/tx/0xd35a882466290171fea5fd1042ea2f683df6c65cf625628cfd55a7571e8fd374",
+      "block": "11152366",
+      "status": "success",
+      "predicted": "success",
+      "onChain": "success",
+      "gasUsed": "284394"
+    },
+    {
+      "id": "E3",
+      "step": "panel member 1 commits, signed with the NEW key B (the key the chain now holds for that account)",
+      "lane": "evm",
+      "hash": "0xdc1c4c7850b757532004c5b54399645129c9e22ffc3b1ef0bb4d3e0a3a575eca",
+      "url": "https://explore.qore.network/tx/0xdc1c4c7850b757532004c5b54399645129c9e22ffc3b1ef0bb4d3e0a3a575eca",
+      "block": "11152367",
+      "status": "reverted",
+      "predicted": "BadSignature",
+      "onChain": "BadSignature",
+      "gasUsed": "250000",
+      "signatureValidPerPqcVerify": true
+    },
+    {
+      "id": "E4",
+      "step": "panel member 1 commits, signed with the RETIRED key A (the key the job pinned)",
+      "lane": "evm",
+      "hash": "0x7133b0803c71e9913066f2f0b576b3a5b94b3e0735ddc6733664257b0a7adfa5",
+      "url": "https://explore.qore.network/tx/0x7133b0803c71e9913066f2f0b576b3a5b94b3e0735ddc6733664257b0a7adfa5",
+      "block": "11152368",
+      "status": "reverted",
+      "predicted": "BadSignature",
+      "onChain": "BadSignature",
+      "gasUsed": "250000",
+      "signatureValidPerPqcVerify": true
+    },
+    {
+      "id": "N8",
+      "step": "employer closes its window (hybrid-signed)",
+      "lane": "native",
+      "hash": "F4F4C6507CF5B6A6D3529EB2176EC51C3C19308FDDB8ABF84D2C442BFADDFC1C",
+      "url": "https://explore.qore.network/tx/F4F4C6507CF5B6A6D3529EB2176EC51C3C19308FDDB8ABF84D2C442BFADDFC1C",
+      "rest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F4F4C6507CF5B6A6D3529EB2176EC51C3C19308FDDB8ABF84D2C442BFADDFC1C",
+      "height": "11152369",
+      "code": 0,
+      "pqcHybridVerify": "address=qor10dkvul5e5xgg9ueyzww975kvuecd3755tjnncw algorithm_id=dilithium5 status=verified"
+    }
+  ],
+  "jobId": "26",
+  "applyDeadline": "2026-12-02T14:51:49.000Z",
+  "pinnedPanelKeyHashes": [
+    "0x29e66e5372ade0dd4e48b7350dc4deef030f59ff6fefe72b1cf1cf548bdd0950",
+    "0x137fdf7a042d5b4d7df8fa337cc7007d022fbdd0adbf884bef06db48452e33e1",
+    "0xb209d74a5417686d92d142dc9c936d38b1c702f7f1c561684ba18f6919db100f"
+  ],
+  "m1RegistryAfterRotation": {
+    "keyHash": "0x9ac62860d67013da76bff54cd0bbb211f2e472e9b4a8cb71e77924b98b7c2ddd",
+    "isB": true,
+    "possessionProven": true
+  },
+  "m1PinAfterRotation": "0x29e66e5372ade0dd4e48b7350dc4deef030f59ff6fefe72b1cf1cf548bdd0950",
+  "scoreStatus": {
+    "commits": [
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0xb0fe6e90e94de74b1428f34eb3ac0e134f35da41be12caf288f84ae8ca39ec3a",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "docs": [
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "note": "slot 0 = panel member 1 (refused twice, still empty), slot 1 = member 2 (control, committed)"
+  },
+  "finishedAt": "2026-12-02T14:52:08.740Z"
+}
