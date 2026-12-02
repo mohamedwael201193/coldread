@@ -200,7 +200,8 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
     if (Number(r.blockNumber) <= cBlock || !(sc?.args.appIds as Hex[] | undefined)?.includes(r.args.appId)) ordBad++;
     if (keccak256(r.args.envelope) !== r.args.envHash) ordBad++;
   }
-  put({ id: 'order', title: 'Names only after the commit', status: ordBad ? 'fail' : 'pass', detail: `${ev.KeyReleased.length} key release${ev.KeyReleased.length === 1 ? '' : 's'}, every one after block ${Number.isFinite(cBlock) ? cBlock.toLocaleString('en-US') : '—'} and only for a shortlisted application.` });
+  const nRel = ev.KeyReleased.length;
+  put({ id: 'order', title: 'Names only after the commit', status: ordBad ? 'fail' : 'pass', detail: !sc ? 'No shortlist is committed, so no name can be released; none has been.' : nRel === 0 ? `Shortlist committed at block ${cBlock.toLocaleString('en-US')}; no key released yet.` : `${nRel} key release${nRel === 1 ? '' : 's'}, every one after block ${cBlock.toLocaleString('en-US')} and only for a shortlisted application.` });
 
   // 9. Never revealed
   const appIds = ev.ApplicationSubmitted.map((l) => l.args.appId as Hex);
