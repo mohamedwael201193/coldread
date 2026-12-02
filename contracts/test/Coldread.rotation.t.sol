@@ -4,7 +4,7 @@ pragma solidity 0.8.28;
 import "./Base.t.sol";
 
 /// @notice Key rotation on x/pqc (MsgRotatePQCKey) after a job pinned the panel's keys. Mirrors the live
-///         job 26 run (evidence/rotation-pin.json) with the mock precompiles: the seat stays tied to the key
+///         job 26 run (evidence/rotation-pin.json at the repo root) with the mock precompiles: the seat stays tied to the key
 ///         hash pinned at creation, so neither the new registry key nor the retired key can act for it.
 contract RotationTest is Base {
     function _rotate(address account, bytes memory newPk) internal {

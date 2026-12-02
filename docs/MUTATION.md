@@ -97,7 +97,7 @@ testRealRejectsWrongSig, testRealRejectsWrongWithdrawSig.
 
 **28/28 killed, 0 survived. Accept-all: 12 failed (needs >= 10): PASS.**
 
-Two mutants added for the key rotation proof (job 26, `contracts/evidence/rotation-pin.json`):
+Two mutants added for the key rotation proof (job 26, `evidence/rotation-pin.json`):
 
 | Mutation | Change | Killed by |
 |---|---|---|
