@@ -67,4 +67,16 @@ contract RotationTest is Base {
         _commitScore(1, 0);
         assertEq(cold.getJob(1).commitCount, 1);
     }
+
+    /// Whatever key x/pqc holds for the member after a rotation, a commit signed by the pinned key is refused.
+    function testFuzzAnyOtherRegistryKeyBlocksThePinnedSeat(bytes32 salt) public {
+        _job1Review(6);
+        bytes memory k = _otherKey(0x05);
+        for (uint256 i = 0; i < 32; i++) k[i + 2] = salt[i];
+        _rotate(_panelAddr(0), k);
+        _allowFixture(_panelPkPath(0), "scores/j1_m0.commitSig", _digest(0));
+        (bytes32 h, bytes memory sig) = _commitArgs(0);
+        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0)));
+        cold.commitScores(1, 0, h, COMMIT_END, sig);
+    }
 }
