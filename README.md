@@ -311,6 +311,7 @@ Coldread uses QoreChain's post-quantum layer for authorisation, not as a badge o
 | --- | --- |
 | `pqcVerify(bytes,bytes,bytes)` at `0x…0a01` | Every signature check in the contract goes through this precompile: create, apply, withdraw, score commit, shortlist, release, ack |
 | `pqcKeyStatus(address)` at `0x…0a02` | Reads the registered key, its algorithm id and its proof-of-possession flag, and compares the key hash to the one pinned at job creation |
+| `MsgRotatePQCKey` | Exercised against the contract on job 26: after a panel member rotates its key on chain, neither the new key nor the retired one can sign for that seat, because the job pinned the key hash at creation ([below](#a-key-rotation-cannot-take-over-a-panel-seat-job-26)) |
 | ML-DSA-87, FIPS 204, algorithm id 1 | The only authorisation primitive. 2,592-byte public keys, 4,627-byte signatures, exact lengths checked before any call |
 | `MsgRegisterPQCKeyV2` | The one native message the browser is allowed to sign: the applicant registers a fresh key with proof of possession. Any other native message type is refused before signing |
 | `MsgOpenEVMWindow` | A hybrid-signed Cosmos transaction opens the EVM lane with scoped limits: 17,000 blocks, 200 transactions, max value 55,875,000 uQOR, opened at height 10,981,862, with no target restriction (`allowed_targets` empty) because it deployed the contract, and a contract creation has no target address. That window expired at block 10,998,862, and the later builder and lab windows have expired too (checked at block 11,119,113 via `/qorechain/pqc/v1/evm_window/<address>`: `live: false`). The only live window is the relayer's, pinned to the Coldread address (`allowed_targets: [0x8691…c133]`), with a capped value. The API reads the window's remaining blocks and transactions before it relays |
@@ -428,6 +429,20 @@ A local Foundry fork cannot test these precompiles: the EVM used by the fork rea
 | Controls | 276, all accepted: the recorded call unchanged, and the same call sent by a random stranger |
 
 The controls matter: they show the real `pqcVerify` precompile is doing the checking, and that who sends the transaction does not matter, only the post-quantum signature. Evidence: `evidence/campaign/2026-12-02.json`. Reproduce: `cd tools && node hostile-campaign.mjs --n 1000 --seed 20261202`. GitHub Actions runs 200 more with a fresh seed every hour (`hostile-campaign.yml`, keyless).
+
+### A key rotation cannot take over a panel seat (job 26)
+
+QoreChain lets an account replace its ML-DSA-87 key with `MsgRotatePQCKey`, signed by the old and the new key, so whoever holds a panel member's key can do it, including someone who stole it. A job does not follow the rotation: `createJob` pins keccak256 of every panel key, and each panel signature must match both the chain's registry (`pqcKeyStatus`) and that pin. Recorded on the live contract with fresh builder-run test accounts (2 Dec 2026):
+
+| Step | What happened | Diana height | Result | Transaction |
+|---|---|---|---|---|
+| E1 | The employer creates job 26: panel of 3, threshold 2, no applications. The contract pins all four ML-DSA-87 key hashes | 11,152,259 | success | [`0xe1e5603f…`](https://explore.qore.network/tx/0xe1e5603fd9317da2ce65a33bd0648d0e746da9693fc9cb34facb6bd5631610cf) |
+| N7 | Panel member 1 rotates its x/pqc key A → B (`MsgRotatePQCKey`, both keys sign, hybrid tx signed with A) | 11,152,273 | code 0; `pqcKeyStatus` now returns B | [`195E27ED…`](https://explore.qore.network/tx/195E27EDA22530147B452FB78F98A30586DF81B5564A85E4175BFF4EB7EDE185) |
+| E2 | Control: panel member 2 commits its scores with its own key | 11,152,366 | success | [`0xd35a8824…`](https://explore.qore.network/tx/0xd35a882466290171fea5fd1042ea2f683df6c65cf625628cfd55a7571e8fd374) |
+| E3 | Panel member 1 commits, signed with the **new** key B | 11,152,367 | **reverted, `BadSignature`** (`pqcVerify` accepts the signature under B; the seat is pinned to A) | [`0xdc1c4c78…`](https://explore.qore.network/tx/0xdc1c4c7850b757532004c5b54399645129c9e22ffc3b1ef0bb4d3e0a3a575eca) |
+| E4 | Panel member 1 commits, signed with the **retired** key A | 11,152,368 | **reverted, `BadSignature`** (`pqcVerify` accepts it under A; the registry no longer holds A) | [`0x7133b080…`](https://explore.qore.network/tx/0x7133b0803c71e9913066f2f0b576b3a5b94b3e0735ddc6733664257b0a7adfa5) |
+
+Member 1's score slot is still empty after both attempts; member 2's commit is on chain. Job 26 takes no applications and its KEM pins are placeholders (nothing is ever sealed to them); `tools/reverify.mjs` says so for job 26 and fails if it ever gets an application, and it checks that member 1's pin is still key A while the registry holds key B. Script: [`tools/rotation-pin.mjs`](tools/rotation-pin.mjs) (predicts every EVM step with `eth_call` before sending it). Record: [`evidence/rotation-pin.json`](evidence/rotation-pin.json).
 
 ### Function and error coverage
 
