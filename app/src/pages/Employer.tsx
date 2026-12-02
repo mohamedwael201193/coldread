@@ -19,7 +19,7 @@ import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 import { Steps, TxProgress, type Step, type TxPhase } from '../components/Steps';
 import { requestReview } from '../components/SignReviewHost';
-import { connectQorex, qorexNative, qorexSignDigest, parseSealFile, type QorexAccount, type SealFile } from '../lib/wallet';
+import { connectQorex, useQorexNative, qorexSignDigest, parseSealFile, type QorexAccount, type SealFile } from '../lib/wallet';
 import type { AccountReadiness } from '../lib/accountCheck';
 import { useLiveJobs } from '../lib/live';
 import { WALLET_PANEL } from '../lib/teamPanel';
@@ -66,7 +66,7 @@ export function Employer() {
   const [txErr, setTxErr] = useState('');
   const [posted, setPosted] = useState<bigint | null>(null);
 
-  const native = typeof window !== 'undefined' ? qorexNative() : undefined;
+  const { native, searching: qxSearching } = useQorexNative();
   const qc = useQueryClient();
 
   const connect = async () => {
@@ -159,7 +159,9 @@ export function Employer() {
 
       <section className="cr-card" data-testid="employer-connect">
         <h2>1 · Connect QoreX</h2>
-        {!native ? (
+        {!native && qxSearching ? (
+          <p className="cr-muted" data-testid="qorex-searching">Looking for QoreX in this browser…</p>
+        ) : !native ? (
           <p>QoreX is not in this browser. <a href={QOREX_STORE} target="_blank" rel="noreferrer">Install QoreX</a>, switch it to the Diana testnet, send one transaction from it (that registers your ML-DSA-87 key), then come back.</p>
         ) : acct ? (
           <p>Connected: <span className="cr-mono">{acct.qor}</span> <span className="cr-mono cr-muted">({acct.evm})</span></p>

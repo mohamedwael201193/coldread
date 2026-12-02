@@ -7,6 +7,7 @@
 //
 // Detected by the method, not by a version: QoreX app 1.2.0 has
 // signArbitrary but declares no capabilities array.
+import { useEffect, useState } from 'react';
 import { API_BASE, COSMOS_CHAIN_ID } from './config';
 
 /** The signature object QoreX's signArbitrary returns (QoreSign message-v1). */
@@ -27,6 +28,40 @@ interface QorexNative {
 export function qorexNative(): QorexNative | undefined {
   if (typeof window === 'undefined') return undefined;
   return (window as unknown as { qorex?: { native?: QorexNative } }).qorex?.native;
+}
+
+/**
+ * The provider, re-read until it appears. QoreX injects window.qorex after the
+ * page has started, so a single read at first render sees nothing on a fresh
+ * load (found by a real-wallet test: 3 of 3 fresh loads of /employer). Poll
+ * every 200 ms for 5 s, and read again on load, focus and visibility change.
+ */
+export function useQorexNative(): { native: QorexNative | undefined; searching: boolean } {
+  const [native, setNative] = useState<QorexNative | undefined>(() => qorexNative());
+  const [searching, setSearching] = useState(() => !qorexNative());
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => { const n = qorexNative(); if (n) setNative((cur) => cur ?? n); return !!n; };
+    if (check()) { setSearching(false); return; }
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const found = check();
+      if (found || Date.now() - started > 5000) { window.clearInterval(timer); setSearching(false); }
+    }, 200);
+    const onVis = () => { if (document.visibilityState === 'visible') check(); };
+    window.addEventListener('load', check);
+    window.addEventListener('focus', check);
+    window.addEventListener('qorex#initialized', check);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('load', check);
+      window.removeEventListener('focus', check);
+      window.removeEventListener('qorex#initialized', check);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+  return { native, searching: searching && !native };
 }
 
 /** True when this build can sign a message. App 1.2.0 declares no capabilities. */

@@ -12,7 +12,7 @@ import { Banner } from '../components/misc';
 import { Tag } from '../components/bits';
 import { Steps, TxProgress, type Step, type TxPhase } from '../components/Steps';
 import { requestReview } from '../components/SignReviewHost';
-import { connectQorex, qorexNative, qorexSignDigest, parseSealFile, type QorexAccount, type SealFile } from '../lib/wallet';
+import { connectQorex, useQorexNative, qorexSignDigest, parseSealFile, type QorexAccount, type SealFile } from '../lib/wallet';
 import { useLiveJobs } from '../lib/live';
 import { useJobDoc } from '../lib/jobMeta';
 import { loadJob, openAnswers, openRelease, relay, logsFor, ackOf, CONTRACT, isSet, APP_STATUS, type JobSnapshot } from '../lib/jobOps';
@@ -235,7 +235,7 @@ export function Panel() {
     { label: 'Ack release', state: Object.values(opened).some((o) => o.ack) ? 'done' : snap?.committed ? 'active' : 'todo' },
   ];
 
-  const native = typeof window !== 'undefined' ? qorexNative() : undefined;
+  const { native, searching: qxSearching } = useQorexNative();
 
   return (
     <div className="cr-page" data-testid="panel-page">
@@ -252,7 +252,9 @@ export function Panel() {
 
       <section className="cr-card">
         <h2>Your wallet and seat</h2>
-        {!native ? (
+        {!native && qxSearching ? (
+          <p className="cr-muted" data-testid="qorex-searching">Looking for QoreX in this browser…</p>
+        ) : !native ? (
           <p>QoreX is not in this browser. Install it, switch to the Diana testnet, then reload.</p>
         ) : !acct ? (
           <button className="cr-btn cr-btn--primary" onClick={() => void connect()} data-testid="panel-connect-btn"><span>Connect QoreX</span></button>

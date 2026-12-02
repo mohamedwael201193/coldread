@@ -15,11 +15,11 @@
 // nothing else; it cannot sign or move funds.
 import type { Hex } from 'viem';
 import { COSMOS_CHAIN_ID } from './config';
-import { connectQorex, qorexNative, type QorexAccount } from './qorex';
+import { connectQorex, qorexNative, useQorexNative, type QorexAccount } from './qorex';
 import type { SealKeyPair } from './seal';
 
 export type { QorexAccount };
-export { connectQorex, qorexNative };
+export { connectQorex, qorexNative, useQorexNative };
 
 const b64ToHex = (b64: string): Hex => {
   const bin = atob(b64);
