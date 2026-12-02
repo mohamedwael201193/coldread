@@ -38,21 +38,22 @@ test.describe('routing (D2)', () => {
     expectClean(c);
   });
 
-  test('/lab/lab-01 renders the lab detail page', async ({ page }) => {
+  test('/lab/16 renders the lab detail page for the job the attacks ran on', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/lab/lab-01');
+    await page.goto('/lab/16');
     await expect(page.getByTestId('lab-detail-page')).toBeVisible();
     await expect(page.getByTestId('lab-table')).toBeVisible();
-    await expect(page.getByText('LAB demo job').first()).toBeVisible();
-    expect(page.url()).toContain('/lab/lab-01');
+    expect(page.url()).toContain('/lab/16');
     expectClean(c);
   });
 
-  test('/lab/lab-1 renders the same lab detail page', async ({ page }) => {
+  test('/lab/016 redirects to /lab/16; the old /lab/lab-01 is an honest 404', async ({ page }) => {
     const c = collectErrors(page);
-    await page.goto('/lab/lab-1');
+    await page.goto('/lab/016');
+    await expect(page).toHaveURL(/\/lab\/16$/);
     await expect(page.getByTestId('lab-detail-page')).toBeVisible();
-    await expect(page.getByTestId('lab-table')).toBeVisible();
+    await page.goto('/lab/lab-01');
+    await expect(page.getByTestId('not-found-page')).toBeVisible();
     expectClean(c);
   });
 
