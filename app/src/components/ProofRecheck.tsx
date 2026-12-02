@@ -70,6 +70,7 @@ export function ProofRecheck({ jobId }: { jobId: number }) {
   const done = rows.filter((r) => r.status !== 'run').length;
   const passed = rows.filter((r) => r.status === 'pass').length;
   const failed = rows.filter((r) => r.status === 'fail').length;
+  const skipped = rows.filter((r) => r.status === 'skip').length;
   const sorted = ORDER.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as CheckRow[];
   const pct = Math.round((done / ORDER.length) * 100);
 
@@ -114,15 +115,16 @@ export function ProofRecheck({ jobId }: { jobId: number }) {
           ))}
         </div>
       )}
+      {sigTotal > 0 && <p className="cr-fine">One square per signature the contract accepted, in chain order: E employer, P panel member, A applicant. Green once it verifies in this tab.</p>}
       {bundle && (
         <>
           <p className="cr-recheck__sum" data-testid="proof-recheck-summary">
-            <Tag kind="LIVE" /> {failed ? `${failed} of ${rows.length} checks failed` : `${passed} of ${rows.length} checks pass`} at block {Number(bundle.atBlock).toLocaleString('en-US')} · {bundle.signatures.filter((s) => s.ok).length} of {bundle.signatures.length} signatures verified here · {(ms / 1000).toFixed(1)} s
+            <Tag kind="LIVE" /> {failed ? `${failed} of ${rows.length} checks failed` : `${passed} of ${rows.length} checks pass`}{skipped ? `, ${skipped} not reached yet (the job is still ${skipped > 1 ? 'before those steps' : 'before that step'}), 0 failed` : ''} at block {Number(bundle.atBlock).toLocaleString('en-US')} · {bundle.signatures.filter((s) => s.ok).length} of {bundle.signatures.length} signature{bundle.signatures.length === 1 ? '' : 's'} verified here · {(ms / 1000).toFixed(1)} s
           </p>
           <div className="cr-recheck__actions">
-            <button className="cr-btn cr-btn--sm" onClick={() => void tamper()} data-testid="proof-tamper-btn"><span>Change one digit and check again</span></button>
-            <button className="cr-btn cr-btn--sm" onClick={download} data-testid="proof-download-btn"><span>Download the evidence (JSON)</span></button>
-            <button className="cr-btn cr-btn--sm" onClick={() => fileRef.current?.click()} data-testid="proof-open-btn"><span>Open an evidence file</span></button>
+            <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => void tamper()} data-testid="proof-tamper-btn"><span>Change one digit and check again</span></button>
+            <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={download} data-testid="proof-download-btn"><span>Download the evidence (JSON)</span></button>
+            <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => fileRef.current?.click()} data-testid="proof-open-btn"><span>Open an evidence file</span></button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void openFile(e.target.files?.[0])} data-testid="proof-open-input" />
           </div>
           {drill && (
