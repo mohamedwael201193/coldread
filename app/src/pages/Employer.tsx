@@ -131,6 +131,7 @@ export function Employer() {
           ['Panel', `${checks.panel.length} members, ${prep.params.threshold} must sign the shortlist`],
           ['Shortlist', `up to ${prep.params.maxShortlist}, at least ${prep.params.minApplicants} applicants`],
           ['Applications close', new Date(Number(prep.params.applyDeadline) * 1000).toUTCString()],
+          ['Names released to', useInbox ? `your inbox key ${inboxQor} (made in this browser)` : `your wallet's ML-KEM key, ${acct.qor}`],
           ['Job text', `${prep.metaBytes.toLocaleString('en-US')} bytes, hash pinned on chain`],
           ['Signed with', 'QoreX, ML-DSA-87 (your registered key)'],
         ],
