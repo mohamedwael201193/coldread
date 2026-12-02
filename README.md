@@ -6,6 +6,7 @@
 
 [![Live app](https://img.shields.io/badge/live%20app-coldread--app--sepia.vercel.app-8A2418)](https://coldread-app-sepia.vercel.app)
 [![CI](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml)
+[![Hostile calls on the live contract, hourly](https://github.com/mohamedwael201193/coldread/actions/workflows/hostile-campaign.yml/badge.svg)](https://github.com/mohamedwael201193/coldread/actions/workflows/hostile-campaign.yml)
 [![Chain: Diana testnet 9800](https://img.shields.io/badge/chain-Diana%20testnet%209800-1E7A4C)](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet)
 [![Track: Encrypted Apps](https://img.shields.io/badge/track-Encrypted%20Apps-1B1815)](https://build.qorechain.io)
 [![QCAI: 78/100](https://img.shields.io/badge/QCAI-78%2F100%20MEDIUM-a16207)](https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0)
@@ -415,6 +416,18 @@ The mutation run is recorded in `contracts/mutations-results.json`. The accept-a
 | `pqcVerify` with a signature from another key | 0 |
 
 A local Foundry fork cannot test these precompiles: the EVM used by the fork reads `0x…0a01` and `0x…0a02` as empty accounts and returns nothing. The suite therefore routes every call through the live RPC, which is why the numbers above are from Diana rather than from a simulation.
+
+### 1,000 hostile calls on the live contract
+
+`node tools/hostile-campaign.mjs` takes the contract's own accepted calls that carry ML-DSA-87 signatures (100 of them on 2 Dec 2026: job posts, applications, score commits, k-of-n shortlists, releases and acks) and replays each with one hostile change, as a free `eth_call` at the block just before the original landed, so the hostile change is the only difference from a call the chain accepted. Changes: one bit flipped in a signature, a 65-byte classical signature, a signature one byte short, random bytes of the right length, a valid signature lifted from another accepted call, and the recorded call replayed today.
+
+| Run (2 Dec 2026, seed 20261202) | Result |
+| --- | --- |
+| Calls | 1,000 |
+| Hostile | 724, **0 accepted**; every signature change refused with `BadSignature`; replays refused by state (`SigExpired`, `NotOpen`, `NotInReview`, `CommitWindowClosed`) |
+| Controls | 276, all accepted: the recorded call unchanged, and the same call sent by a random stranger |
+
+The controls matter: they show the real `pqcVerify` precompile is doing the checking, and that who sends the transaction does not matter, only the post-quantum signature. Evidence: `evidence/campaign/2026-12-02.json`. Reproduce: `cd tools && node hostile-campaign.mjs --n 1000 --seed 20261202`. GitHub Actions runs 200 more with a fresh seed every hour (`hostile-campaign.yml`, keyless).
 
 ### Function and error coverage
 
