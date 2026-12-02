@@ -1,8 +1,12 @@
-# Coldread
+<p align="center">
+  <img src="docs/media/cover.png" alt="Coldread: judge the work, not the name. Job 19, a QoreX panel signed a 2-of-3 shortlist on chain, then one name opened" width="100%">
+</p>
 
-![Coldread: judge the work, not the name. Job 19, a QoreX panel signed a 2-of-3 shortlist on chain, then one name opened](docs/media/cover.png)
+<h1 align="center">Coldread</h1>
 
-**Blind hiring on QoreChain.** A candidate's name exists only inside one ciphertext, and that ciphertext opens only after a post-quantum signed shortlist is committed on chain.
+<p align="center"><b>Judge the work, not the name.</b><br>Blind hiring on QoreChain: the name stays sealed until a post-quantum signed shortlist is on chain.</p>
+
+<div align="center">
 
 [![Live app](https://img.shields.io/badge/live%20app-coldread--app--sepia.vercel.app-8A2418)](https://coldread-app-sepia.vercel.app)
 [![CI](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml)
@@ -12,6 +16,22 @@
 [![QCAI: 78/100](https://img.shields.io/badge/QCAI-78%2F100%20MEDIUM-a16207)](https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0)
 [![Foundry: 227 tests](https://img.shields.io/badge/foundry-227%20tests%20pass-4b5563)](#contract-test-layers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![Built on QoreChain](https://build.qorechain.io/badge/coldread.svg)](https://build.qorechain.io/p/coldread)
+
+</div>
+
+<p align="center">
+  <a href="https://coldread-app-sepia.vercel.app"><b>Live app</b></a> ·
+  <a href="https://coldread-app-sepia.vercel.app/apply/20">Try it (job #20)</a> ·
+  <a href="https://coldread-app-sepia.vercel.app/proof/19">Proof of job #19</a> ·
+  <a href="https://coldread-app-sepia.vercel.app/judges">Judges page</a> ·
+  <a href="docs/media/coldread-demo-film.mp4">Film (2:57)</a> ·
+  <a href="https://build.qorechain.io/p/coldread">Submission page</a> ·
+  <a href="https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet">Explorer (switch to Testnet)</a> ·
+  <a href="#proofs-and-evidence">Proofs</a>
+</p>
+
+**Blind hiring on QoreChain.** A candidate's name exists only inside one ciphertext, and that ciphertext opens only after a post-quantum signed shortlist is committed on chain.
 
 | What | Where |
 | --- | --- |
