@@ -505,4 +505,7 @@ async function main() {
   if (failed > 0) process.exit(1);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+// Run only as a CLI; importing checkShortlist from tests must not start the live checks.
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((err) => { console.error(err); process.exit(1); });
+}
