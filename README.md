@@ -437,6 +437,24 @@ Around those invariants, the contract has no owner, no proxy, no pause, no upgra
 
 Everything below is on Diana, or in this repository, and every on-chain row links to the transaction.
 
+### Proof index
+
+Each claim made at the top of this README, and where to check it.
+
+| Claim | Proof |
+| --- | --- |
+| Contract live on Diana at `0x86910dcb…d99c133` | Deploy [`0x92980a9f…`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30), block 10,993,242; `node contracts/script/deploy.mjs --check` compares runtime bytecode |
+| A full round signed from QoreX wallets (job #19) | [Job #19 table](#a-full-round-from-qorex-wallets-job-19); [/proof/19](https://coldread-app-sepia.vercel.app/proof/19); `node tools/reverify.mjs --job 19` |
+| 227 contract tests pass | [`contracts/test`](contracts/test), [`ci.yml`](.github/workflows/ci.yml); re-run 2 Dec 2026: 227 passed, 0 failed, 17 suites |
+| 28 of 28 mutants killed, accept-all caught | [`contracts/mutations-results.json`](contracts/mutations-results.json), [`mutation.yml`](.github/workflows/mutation.yml) |
+| 1,000 hostile calls, 724 hostile, 0 accepted | [`evidence/campaign/2026-12-02.json`](evidence/campaign/2026-12-02.json), [`hostile-campaign.yml`](.github/workflows/hostile-campaign.yml) |
+| 21 of 22 lab attacks refused, the 22nd flagged on chain | [`evidence/lab.json`](evidence/lab.json); [/lab](https://coldread-app-sepia.vercel.app/lab) replays them |
+| A rotated key cannot take a pinned panel seat | [`evidence/rotation-pin.json`](evidence/rotation-pin.json); rotation [`195E27ED…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/195E27EDA22530147B452FB78F98A30586DF81B5564A85E4175BFF4EB7EDE185); refusal [`0xdc1c4c78…`](https://coldread-app-sepia.vercel.app/check/0xdc1c4c7850b757532004c5b54399645129c9e22ffc3b1ef0bb4d3e0a3a575eca) |
+| Live `pqcVerify` and `pqcKeyStatus` behave as the contract expects | [`docs/PRECOMPILE_CONFORMANCE.md`](docs/PRECOMPILE_CONFORMANCE.md) |
+| Every public function and custom error has a test | `node contracts/script/coverage-map.mjs`: 90 items, 0 gaps |
+| Inbox ML-KEM-1024 key on chain | [`C2B32DE0…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/C2B32DE029BF05B24357DB31DC0097A6044D3CCBAC58BE70CD60A8A88988977A) (`MsgRegisterKEMKey`) |
+| Sealed envelopes as stored | [`evidence/ciphertexts`](evidence/ciphertexts) |
+
 ### On chain
 
 | Item | Transaction | Block |
