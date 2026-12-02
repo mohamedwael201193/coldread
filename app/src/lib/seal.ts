@@ -4,7 +4,7 @@
 // KEM-hash mismatch. Sealing never registers a key and never touches the
 // chain — the app only verifies keys.
 //
-// NOTE on the KEM-registration grep (plan §8.1): this file imports only
+// NOTE on the KEM-registration grep (plan §8.1; see lib/inbox.ts): this file imports only
 // { seal, open, deriveSealKeys, verifyRecipientCard, envelopeSize,
 // parseEnvelope } from '@qorechain/qoreseal' and { fetchKemKey,
 // fetchMlkemPublicKey } from '@qorechain/qoreseal/network'. It never
@@ -157,6 +157,33 @@ export async function verifyCard(
   return verifyRecipientCard({ card, chainId: CHAIN_ID_STR, address, pqPublicKey, mlkemPublicKey });
 }
 
+/**
+ * The employer's inbox recipient (a job posted with an in-browser inbox key).
+ * The ML-KEM-1024 key comes from the chain registry for the inbox address and
+ * must hash to the pin in the signed job params; the X25519 key comes from the
+ * job meta, whose keccak256 is metaHash, which the employer's QoreX signature
+ * over D_CREATE covers and the contract checked with pqcVerify. Fails closed.
+ */
+export async function inboxRecipient(address: string, x25519Hex: string, pinnedKemHash: Hex): Promise<SealRecipient> {
+  if (!/^[0-9a-fA-F]{64}$/.test(x25519Hex)) throw new Error('The job meta carries a malformed X25519 key for the employer inbox. Refusing to seal.');
+  const mlkemPublicKey = await fetchMlkemPublicKey({ rest: COSMOS_REST, address });
+  if (sha256(mlkemPublicKey).toLowerCase() !== pinnedKemHash.toLowerCase()) {
+    throw new Error(`KEM key for the employer inbox ${address} does not match the hash pinned at job creation. Refusing to seal.`);
+  }
+  const x25519PublicKey = Uint8Array.from(x25519Hex.match(/../g)!.map((b) => parseInt(b, 16)));
+  return { mlkemPublicKey, x25519PublicKey };
+}
+
+/** An employer pin from the meta: a recipient card (sha256) or an inbox key (x25519). */
+export interface EmployerPin { address: string; sha256?: string; x25519?: string; kind?: string }
+
+/** Resolve the employer's sealing recipient from its pin. */
+export async function employerRecipient(pin: EmployerPin, pinnedKemHash: Hex): Promise<SealRecipient> {
+  if (pin.x25519) return inboxRecipient(pin.address, pin.x25519, pinnedKemHash);
+  if (!pin.sha256) throw new Error('The job meta pins neither a card nor an inbox key for the employer.');
+  return verifyCard(await fetchCard(pin.address, pin.sha256), pin.address, pinnedKemHash);
+}
+
 /** Verify every panel member's card (and the employer's, when given). */
 export async function verifyCards(
   job: {
@@ -165,7 +192,7 @@ export async function verifyCards(
     cards: { address: string; sha256: string }[];
     employer: string;
     employerKemHash: Hex;
-    employerCard?: { address: string; sha256: string };
+    employerCard?: EmployerPin;
   },
   includeEmployer: boolean,
 ): Promise<{ panel: SealRecipient[]; employer?: SealRecipient }> {
@@ -180,8 +207,9 @@ export async function verifyCards(
   let employer: SealRecipient | undefined;
   if (includeEmployer) {
     if (!job.employerCard) throw new Error('No recipient card pinned for the employer.');
-    const card = await fetchCard(job.employer, job.employerCard.sha256);
-    employer = await verifyCard(card, job.employer, job.employerKemHash);
+    employer = job.employerCard.x25519
+      ? await inboxRecipient(job.employerCard.address, job.employerCard.x25519, job.employerKemHash)
+      : await verifyCard(await fetchCard(job.employer, job.employerCard.sha256 ?? ''), job.employer, job.employerKemHash);
   }
   return { panel, employer };
 }

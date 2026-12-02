@@ -1,5 +1,8 @@
 // kemGrep tests (plan §8.1): KEM-registration strings must never appear in
-// app/ source or in the built bundle. The bundle check runs when dist/
+// app/ source or in the built bundle, with one scoped exception: lib/inbox.ts
+// registers the ML-KEM key of an inbox account that the page itself created
+// (never the connected wallet; QoreX refuses that), so 'MsgRegisterKEMKey'
+// may appear there and in its own chunk (assets/inbox-*.js), nowhere else. The bundle check runs when dist/
 // exists (after `npm run build`); before that it notes the skip — the build
 // step re-runs the suite so the bundle is always checked before deploy.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -33,6 +36,7 @@ describe('KEM-registration grep', () => {
       if (f.endsWith('lib/nativeTx.ts')) continue;
       const text = readFileSync(f, 'utf8');
       for (const s of FORBIDDEN_KEM_STRINGS) {
+        if (f.endsWith('lib/inbox.ts') && s === 'MsgRegisterKEMKey') continue;
         if (text.includes(s)) hits.push(`${f.split('/src/')[1]}: ${s}`);
       }
     }
@@ -58,10 +62,17 @@ describe('KEM-registration grep', () => {
     const hits: string[] = [];
     for (const f of files) {
       const text = readFileSync(f, 'latin1');
+      const inboxChunk = /\/assets\/inbox-[^/]*\.js$/.test(f);
       for (const s of FORBIDDEN_KEM_STRINGS) {
+        if (inboxChunk && s === 'MsgRegisterKEMKey') continue;
         if (text.includes(s)) hits.push(`${f.split('/dist/')[1]}: ${s}`);
       }
     }
     expect(hits).toEqual([]);
+  });
+  it('the one exception is scoped: lib/inbox.ts never signs for the wallet', () => {
+    const text = readFileSync(join(SRC, 'lib/inbox.ts'), 'utf8');
+    expect(text).toContain('Refusing: the inbox key is never the wallet address.');
+    expect(text).not.toMatch(/qorexNative\(\)[^\n]*Kem/i);
   });
 });

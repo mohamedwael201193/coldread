@@ -15,7 +15,7 @@ import { keccak256, type Hex } from 'viem';
 import type { SealRecipient } from './seal';
 
 export interface CardPin { address: string; evm: string; sha256: string }
-export interface JobMeta { cards?: CardPin[]; employerCard?: CardPin; label?: string }
+export interface JobMeta { cards?: CardPin[]; employerCard?: { address: string; evm?: string; sha256?: string; x25519?: string; kind?: string }; label?: string }
 
 export interface RecipientDeps {
   fetchCard: (address: string, expectedSha256: string) => Promise<unknown>;

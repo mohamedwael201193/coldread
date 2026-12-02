@@ -23,6 +23,8 @@ import { connectQorex, useQorexNative, qorexSignDigest, parseSealFile, type Qore
 import type { AccountReadiness } from '../lib/accountCheck';
 import { useLiveJobs } from '../lib/live';
 import { WALLET_PANEL } from '../lib/teamPanel';
+import { InboxKeySetup } from '../components/InboxKeySetup';
+import type { InboxForJob } from '../lib/postJob';
 
 const QOREX_STORE = 'https://chromewebstore.google.com/detail/qorex/cflpnggbnnifibblifgbeobogdpfjpcg';
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -72,6 +74,8 @@ export function Employer() {
   const [txBlock, setTxBlock] = useState('');
   const [txErr, setTxErr] = useState('');
   const [posted, setPosted] = useState<bigint | null>(null);
+  const [inbox, setInbox] = useState<InboxForJob | null>(null);
+  const [inboxQor, setInboxQor] = useState('');
 
   const { native, searching: qxSearching } = useQorexNative();
   const qc = useQueryClient();
@@ -95,7 +99,9 @@ export function Employer() {
     finally { setChecking(false); }
   };
 
-  const allReady = !!checks && checks.employer.ready && checks.panel.every((p) => p.ready);
+  // The employer is ready with its own KEM key and card, or with its ML-DSA key plus an inbox key made on this page.
+  const useInbox = !!checks && !checks.employer.ready && checks.employer.pq.ok && !!inbox;
+  const allReady = !!checks && (checks.employer.ready || useInbox) && checks.panel.every((p) => p.ready);
   const textOk = title.trim().length >= 4 && desc.trim().length >= 20 && q1.trim().length >= 8;
 
   const post = async () => {
@@ -116,7 +122,7 @@ export function Employer() {
         ],
         identityFields: ['name', 'contact', 'payoutAddress'],
       };
-      const prep = await prepareJob({ employer: checks.employer, panel: checks.panel, doc, timing: PRESETS[preset].timing, maxShortlist: 1, minApplicants: 2 });
+      const prep = await prepareJob({ employer: checks.employer, panel: checks.panel, doc, timing: PRESETS[preset].timing, maxShortlist: 1, minApplicants: 2, inbox: useInbox && inbox ? inbox : undefined });
       const ok = await requestReview({
         title: 'Post this job on chain',
         rows: [
@@ -206,13 +212,10 @@ export function Employer() {
             </table>
           </div>
         )}
-        {checks && !checks.employer.kem.ok && (
-          <Banner kind="info">
-            Your wallet has no ML-KEM-1024 key yet. QoreX does not let a website register one, so it is a one-time command from the same recovery phrase:
-            <code className="cr-codeline">node tools/qorex-kit.mjs register-kem --phrase-file my-phrase.txt</code>
-            then <code className="cr-codeline">node tools/qorex-kit.mjs card --phrase-file my-phrase.txt</code> to make your recipient card. The phrase never leaves your machine.
-          </Banner>
+        {checks && !checks.employer.kem.ok && acct && (
+          <InboxKeySetup acct={acct} onReady={(i, q) => { setInbox(i); setInboxQor(q ?? ''); }} />
         )}
+        {useInbox && <p className="cr-fine" data-testid="inbox-in-use">Your job will name the inbox key {inboxQor} as the employer recipient. QoreX still signs it.</p>}
       </section>
 
       <section className="cr-card" data-testid="employer-job">
@@ -247,14 +250,14 @@ export function Employer() {
         )}
       </section>
 
-      <ReleaseInbox acct={acct} />
+      <ReleaseInbox acct={acct} inboxQor={inboxQor} />
     </div>
   );
 }
 
 interface InboxRow { jobId: bigint; appId: Hex; applicant: string; status: number; opened?: { ok: boolean; identity: Record<string, string> | null }; ack?: number; ackTx?: string; err?: string }
 
-function ReleaseInbox({ acct }: { acct: QorexAccount | null }) {
+function ReleaseInbox({ acct, inboxQor }: { acct: QorexAccount | null; inboxQor: string }) {
   const live = useLiveJobs();
   const mine = useMemo(() => (acct && live.data ? live.data.jobs.filter((j) => j.employer.toLowerCase() === acct.evm.toLowerCase()) : []), [acct, live.data]);
   const [seal, setSeal] = useState<SealFile | null>(null);
@@ -268,7 +271,7 @@ function ReleaseInbox({ acct }: { acct: QorexAccount | null }) {
     if (!f) return;
     try {
       const s = parseSealFile(await f.text());
-      if (acct && s.address !== acct.qor) throw new Error(`This seal-key file is for ${s.address}, not the connected wallet.`);
+      if (acct && s.address !== acct.qor && s.address !== inboxQor) throw new Error(`This seal-key file is for ${s.address}, not the connected wallet or its inbox key.`);
       setSeal(s);
     } catch (e) { setSealErr(errText(e)); }
   };
@@ -318,9 +321,15 @@ function ReleaseInbox({ acct }: { acct: QorexAccount | null }) {
       {!acct ? <p className="cr-fine">Connect QoreX to see the jobs you posted.</p> : (
         <>
           <p>{live.isLoading ? 'Reading your jobs…' : `${mine.length} job${mine.length === 1 ? '' : 's'} posted by this wallet: ${mine.map((j) => `#${j.jobId}`).join(', ') || 'none yet'}.`}</p>
-          <label className="cr-field">Seal-key file (from <code>tools/qorex-kit.mjs seal-file</code>)
+          <label className="cr-field">Seal-key file (from the inbox setup, or <code>tools/qorex-kit.mjs seal-file</code>)
             <input type="file" accept="application/json,.json" onChange={(e) => void loadSeal(e.target.files?.[0])} data-testid="seal-file" />
           </label>
+          {inboxQor && !seal && (
+            <p className="cr-fine"><button type="button" className="cr-btn cr-btn--ghost cr-btn--sm" data-testid="inbox-use-btn" onClick={() => void (async () => {
+              try { const m = await import('../lib/inbox'); const i = acct && (await m.loadInbox(acct.qor)); if (i) setSeal({ address: i.qor, evm: i.evm, keys: i.keys }); }
+              catch (e) { setSealErr(errText(e)); }
+            })()}><span>Use my inbox key from this browser</span></button></p>
+          )}
           {seal && <p className="cr-fine">Seal keys loaded for {seal.address}. They stay in this tab and are gone on reload.</p>}
           {sealErr && <p className="cr-err" role="alert">{sealErr}</p>}
           <button className="cr-btn cr-btn--ghost" onClick={() => void scan()} disabled={!!busy || mine.length === 0} data-testid="scan-inbox-btn"><span>{busy === 'scan' ? 'Reading…' : seal ? 'Open released names' : 'List shortlisted applications'}</span></button>

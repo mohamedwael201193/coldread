@@ -51,7 +51,7 @@ jobs:
         with:
           node-version: 20
       - run: node tools/secret-scan.mjs .
-      - name: KEM registration is kit-only
+      - name: KEM registration is scoped (kits + inbox module)
         run: |
           # What is forbidden: any code path that PERFORMS KEM registration
           # outside tools/reviewer-kit.mjs — i.e. a registerKemKey( call
@@ -60,14 +60,16 @@ jobs:
           # NOT forbidden: the bare type name in strings — the census query in
           # tools/kem-holders.mjs, the denylist in app/src/lib/nativeTx.ts
           # (which exists to prove the strings never reach the bundle), and
-          # UI copy in app/src/pages/Judges.tsx.
+          # UI copy in app/src/pages/Judges.tsx. The one app exception is
+          # app/src/lib/inbox.ts: it registers the KEM key of an inbox account
+          # the page created itself (never the wallet's), signed by that account.
           hits=$(grep -rni "registerkemkey(" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/qorex-kit.mjs" || true)
           # The full type URL is also forbidden in production code — but test
           # files may assert the allowlist REFUSES it (app/test/nativeTx.test.ts),
           # which is the opposite of registration, so tests are excluded here.
-          typehits=$(grep -rn "qorechain.pqc.v1.MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/qorex-kit.mjs" | grep -v "tools/kem-holders.mjs" | grep -v "/test/" | grep -v "\.test\." || true)
-          if [ -n "$hits" ] || [ -n "$typehits" ]; then echo "$hits"; echo "$typehits"; echo "KEM registration outside the two CLI kits"; exit 1; fi
-          echo "KEM registration only in tools/reviewer-kit.mjs and tools/qorex-kit.mjs (CLI, never the app)"
+          typehits=$(grep -rn "qorechain.pqc.v1.MsgRegisterKEMKey" --include='*.ts' --include='*.mjs' --include='*.tsx' api tools app 2>/dev/null | grep -v node_modules | grep -v "tools/reviewer-kit.mjs" | grep -v "tools/qorex-kit.mjs" | grep -v "tools/kem-holders.mjs" | grep -v "app/src/lib/inbox.ts" | grep -v "/test/" | grep -v "\.test\." || true)
+          if [ -n "$hits" ] || [ -n "$typehits" ]; then echo "$hits"; echo "$typehits"; echo "KEM registration outside the two CLI kits and the inbox module"; exit 1; fi
+          echo "KEM registration only in the two CLI kits and app/src/lib/inbox.ts (inbox accounts the page made, never the wallet)"
       - name: No AI/tool attribution in commits
         run: |
           if git log --format=%B | grep -qiE "co-authored-by|claude|anthropic|generated with|openai|chatgpt|copilot"; then echo "attribution found in commit messages"; exit 1; fi

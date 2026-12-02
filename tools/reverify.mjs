@@ -47,6 +47,17 @@ async function fetchKemKey(address) {
   return Buffer.from(body.key.public_key, "base64");
 }
 
+// The employer's sealing address for jobs posted with an inbox key: read from
+// the meta only when keccak256(meta) equals the on-chain metaHash.
+function inboxAddressOf(job) {
+  try {
+    if (!job.meta || keccak256(job.meta).toLowerCase() !== String(job.metaHash).toLowerCase()) return null;
+    const doc = JSON.parse(Buffer.from(job.meta.slice(2), "hex").toString("utf8"));
+    const c = doc?.employerCard;
+    return c?.kind === "inbox" && typeof c.address === "string" && /^[0-9a-f]{64}$/i.test(String(c.x25519)) ? c.address : null;
+  } catch { return null; }
+}
+
 // Network mode: bring the committed ledger up to the chain head first, by
 // running tools/indexer.mjs (event logs from the ledger's lastBlock onward)
 // into a temporary copy. The committed file is never modified.
@@ -327,7 +338,9 @@ async function main() {
     let checked = 0;
     let labels = 0;
     for (const job of jobsOf(ledger, args.job)) {
-      const addrs = [...job.panel, job.employer];
+      // A job posted with an in-browser inbox key (app/src/lib/inbox.ts) names the
+      // inbox address in its meta, which metaHash binds and the employer signed.
+      const addrs = [...job.panel, inboxAddressOf(job) ?? job.employer];
       const pins = [...job.panelKemHash, job.employerKemHash];
       for (let i = 0; i < addrs.length; i++) {
         if (labPins.has(String(pins[i]).toLowerCase())) { labels++; continue; }

@@ -32,10 +32,16 @@ export interface Prepared {
   digest: Hex;
 }
 
+/** An inbox key made in this browser (lib/inbox.ts): the employer's sealing keys when the wallet has none. */
+export interface InboxForJob { pin: { address: string; evm: string; x25519: string; kind: 'inbox' }; kemHash: Hex }
+
 export async function prepareJob(o: {
   employer: AccountReadiness; panel: AccountReadiness[]; doc: JobDoc; timing: Timing; maxShortlist: number; minApplicants: number;
+  inbox?: InboxForJob;
 }): Promise<Prepared> {
-  if (!o.employer.ready || !o.employer.kem.kemHash || !o.employer.card.sha256) throw new Error('The employer account is not ready.');
+  if (o.inbox) {
+    if (!o.employer.pq.ok) throw new Error('The employer wallet has no usable ML-DSA-87 key yet.');
+  } else if (!o.employer.ready || !o.employer.kem.kemHash || !o.employer.card.sha256) throw new Error('The employer account is not ready.');
   for (const p of o.panel) if (!p.ready || !p.kem.kemHash || !p.card.sha256) throw new Error(`Panel member ${p.qor} is not ready.`);
   if (o.panel.some((p) => p.evm.toLowerCase() === o.employer.evm.toLowerCase())) throw new Error('The employer cannot sit on the panel.');
   if (new Set(o.panel.map((p) => p.evm.toLowerCase())).size !== o.panel.length) throw new Error('A panel member is listed twice.');
@@ -45,7 +51,7 @@ export async function prepareJob(o: {
     track: 'Encrypted Apps', project: 'coldread', sealMode: 'hybrid', consentVersion: '1',
     postedWith: 'QoreX',
     cards: o.panel.map((p) => ({ address: p.qor, evm: p.evm, sha256: p.card.sha256 })),
-    employerCard: { address: o.employer.qor, evm: o.employer.evm, sha256: o.employer.card.sha256 },
+    employerCard: o.inbox ? o.inbox.pin : { address: o.employer.qor, evm: o.employer.evm, sha256: o.employer.card.sha256 },
   };
   const bytes = new TextEncoder().encode(JSON.stringify(metaJson));
   if (bytes.length > 8192) throw new Error(`The job text is ${bytes.length} bytes; the contract allows 8,192. Shorten the description.`);
@@ -59,7 +65,7 @@ export async function prepareJob(o: {
     employer: o.employer.evm,
     panel: o.panel.map((p) => p.evm),
     panelKemHash: o.panel.map((p) => p.kem.kemHash as Hex),
-    employerKemHash: o.employer.kem.kemHash,
+    employerKemHash: (o.inbox ? o.inbox.kemHash : o.employer.kem.kemHash) as Hex,
     threshold: Math.floor(o.panel.length / 2) + 1,
     maxShortlist: o.maxShortlist,
     minApplicants: o.minApplicants,

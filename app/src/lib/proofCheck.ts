@@ -164,7 +164,16 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
 
   // 5. KEM pins
   let kemBad = 0; let kemOk = 0;
-  const kpairs: [Address, Hex][] = [[job.employer, job.employerKemHash], ...panel.map((p, i) => [p, kemHash[i]] as [Address, Hex])];
+  // Inbox-key jobs (lib/inbox.ts) seal to the inbox address named in the meta; the meta is bound by metaHash.
+  let employerKemAddr: string = job.employer;
+  try {
+    const meta = ev.JobCreated?.[0]?.args?.meta as Hex | undefined;
+    if (meta && keccak256(meta).toLowerCase() === String(job.metaHash).toLowerCase()) {
+      const c = JSON.parse(new TextDecoder().decode(hexBytes(meta)))?.employerCard;
+      if (c?.kind === 'inbox' && typeof c.address === 'string') employerKemAddr = c.address;
+    }
+  } catch { /* not an inbox job */ }
+  const kpairs: [string, Hex][] = [[employerKemAddr, job.employerKemHash], ...panel.map((p, i) => [p, kemHash[i]] as [string, Hex])];
   for (const [addr, pin] of kpairs) {
     try { const k = await withRetry(() => fetchMlkemPublicKey({ rest: COSMOS_REST, address: addr })); if (sha256(k).toLowerCase() === pin.toLowerCase()) kemOk++; else kemBad++; } catch { kemBad++; }
   }
