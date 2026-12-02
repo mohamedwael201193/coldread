@@ -86,36 +86,8 @@ test.describe.serial('LAB chain', () => {
     await doApply(page);
   });
 
-  test('reviewer: two members commit, reveal, then sign the shortlist', async ({ page }) => {
-    await doApply(page);
-    await page.goto('/reviewer');
-    await expect(page.getByTestId('reviewer-key')).toBeVisible();
-
-    for (const member of [0, 1]) {
-      await page.locator('[data-testid="reviewer-key"] select').selectOption(String(member));
-      await page.getByRole('button', { name: 'Load demo reviewer key' }).click();
-      await expect(page.getByTestId('reviewer-apps')).toBeVisible();
-      await page.getByRole('button', { name: 'Decrypt skills envelopes' }).click();
-      await expect(page.getByText(Q1.slice(0, 40))).toBeVisible();
-      await expect(page.getByText('Identity ciphertext is never fetched by this view.')).toBeHidden();
-      const inputs = page.locator('[data-testid="reviewer-apps"] input[type="number"]');
-      expect(await inputs.count()).toBe(3);
-      for (let i = 0; i < 3; i++) await inputs.nth(i).fill('8');
-      await page.getByRole('button', { name: 'Commit my scores (blind)' }).click();
-      await expect(page.getByText('Commit your scores (blind)')).toBeVisible();
-      await page.getByRole('button', { name: 'Sign and send' }).click();
-      await expect(page.getByText(new RegExp(`Scores committed \\(LAB, member ${member + 1}\\)`))).toBeVisible();
-      await page.locator('.cr-commitrow', { hasText: `Member ${member + 1}` }).getByRole('button', { name: 'Reveal' }).click();
-      await expect(page.getByText(`Member ${member + 1} revealed scores (LAB).`)).toBeVisible();
-    }
-
-    await page.getByRole('button', { name: 'Build and sign the shortlist' }).click();
-    await expect(page.getByText('Signatures collected: 2 of 3 (k = 2).')).toBeVisible();
-    const commitBtn = page.getByRole('button', { name: 'Commit shortlist on chain' });
-    await expect(commitBtn).toBeDisabled();
-    await expect(page.getByText('Disabled: the browser Reviewer is LAB only.')).toBeVisible();
-    await shot(page, 'reviewer-shortlist');
-  });
+  // The browser-only LAB reviewer was replaced by the QoreX panel desk and
+  // the demo panel (both covered in click-matrix.spec.ts, "reviewer desks").
 
   test('my applications: receipt listed, backup found, release gated, withdraw + shred', async ({ page }) => {
     const appId = await doApply(page);
