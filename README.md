@@ -1,10 +1,16 @@
 # Coldread
 
-![Coldread title card: Judge the work cold](app/public/og.png)
+![Coldread: judge the work, not the name. Job 19, a QoreX panel signed a 2-of-3 shortlist on chain, then one name opened](docs/media/cover.png)
 
 **Blind hiring on QoreChain.** A candidate's name exists only inside one ciphertext, and that ciphertext opens only after a post-quantum signed shortlist is committed on chain.
 
-`Track · Encrypted Apps` `QoreChain · Build Before Q-Day` `Diana testnet · chain id 9800` `MIT`
+[![Live demo](https://img.shields.io/badge/live%20demo-coldread--app--sepia.vercel.app-8A2418)](https://coldread-app-sepia.vercel.app)
+[![CI](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedwael201193/coldread/actions/workflows/ci.yml)
+[![Chain: Diana testnet 9800](https://img.shields.io/badge/chain-Diana%20testnet%209800-1E7A4C)](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet)
+[![Track: Encrypted Apps](https://img.shields.io/badge/track-Encrypted%20Apps-1B1815)](https://build.qorechain.io)
+[![QCAI: 78/100](https://img.shields.io/badge/QCAI-78%2F100%20MEDIUM-a16207)](https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0)
+[![Foundry: 219 tests](https://img.shields.io/badge/foundry-219%20tests%20pass-4b5563)](#contract-test-layers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 | What | Where |
 | --- | --- |
@@ -15,12 +21,31 @@
 | Who took part so far | Coldread-operated demo accounts, plus one outside employer test. On jobs 19 to 22 the employer and the three panel seats are accounts Coldread operates, and every application was made from Coldread-operated demo accounts or by a reviewer testing for it (the job #20 entry named "Independent Judge Test" is one of those). Job #23 was posted by an outside wallet driven by an independent judge ([post tx `0x8bb546ac…`](https://coldread-app-sepia.vercel.app/check/0x8bb546ac5294b2ae76415b21b139cb149cb505a3e61e786f52ba5ff8de453d14)); its applications close on 3 Dec 02:39 UTC and scores can only be committed after that, so no name has been opened on it yet and the inbox open path rests on unit tests. [`evidence/independence-<job>.json`](evidence/) states who held each role, per job. Job #22 checks the in-browser employer inbox key from a Coldread-operated QoreX demo wallet acting as an outside employer; it is not a real opening, and its title is fixed on chain. |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
-| Cover image, 16:9 | [`app/public/cover.png`](app/public/cover.png), 1920 by 1080 · share card `app/public/og.png`, 1200 by 630 |
+| Cover image, 16:9 | [`docs/media/cover.png`](docs/media/cover.png), 1920 by 1080 · share card `app/public/og.png`, 1200 by 630 |
 | Demo film | <!-- FILM --> |
 
 Every `0x` link goes to the app's own check page, which reads that transaction straight from the chain RPC (chain 9800). QoreChain's Dashboard explorer also renders them at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is switched to Testnet.
 
 The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back on every health call and reports `codeMatch: true`.
+
+## Contents
+
+1. [Verify in 2 minutes](#verify-in-2-minutes)
+2. [A full round from QoreX wallets: job #19](#a-full-round-from-qorex-wallets-job-19)
+3. [Use it with QoreX](#use-it-with-qorex)
+4. [The problem](#the-problem)
+5. [What it does](#what-it-does)
+6. [How a job runs](#how-a-job-runs)
+7. [Where the name lives](#where-the-name-lives)
+8. [Threat model and failure cases](#threat-model-and-failure-cases)
+9. [Built on QoreChain](#built-on-qorechain)
+10. [What the contract guarantees](#what-the-contract-guarantees)
+11. [Evidence](#evidence)
+12. [What we used](#what-we-used)
+13. [Run it](#run-it)
+14. [Repository map](#repository-map)
+15. [Credits](#credits)
+16. [Licence](#licence)
 
 ## Verify in 2 minutes
 
@@ -486,7 +511,7 @@ KEM registration lives in this kit, `tools/qorex-kit.mjs`, and one app module, `
 
 ## Credits
 
-Coldread is built on the QoreChain post-quantum stack: the `pqcVerify` and `pqcKeyStatus` precompiles, the PQ key registry with proof of possession, the hybrid EVM window, and the SDK packages `@qorechain/pqc`, `@qorechain/qoreseal` and `@qorechain/sdk`. The precompile behaviour was checked against the QoreChain precompile documentation and against the live chain, not against assumptions.
+Coldread is built on the QoreChain post-quantum stack: the `pqcVerify` and `pqcKeyStatus` precompiles, the PQ key registry with proof of possession, the hybrid EVM window, and the SDK packages `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoreseal`, `@qorechain/qoresign` and `@qorechain/evm`. The precompile behaviour was checked against the QoreChain precompile documentation and against the live chain, not against assumptions.
 
 Standards: ML-DSA-87 as specified in [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), ML-KEM as specified in [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), HKDF in RFC 5869, AES-GCM in NIST SP 800-38D, BIP-39 for recovery phrases.
 
