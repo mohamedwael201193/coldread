@@ -399,7 +399,7 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 | Invariants | I1 to I13, 64 runs at depth 30 by default and 256 runs at depth 50 under the `ci` profile | The properties listed above, after every handler call |
 | Real crypto | 15 lifecycle tests and 2 fuzz tests, real ML-DSA-87 through FFI | Genuine keys and signatures, including 12 contract-level rejection cases |
 | Live precompiles | 5 of 5 on Diana | Real `eth_call` against `0x…0a01` and `0x…0a02` |
-| Mutation testing | 26 of 26 mutants killed, plus an accept-all mutant | Every deliberate defect is caught by a named test |
+| Mutation testing | 28 of 28 mutants killed (two break the rotation key pin), plus an accept-all mutant | Every deliberate defect is caught by a named test |
 
 The mutation run is recorded in `contracts/mutations-results.json`. The accept-all mutant makes verification return true unconditionally, and 12 contract-level real-crypto tests fail against it, which is the point: the tests fail when the cryptography stops being real.
 
