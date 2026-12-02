@@ -1,9 +1,13 @@
 // reverify: key-less, read-only reproduction of everything from chain logs.
 // Usage: node tools/reverify.mjs [--job <id>] [--offline evidence/ledger.json] [--quick]
+// Network mode first catches the committed ledger up to the chain head from
+// event logs (tools/indexer.mjs into a temp dir); --offline uses the file as is.
 // One line per check `PASS|FAIL|SKIP id description`; ends `N passed, M failed, K skipped`;
 // exit 1 on any failure. --offline runs checks 3, 4, 6, 8, 11 from the
 // committed ledger (CI without network); network mode adds 1, 2, 5, 7, 9, 10, 12.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -30,6 +34,28 @@ function parseArgs() {
     else if (process.argv[i] === "--quick") args.quick = true;
   }
   return args;
+}
+
+// The KEM registry read, as a plain REST call (same endpoint and parsing as
+// @qorechain/sdk fetchKemKey). Importing the SDK here failed on Node 20 with
+// ERR_REQUIRE_CYCLE_MODULE; this path has no such dependency.
+async function fetchKemKey(address) {
+  const res = await fetch(`${REST_URL.replace(/\/+$/, "")}/qorechain/pqc/v1/kem/${encodeURIComponent(address)}`);
+  if (!res.ok) throw new Error(`KEM key query failed: HTTP ${res.status}`);
+  const body = await res.json();
+  if (!body?.found || typeof body?.key?.public_key !== "string") return null;
+  return Buffer.from(body.key.public_key, "base64");
+}
+
+// Network mode: bring the committed ledger up to the chain head first, by
+// running tools/indexer.mjs (event logs from the ledger's lastBlock onward)
+// into a temporary copy. The committed file is never modified.
+function catchUpLedger(committedPath) {
+  const dir = mkdtempSync(join(tmpdir(), "coldread-ledger-"));
+  if (existsSync(committedPath)) copyFileSync(committedPath, join(dir, "ledger.json"));
+  const r = spawnSync(process.execPath, [join(here, "indexer.mjs"), "--out", dir], { stdio: ["ignore", "ignore", "pipe"], env: process.env });
+  if (r.status !== 0) throw new Error(`indexer failed: ${String(r.stderr).slice(0, 300)}`);
+  return join(dir, "ledger.json");
 }
 
 function loadLedger(path) {
@@ -177,7 +203,12 @@ function checkNeverRevealed(ledger, jobId) {
 async function main() {
   const args = parseArgs();
   const offline = args.offline !== null;
-  const ledgerPath = args.offline ?? join(repo, "evidence", "ledger.json");
+  let ledgerPath = args.offline ?? join(repo, "evidence", "ledger.json");
+  if (!offline) {
+    const before = loadLedger(ledgerPath).lastBlock;
+    ledgerPath = catchUpLedger(ledgerPath);
+    console.log(`INFO ledger: committed snapshot to block ${before}, caught up from chain logs to block ${loadLedger(ledgerPath).lastBlock}`);
+  }
   const ledger = loadLedger(ledgerPath);
   const c = offline ? null : client();
 
@@ -201,7 +232,7 @@ async function main() {
         let expected = null;
         if (existsSync(deployPath)) {
           const dep = JSON.parse(readFileSync(deployPath, "utf8"));
-          expected = dep.runtimeCodeKeccak ?? null;
+          expected = dep.contract?.runtimeCodeKeccak ?? dep.runtimeCodeKeccak ?? null;
         }
         const codeHash = code ? keccak256(code) : null;
         // The PQC precompile addresses 0x...0a01 / 0x...0a02 appear in the
@@ -248,7 +279,7 @@ async function main() {
 
   // 3. Event replay
   const replay = checkReplay(ledger, args.job);
-  check("3", replay.fails ? "FAIL" : replay.jobs ? "PASS" : "SKIP", `event replay: ${replay.jobs} job(s), ${replay.fails} invariant violation(s)${replay.notes.length ? ` — ${replay.notes[0]}` : ""}`);
+  check("3", replay.fails ? "FAIL" : replay.jobs ? "PASS" : "SKIP", `event replay: ${replay.jobs} job(s), ${jobsOf(ledger, args.job).reduce((n, j) => n + (j.applications ?? []).length, 0)} application(s), ${replay.fails} invariant violation(s)${replay.notes.length ? ` — ${replay.notes[0]}` : ""}`);
 
   // 4. Ciphertext integrity
   const ct = checkCiphertexts(ledger, args.job);
@@ -301,13 +332,12 @@ async function main() {
       for (let i = 0; i < addrs.length; i++) {
         if (labPins.has(String(pins[i]).toLowerCase())) { labels++; continue; }
         try {
-          const { fetchKemKey } = await import("@qorechain/sdk");
-          const kem = await fetchKemKey({ rest: REST_URL, address: addrs[i] });
-          if (!kem.found || !kem.key) { fails++; continue; }
+          const kem = await fetchKemKey(addrs[i]);
+          if (!kem) { fails++; continue; }
           // The pin is sha256 over the registered ML-KEM key BYTES (1,568 B on
           // Diana). This used keccak256, so every pin looked rotated; measured
           // 2026-11-30 on job 4: sha256 matches the on-chain pin 4/4.
-          const hash = "0x" + createHash("sha256").update(Buffer.from(kem.key.publicKey)).digest("hex");
+          const hash = "0x" + createHash("sha256").update(kem).digest("hex");
           checked++;
           if (hash.toLowerCase() !== pins[i].toLowerCase()) {
             // The pin was committed at job creation and the registry key now
@@ -356,7 +386,7 @@ async function main() {
     try {
       const ind = JSON.parse(readFileSync(indPath, "utf8"));
       const ok = ind && typeof ind === "object" && Array.isArray(ind.roles);
-      check("9", ok ? "PASS" : "FAIL", `independence: file present, ${ok ? `${ind.roles.length} role(s)` : "bad schema"}`);
+      check("9", ok ? "PASS" : "FAIL", `independence: file present, ${ok ? `${ind.roles.length} role(s)${String(ind.summary ?? "").startsWith("Not independent") ? ", and it states every role is held by the team" : ""}` : "bad schema"}`);
     } catch {
       check("9", "FAIL", "independence: file unparsable");
     }
