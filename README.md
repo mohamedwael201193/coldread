@@ -444,6 +444,8 @@ QoreChain lets an account replace its ML-DSA-87 key with `MsgRotatePQCKey`, sign
 
 Member 1's score slot is still empty after both attempts; member 2's commit is on chain. Job 26 takes no applications and its KEM pins are placeholders (nothing is ever sealed to them); `tools/reverify.mjs` says so for job 26 and fails if it ever gets an application, and it checks that member 1's pin is still key A while the registry holds key B. Script: [`tools/rotation-pin.mjs`](tools/rotation-pin.mjs) (predicts every EVM step with `eth_call` before sending it). Record: [`evidence/rotation-pin.json`](evidence/rotation-pin.json).
 
+A closed seat does not stall a job while the other members still reach the threshold: the contract requires `k > n/2`, so in a panel of 3 the two remaining members commit, reveal once the commit window ends, and sign the shortlist (`testJobCompletesWithoutTheRotatedSeat` in [`contracts/test/Coldread.rotation.t.sol`](contracts/test/Coldread.rotation.t.sol)). If too many seats are closed, the job expires at `reviewDeadline` and no name is released ([`contracts/KNOWN_ISSUES.md`](contracts/KNOWN_ISSUES.md)).
+
 The same behaviour is pinned in `contracts/test/Coldread.rotation.t.sol` against the mock precompiles: the retired key and the rotated-in key are both refused with `BadSignature(member)`, the other seats keep working, rotating back to the pinned key restores the seat, and a fuzz test (1,000 runs) puts a random key in the registry and checks the seat stays closed.
 
 ### Function and error coverage
