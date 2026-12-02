@@ -1,219 +1,245 @@
 1
-00:00:00,300 --> 00:00:02,690
-Coldread is blind hiring on QoreChain.
+00:00:00,300 --> 00:00:03,522
+Same work, different name, and only one
+gets the call.
 
 2
-00:00:02,690 --> 00:00:04,326
-The panel judges the work.
+00:00:03,522 --> 00:00:06,088
+Coldread lets a panel judge the work
+first.
 
 3
-00:00:04,326 --> 00:00:08,855
+00:00:06,088 --> 00:00:10,385
 The name stays sealed until a post-quantum
 signed shortlist is on chain.
 
 4
-00:00:09,600 --> 00:00:13,469
-Answers are sealed to the panel with
-ML-KEM-1024.
+00:00:11,133 --> 00:00:15,002
+Answers are sealed to the panel with ML-
+KEM-1024.
 
 5
-00:00:13,469 --> 00:00:17,338
-The name is locked under the applicant's own
-key.
+00:00:15,002 --> 00:00:18,871
+The name is locked under the applicant's
+own key.
 
 6
-00:00:17,338 --> 00:00:21,206
-The panel scores blind, and signs with
-ML-DSA-87.
+00:00:18,871 --> 00:00:22,740
+The panel scores blind, and signs with ML-
+DSA-87.
 
 7
-00:00:21,967 --> 00:00:22,650
+00:00:23,500 --> 00:00:24,190
 Why blind?
 
 8
-00:00:22,650 --> 00:00:28,733
+00:00:24,190 --> 00:00:27,021
 In a field study with fictitious résumés,
+
+9
+00:00:27,021 --> 00:00:30,266
 white names received 50 percent more
 callbacks.
 
-9
-00:00:29,467 --> 00:00:30,477
+10
+00:00:31,000 --> 00:00:32,011
 Why post-quantum?
 
-10
-00:00:30,477 --> 00:00:34,460
-Sealed data on a public chain can be stored
-today and opened later.
-
 11
-00:00:34,460 --> 00:00:39,632
+00:00:32,011 --> 00:00:35,994
+Sealed data on a public chain can be
+stored today and opened later.
+
+12
+00:00:35,994 --> 00:00:41,166
 So the contract checks every signature
 through QoreChain's own post-quantum
 precompile.
 
-12
-00:00:40,367 --> 00:00:43,250
+13
+00:00:41,900 --> 00:00:44,783
 The chain sees hashes and a throwaway
 address.
 
-13
-00:00:43,250 --> 00:00:45,757
+14
+00:00:44,783 --> 00:00:47,290
 The panel scores the work, not the name.
 
-14
-00:00:45,757 --> 00:00:49,016
-Let's run one full round, live on the Diana
-testnet.
-
 15
-00:00:49,767 --> 00:00:54,876
-The employer connects QoreX, and the desk
-reads every panel member's keys from the
-chain.
+00:00:47,290 --> 00:00:50,549
+Let's run one full round, live on the
+Diana testnet.
 
 16
-00:00:54,876 --> 00:00:59,410
-Here the employer and the three panel seats
-are Coldread-operated demo wallets.
+00:00:51,300 --> 00:00:53,584
+The employer connects QoreX.
 
 17
-00:01:00,167 --> 00:01:06,283
-Fill in the example job, pick a short round,
-and review exactly what gets signed.
+00:00:53,584 --> 00:00:57,743
+Every seat here is a Coldread-operated
+test wallet.
 
 18
-00:01:06,283 --> 00:01:10,285
-One ML-DSA-87 signature in QoreX, and job 25
-is live.
+00:00:57,743 --> 00:01:04,023
+The desk reads each key from the chain:
+every ML-KEM-1024 key is 1,568 bytes.
 
 19
-00:01:11,033 --> 00:01:12,737
-An applicant needs no wallet.
+00:01:04,767 --> 00:01:10,883
+Fill in the example job, pick a short
+round, and review exactly what gets
+signed.
 
 20
-00:01:12,737 --> 00:01:14,558
-The page makes a throwaway key.
+00:01:10,883 --> 00:01:14,885
+One ML-DSA-87 signature in QoreX, and job
+25 is live.
 
 21
-00:01:14,558 --> 00:01:17,730
-The recovery words are blurred, because they
-are real.
+00:01:15,633 --> 00:01:17,293
+An applicant needs no wallet.
 
 22
-00:01:18,467 --> 00:01:20,782
-Lina writes how she would cut the film.
+00:01:17,293 --> 00:01:19,067
+The page makes a throwaway key.
 
 23
-00:01:20,782 --> 00:01:23,573
+00:01:19,067 --> 00:01:22,615
+The recovery words are real, so they are
+blurred in this film.
+
+24
+00:01:23,367 --> 00:01:25,682
+Lina writes how she would cut the film.
+
+25
+00:01:25,682 --> 00:01:28,473
 Her answers are sealed to the three panel
 keys.
 
-24
-00:01:23,573 --> 00:01:25,769
+26
+00:01:28,473 --> 00:01:30,669
 Her name is locked under her own key.
 
-25
-00:01:26,533 --> 00:01:28,750
+27
+00:01:31,433 --> 00:01:33,650
 Reviewed, signed, sent and mined.
 
-26
-00:01:28,750 --> 00:01:31,302
+28
+00:01:33,650 --> 00:01:36,202
 A second applicant applied off camera.
 
-27
-00:01:32,067 --> 00:01:37,038
-A panel member opens the sealed answers with
-a seal-key file, and scores the work.
+29
+00:01:36,967 --> 00:01:41,938
+A panel member opens the sealed answers
+with a seal-key file, and scores the work.
 
-28
-00:01:37,038 --> 00:01:38,979
+30
+00:01:41,938 --> 00:01:43,879
 No name anywhere on this screen.
 
-29
-00:01:39,733 --> 00:01:42,662
+31
+00:01:44,633 --> 00:01:47,562
 The scores go on chain as a commitment,
 signed in QoreX.
 
-30
-00:01:43,400 --> 00:01:47,349
+32
+00:01:48,300 --> 00:01:52,249
 Once all three have committed, each reveal
 must match its commitment.
 
-31
-00:01:47,349 --> 00:01:49,409
+33
+00:01:52,249 --> 00:01:54,309
 Then the members sign the shortlist.
 
-32
-00:01:50,167 --> 00:01:53,526
-With two of three signatures, the shortlist
-goes on chain.
-
-33
-00:01:54,267 --> 00:01:59,307
-Only now can the shortlisted applicant
-release her key, signed with the same
-throwaway key.
-
 34
-00:01:59,307 --> 00:02:01,745
-The other application stays sealed for good.
+00:01:55,067 --> 00:01:58,426
+With two of three signatures, the
+shortlist goes on chain.
 
 35
-00:02:02,500 --> 00:02:04,648
-The employer loads the inbox seal key.
+00:01:59,167 --> 00:02:02,236
+Only now can the shortlisted applicant
+release her key,
 
 36
-00:02:04,648 --> 00:02:10,300
-The page checks the released key against its
-commitment on chain, and the name opens in
-the browser.
+00:02:02,236 --> 00:02:04,189
+signed with the same throwaway key.
 
 37
-00:02:10,300 --> 00:02:10,979
-Lina Haddad.
+00:02:04,189 --> 00:02:06,645
+The other application stays sealed for
+good.
 
 38
-00:02:11,733 --> 00:02:15,548
+00:02:07,400 --> 00:02:09,562
+The employer loads the inbox seal key.
+
+39
+00:02:09,562 --> 00:02:13,261
+The page checks the released key against
+its commitment on chain,
+
+40
+00:02:13,261 --> 00:02:15,196
+and the name opens in the browser.
+
+41
+00:02:15,196 --> 00:02:15,879
+Lina Haddad.
+
+42
+00:02:16,633 --> 00:02:20,448
 QoreX signs an acknowledgment, on chain,
 that the key opens.
 
-39
-00:02:16,300 --> 00:02:19,838
+43
+00:02:21,200 --> 00:02:24,738
 Every step is on the proof page, read from
 the contract.
 
-40
-00:02:19,838 --> 00:02:21,860
+44
+00:02:24,738 --> 00:02:26,760
 Check job 25, right in this tab.
 
-41
-00:02:22,600 --> 00:02:26,256
-9 of 9 checks pass. 10 of 10 signatures
-verify.
+45
+00:02:27,500 --> 00:02:29,010
+9 of 9 checks pass.
 
-42
-00:02:27,000 --> 00:02:29,517
-Change one digit, and the signature refuses.
+46
+00:02:29,010 --> 00:02:31,156
+10 of 10 signatures verify.
 
-43
-00:02:30,267 --> 00:02:32,829
-Here is the release on QoreChain's explorer.
+47
+00:02:31,900 --> 00:02:34,417
+Change one digit, and the signature
+refuses.
 
-44
-00:02:32,829 --> 00:02:36,438
+48
+00:02:35,167 --> 00:02:37,729
+Here is the release on QoreChain's
+explorer.
+
+49
+00:02:37,729 --> 00:02:41,338
 Success, inside a window opened with a
 post-quantum signature.
 
-45
-00:02:37,200 --> 00:02:41,203
+50
+00:02:42,100 --> 00:02:46,103
 And the attack lab replays every recorded
 attack against the live contract.
 
-46
-00:02:41,967 --> 00:02:45,230
+51
+00:02:46,867 --> 00:02:50,130
 21 of 21 are stopped by the check each one
 was aimed at.
 
-47
-00:02:46,167 --> 00:02:48,262
-Coldread. Judge the work cold.
+52
+00:02:51,067 --> 00:02:51,717
+Coldread.
+
+53
+00:02:51,717 --> 00:02:53,162
+Judge the work cold.
+
