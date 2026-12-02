@@ -1,6 +1,6 @@
 // independence: on-chain signals for employer + panel independence.
 // Usage: node tools/independence.mjs --job <id> [--check-volunteer <qor1>]
-// Writes evidence/independence.json. Each signal is tagged ON_CHAIN or
+// Writes evidence/independence-<job>.json (one file per job). Each signal is tagged ON_CHAIN or
 // DECLARED. Output includes the plain sentence:
 // "These are signals, not proof that each seat is a distinct human."
 // A role funded by a team address (ops/team-accounts.json) is flagged
@@ -134,11 +134,15 @@ async function main() {
   out.sentence = "These are signals, not proof that each seat is a distinct human.";
   const apps = job.applications ?? [];
   out.applicants = { count: apps.length, operatedBy: "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)" };
-  const allTeam = out.roles.every((r) => r.signals.find((x) => x.name === "operatedByTeam").value);
-  out.summary = allTeam
-    ? "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys in this demo."
-    : "At least one role is not a listed team account; see each role's signals.";
-  writeFileSync(join(repo, "evidence", "independence.json"), JSON.stringify(out, null, 2) + "\n");
+  const teamRoles = out.roles.filter((r) => r.signals.find((x) => x.name === "operatedByTeam").value).map((r) => r.role);
+  const otherRoles = out.roles.filter((r) => !teamRoles.includes(r.role)).map((r) => r.role);
+  out.teamRoles = teamRoles;
+  out.nonTeamRoles = otherRoles;
+  out.summary = otherRoles.length === 0
+    ? "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys on this job."
+    : `Mixed: ${teamRoles.length ? `${teamRoles.join(", ")} ${teamRoles.length === 1 ? "is a" : "are"} listed Coldread account${teamRoles.length === 1 ? "" : "s"}` : "no role is a listed Coldread account"}; ${otherRoles.join(", ")} ${otherRoles.length === 1 ? "is not a listed team account" : "are not listed team accounts"}. See each role's funding signals: a wallet the team funded is not independent funding.`;
+  const outFile = join(repo, "evidence", `independence-${args.job}.json`);
+  writeFileSync(outFile, JSON.stringify(out, null, 2) + "\n");
   log("independence", { job: args.job, roles: out.roles.length, sharedFunders: out.sharedFunders.length });
   for (const role of out.roles) {
     console.log(`${role.role} ${role.address}: operatedBy=${role.operatedBy} independentFunding=${role.independentFunding} kemBeforeJob=${role.kemBeforeJob}`);
