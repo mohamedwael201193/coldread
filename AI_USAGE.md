@@ -17,7 +17,7 @@ the accounts and keys, and decides what is submitted.
 
 ## What the agent also did
 
-- Ran the live tests on the Diana testnet: it drove a browser with QoreX holding the team's own test wallets (employer and three panel members) and created the test applicants for jobs 19 to 21. Those are team test identities, labelled as such in the README, and their recovery phrases are kept in local files outside this repository.
+- Ran the live tests on the Diana testnet: it drove a browser with QoreX holding Coldread-operated test wallets (employer and three panel members) and created the test applicants for jobs 19 to 21. Those are team test identities, labelled as such in the README, and their recovery phrases are kept in local files outside this repository.
 - Measured the byte sizes, gas figures and transaction hashes quoted in the README by reading them back from the chain.
 - Did not post, submit or message anything on the owner's behalf.
 
