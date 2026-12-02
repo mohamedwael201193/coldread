@@ -532,7 +532,7 @@ The same behaviour is pinned in `contracts/test/Coldread.rotation.t.sol` against
 checked 90 items, 0 gap(s)
 ```
 
-That run is from the current tree: 34 functions and 51 custom errors in `Coldread.sol`, 7 functions and 6 errors in `PqcLib.sol`.
+That run is from the current tree: 34 functions (27 public or external) and 51 custom errors in `Coldread.sol`, 7 functions (6 checked) and 6 errors in `PqcLib.sol`: 27 + 51 + 6 + 6 = 90, re-run on 2 Dec 2026.
 
 ### App and API
 
