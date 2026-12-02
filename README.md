@@ -475,6 +475,8 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 | Live precompiles | 5 of 5 on Diana | Real `eth_call` against `0x…0a01` and `0x…0a02` |
 | Mutation testing | 28 of 28 mutants killed (two break the rotation key pin), plus an accept-all mutant | Every deliberate defect is caught by a named test |
 
+Re-run for this README on 2 Dec 2026: `forge test` in `contracts/` gave 227 passed, 0 failed across 17 suites. Evidence files: mutation [`contracts/mutations-results.json`](contracts/mutations-results.json) (28 of 28 killed, plus the accept-all mutant), hostile replays [`evidence/campaign/2026-12-02.json`](evidence/campaign/2026-12-02.json).
+
 The mutation run is recorded in `contracts/mutations-results.json`. The accept-all mutant makes verification return true unconditionally, and 12 contract-level real-crypto tests fail against it, which is the point: the tests fail when the cryptography stops being real.
 
 ### Live precompile conformance
