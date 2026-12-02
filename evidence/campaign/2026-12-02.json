@@ -1,0 +1,958 @@
+{
+ "what": "Hostile-call campaign against the live Coldread contract: accepted ML-DSA-87-signed calls replayed with one hostile change each, as free eth_calls at the block before the original landed.",
+ "contract": "0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133",
+ "chainId": 9800,
+ "rpc": "https://evm-testnet.qore.host",
+ "headAtStart": 11150735,
+ "ranAt": "2026-12-02T14:12:14.216Z",
+ "rngSeed": 20261202,
+ "seeds": [
+  {
+   "hash": "0x0fd5add825e253e53431d56dacb9c5c92b60a980999df1a97ea07c4a472cb8f1",
+   "fn": "ackRelease",
+   "block": 11101378,
+   "signatures": 1
+  },
+  {
+   "hash": "0xaf35a3426ff41695f1c4fbd09fd78d0c20dd984feb2455fa70c20765f5c81502",
+   "fn": "ackRelease",
+   "block": 11101379,
+   "signatures": 1
+  },
+  {
+   "hash": "0xe49355fb2a5514ecd0785c0f98399262098710d99645e4ba6ab0476e7f4588e0",
+   "fn": "submitApplication",
+   "block": 11101057,
+   "signatures": 1
+  },
+  {
+   "hash": "0x362078d8ee848c3c96536dbadb69e5b9538fe6139ad128a17a73f4146bba3a24",
+   "fn": "release",
+   "block": 11101377,
+   "signatures": 1
+  },
+  {
+   "hash": "0xf9c1aed807a2fa1095339d0e8750effe66da28f8cdd2209da16572d5df1ca194",
+   "fn": "submitApplication",
+   "block": 10999947,
+   "signatures": 1
+  },
+  {
+   "hash": "0x94247b1aec8dc23b36fb564ce5bcd0ae3bff8e4b91dc22f177b2b746c403bb74",
+   "fn": "submitApplication",
+   "block": 11000877,
+   "signatures": 1
+  },
+  {
+   "hash": "0xb35020dddb336484c8ac893857679599867079d87ecd285c9f3a2e071680a456",
+   "fn": "submitApplication",
+   "block": 11004679,
+   "signatures": 1
+  },
+  {
+   "hash": "0x0f0b19d925d6b2250eefbcf6d0f089119c89c0c998dd0db778d013de6f3eccba",
+   "fn": "submitApplication",
+   "block": 11012200,
+   "signatures": 1
+  },
+  {
+   "hash": "0x3218f8cf292a81e09ec231a492efaa8d479dcd8b18d907c55dcc754c76e5c4f1",
+   "fn": "commitScores",
+   "block": 11014717,
+   "signatures": 1
+  },
+  {
+   "hash": "0xcf92069619b9440845e1621afc25c61c8c564b673b1c57840188d70f0bb27d8f",
+   "fn": "submitApplication",
+   "block": 11012216,
+   "signatures": 1
+  },
+  {
+   "hash": "0x9fd885df0f0ba0f526fd25faed88f77b45706030b907e842e6794ff5aa5cfa0d",
+   "fn": "submitApplication",
+   "block": 11012354,
+   "signatures": 1
+  },
+  {
+   "hash": "0xfd6aae558988f605a480b83fff6dffdcbe5c17093dca178a5c76d002953e384c",
+   "fn": "commitScores",
+   "block": 11014723,
+   "signatures": 1
+  },
+  {
+   "hash": "0x31417975d75b7f91c680f09c5cc159b9478710085230b47f8308e6ceff01f1bd",
+   "fn": "commitScores",
+   "block": 11014719,
+   "signatures": 1
+  },
+  {
+   "hash": "0x0a6435c7cd006d49644a8800c1b92df562ca10bb148eb99ad9607ebb96516e0f",
+   "fn": "commitShortlist",
+   "block": 11014742,
+   "signatures": 2
+  },
+  {
+   "hash": "0x6c74bdf042d88f1dcf80388c504bfc7cc7eea4cae7b2d51e453aca0bb31d9a47",
+   "fn": "ackRelease",
+   "block": 11014762,
+   "signatures": 1
+  },
+  {
+   "hash": "0x46049bc23fa7122f6f5028420cee3f7135dd8c99dc3ef237d81fb199f983b9ce",
+   "fn": "ackRelease",
+   "block": 11014763,
+   "signatures": 1
+  },
+  {
+   "hash": "0x02d2a6a538c60ee0e66399274a759ab3927b15c030cabdb39c3f758665ac71ab",
+   "fn": "release",
+   "block": 11014752,
+   "signatures": 1
+  },
+  {
+   "hash": "0xe010dcd124e7173e04c3c28404771cf881e859c858e54252f111187c0aa6b1fd",
+   "fn": "submitApplication",
+   "block": 11088198,
+   "signatures": 1
+  },
+  {
+   "hash": "0xba069e50ec850d0a6101d33c4d435ce7c77263902d20f978f7fe5f7448b390be",
+   "fn": "commitScores",
+   "block": 11088426,
+   "signatures": 1
+  },
+  {
+   "hash": "0x55852b0b844a675976c39cb2f44a2e96deea4e5ee3c03b549a118fb430a6c708",
+   "fn": "submitApplication",
+   "block": 11088211,
+   "signatures": 1
+  },
+  {
+   "hash": "0x693bd5b5d60b9d1d8d365eb4c34be81405288e7740fc035ba01fb3cb222cf5b5",
+   "fn": "commitScores",
+   "block": 11088445,
+   "signatures": 1
+  },
+  {
+   "hash": "0x83b8fda9abbf80469bc7e1dbb6a935eec8837b38eefc7aec76c593c1cd665a2e",
+   "fn": "commitScores",
+   "block": 11088450,
+   "signatures": 1
+  },
+  {
+   "hash": "0xb18657987344e60b37c506cfceb49b95e6e73d567f87d3a9e3a574187318a9e1",
+   "fn": "ackRelease",
+   "block": 11088498,
+   "signatures": 1
+  },
+  {
+   "hash": "0x8e430402786a40248878386e16300d8ac684604dc9480d144e5e30a4e6ea354b",
+   "fn": "release",
+   "block": 11088481,
+   "signatures": 1
+  },
+  {
+   "hash": "0xd319f2cd1aafe84c109bc6b14527c99c4f6a08348490ca83e41b68d9c938a349",
+   "fn": "commitShortlist",
+   "block": 11088473,
+   "signatures": 2
+  },
+  {
+   "hash": "0xe8f0a686a988da3afbb4ad698c7ec524fd85267f87d2095757e8208a1c49a2d0",
+   "fn": "ackRelease",
+   "block": 11088500,
+   "signatures": 1
+  },
+  {
+   "hash": "0x6f810ba8cb7e99051a029bdd19fca3ee997e97a0787be51cc9498fce9e671643",
+   "fn": "submitApplication",
+   "block": 11089207,
+   "signatures": 1
+  },
+  {
+   "hash": "0xe5c5404830ca61744a4ebdedbda24309747da8448964176cb3fb8decc5b5ac14",
+   "fn": "submitApplication",
+   "block": 11089217,
+   "signatures": 1
+  },
+  {
+   "hash": "0xe1add243f3edb1db92b2f79814ab1c019ea0535d75cee2304b4dc45e3a5b77db",
+   "fn": "commitScores",
+   "block": 11090840,
+   "signatures": 1
+  },
+  {
+   "hash": "0xf824674dd0338c2f3bbd2e3221ba3a9152f0549fa7f759bb5286ee800be1cf02",
+   "fn": "commitScores",
+   "block": 11090853,
+   "signatures": 1
+  },
+  {
+   "hash": "0x61e30a958b6f55d18722cbdd0d3dc5dfc5aeda4f35015668774219824c557b5a",
+   "fn": "commitScores",
+   "block": 11090846,
+   "signatures": 1
+  },
+  {
+   "hash": "0xec93a4d37f7e6cf42733ae2294b9e3dc0a85b65c80b80a46f38526a907b847a3",
+   "fn": "submitApplication",
+   "block": 11089313,
+   "signatures": 1
+  },
+  {
+   "hash": "0xd492fb8dcff980e081987414f91aa526bc36c9171a68613ff6c4d702ccaff7f4",
+   "fn": "submitApplication",
+   "block": 11089324,
+   "signatures": 1
+  },
+  {
+   "hash": "0x7244aa7492197e5d37f2841cff8cb6c3a87dcee7670a0bbf9ae269e3968d8bbe",
+   "fn": "commitScores",
+   "block": 11089500,
+   "signatures": 1
+  },
+  {
+   "hash": "0x4dbe2a2c718338e489cd7587b45469a7e9b9795a38090187b0cbeb1deedb5804",
+   "fn": "commitScores",
+   "block": 11089496,
+   "signatures": 1
+  },
+  {
+   "hash": "0x495906e18380dce8a348d84e4bae18bee382f633f30ad5ad432785928612d4e4",
+   "fn": "commitScores",
+   "block": 11089503,
+   "signatures": 1
+  },
+  {
+   "hash": "0x15620b6b0d53818018927b45826271e831b17ebee43b5009be5e0040929d3c23",
+   "fn": "ackRelease",
+   "block": 11089794,
+   "signatures": 1
+  },
+  {
+   "hash": "0x4c4345f5b320bbfce347357920aa681aec7a8c2ebad16f9e26c1086b780dceba",
+   "fn": "commitShortlist",
+   "block": 11089515,
+   "signatures": 2
+  },
+  {
+   "hash": "0x11301ab607ff48e162b0573c0e9f1ff058ad870bc4a629fd4ce0851adbd7cfc8",
+   "fn": "ackRelease",
+   "block": 11089864,
+   "signatures": 1
+  },
+  {
+   "hash": "0x2ebbe665a9c0ec2667e8c44a873787220212b49fd6bcbf10ff4e44b07eacc12e",
+   "fn": "release",
+   "block": 11089734,
+   "signatures": 1
+  },
+  {
+   "hash": "0x8fde427fe70e9f286f1f4faaa9a72a73fb0f0673aefe111f04a283106792422b",
+   "fn": "ackRelease",
+   "block": 11089798,
+   "signatures": 1
+  },
+  {
+   "hash": "0x5a1cf62d76086a7528c46cc06a0d1631ec28d84465285383454ef65678c64821",
+   "fn": "submitApplication",
+   "block": 11090000,
+   "signatures": 1
+  },
+  {
+   "hash": "0x89ae8d9eded5cb695eb40349fd39113813a2183219ed4d8bc17e59c136ace91b",
+   "fn": "commitScores",
+   "block": 11090167,
+   "signatures": 1
+  },
+  {
+   "hash": "0x1f2c1d7a3c09310ebb958c9faa4edbab94b4656e98163b85b900af5e1e529bcb",
+   "fn": "commitScores",
+   "block": 11090172,
+   "signatures": 1
+  },
+  {
+   "hash": "0x7eea6cca7459a848f913ee328359f3b3db207437719f4fb2f26cf3fcde172afc",
+   "fn": "submitApplication",
+   "block": 11090015,
+   "signatures": 1
+  },
+  {
+   "hash": "0x463503e78167adc9998d7ecf20da214ea2b5ce2e8cfa7a16c81363496a386dea",
+   "fn": "submitApplication",
+   "block": 11093039,
+   "signatures": 1
+  },
+  {
+   "hash": "0x954740ccbad893af7dcc8dce8d09a7cccb2387ce7260b216105af4436b70ace3",
+   "fn": "commitScores",
+   "block": 11090177,
+   "signatures": 1
+  },
+  {
+   "hash": "0x9cd7c420abeffb395b06caead8e9034d3db748fb1911af4171109642eb6dad22",
+   "fn": "commitScores",
+   "block": 11095015,
+   "signatures": 1
+  },
+  {
+   "hash": "0x767bb130391ed53d7c33a09a777f576ffe778cc5bb3449e2451e92a08398cb7d",
+   "fn": "commitScores",
+   "block": 11095039,
+   "signatures": 1
+  },
+  {
+   "hash": "0x1dbb17fc34fdb6cf86297b665cbeb72b84d224828f9bd5401b4de81e78222162",
+   "fn": "submitApplication",
+   "block": 11093051,
+   "signatures": 1
+  },
+  {
+   "hash": "0x9dc56795e30a08520f9358c5f0187fbf03855ba1d4a9ceb6da5e5a0cda37a24b",
+   "fn": "commitScores",
+   "block": 11095061,
+   "signatures": 1
+  },
+  {
+   "hash": "0x65014cc00dc5ffa07255364da1d2c39e84031a4eb8cfb0884909c5aea9b7c898",
+   "fn": "submitApplication",
+   "block": 11093265,
+   "signatures": 1
+  },
+  {
+   "hash": "0x6dcf502eb0e2c668caa5f04002f5971767014df4b5af676b8a0a793f2dea5760",
+   "fn": "commitShortlist",
+   "block": 11095112,
+   "signatures": 2
+  },
+  {
+   "hash": "0xe5b0090086c5bfaf3bcb4e3e20d4a39a3a0465e52188551431e63bcf23a08e35",
+   "fn": "commitScores",
+   "block": 11093390,
+   "signatures": 1
+  },
+  {
+   "hash": "0x1d918245c0e5d7e98a2bab09d8ae3889c837b641c38dd4ec40db310860c0cf30",
+   "fn": "submitApplication",
+   "block": 11093278,
+   "signatures": 1
+  },
+  {
+   "hash": "0xa36a9010fda5379677bb1792a21e716ed5bb50118016954de7bb6abfa7348db3",
+   "fn": "commitScores",
+   "block": 11093403,
+   "signatures": 1
+  },
+  {
+   "hash": "0xa4470b6d873571bf1236296e974a6f9eadb64dfb49dcb4271b48f885b4c5a6e5",
+   "fn": "commitScores",
+   "block": 11093396,
+   "signatures": 1
+  },
+  {
+   "hash": "0x93331b84b7060a8bfe120058ea3bbf854178390fc542fa9506febb23dadfc9e5",
+   "fn": "submitApplication",
+   "block": 11101059,
+   "signatures": 1
+  },
+  {
+   "hash": "0x2eaf50b63ccb452474203b10180518abf2ffe4510680e8f73679815ca786ba3a",
+   "fn": "commitScores",
+   "block": 11101189,
+   "signatures": 1
+  },
+  {
+   "hash": "0x8706243018d5f0d8273e8339f57190af24b4e7ce81503dc1f935684f55fc2842",
+   "fn": "submitApplication",
+   "block": 11101058,
+   "signatures": 1
+  },
+  {
+   "hash": "0x71dcfd23438d39910653224e2a5bf185f4f7f7ff26906355339dfa1edeb51b55",
+   "fn": "commitScores",
+   "block": 11101192,
+   "signatures": 1
+  },
+  {
+   "hash": "0x3145abd276c4d06c0972ef6f0c89174c52f9421542f4413195aef83fa54bc25a",
+   "fn": "commitScores",
+   "block": 11101193,
+   "signatures": 1
+  },
+  {
+   "hash": "0x53a99d96c30d0c4b5eff385f93ca6a86d8877330f62e0091f35d4ff4691941a4",
+   "fn": "commitShortlist",
+   "block": 11101362,
+   "signatures": 2
+  },
+  {
+   "hash": "0xc4baac2a4918c39677296d2e63eaa9d24cd666e9cca473efac958dec4666eaf0",
+   "fn": "submitApplication",
+   "block": 11101794,
+   "signatures": 1
+  },
+  {
+   "hash": "0xd917a6655bd20544c93bf92dbda10fbe3b5cdda64825b1a578110daee8edb2c4",
+   "fn": "submitApplication",
+   "block": 11110807,
+   "signatures": 1
+  },
+  {
+   "hash": "0xdd301dad6bed8624b5f9aeb03b097c5636669d77b301412240b2c9f20c6cf42e",
+   "fn": "commitScores",
+   "block": 11111276,
+   "signatures": 1
+  },
+  {
+   "hash": "0xa2aaf1015439a4d8c8ce95f8ac7f2f1b3e975a49c6910b788b133bb30f162540",
+   "fn": "commitScores",
+   "block": 11111261,
+   "signatures": 1
+  },
+  {
+   "hash": "0xaa3d0aeacb560b7bbdedb7c01a0ee35dbdc78a07ed86958873fd71bf66f48c3b",
+   "fn": "submitApplication",
+   "block": 11110810,
+   "signatures": 1
+  },
+  {
+   "hash": "0xd82ccaaf7c128d4dcbace0cf318261711ce4d6ee02bcc6a380e80a462456f2c7",
+   "fn": "commitScores",
+   "block": 11111291,
+   "signatures": 1
+  },
+  {
+   "hash": "0x1ea11372da5df2e9435ce105cf13ebe448fda04f63e400a804b5f5245f9e39f6",
+   "fn": "commitShortlist",
+   "block": 11111618,
+   "signatures": 2
+  },
+  {
+   "hash": "0xe486358cec7d427a438fe7cb28318ac19812e2ec81d3e1b50f12ea7c3c7994c6",
+   "fn": "ackRelease",
+   "block": 11111763,
+   "signatures": 1
+  },
+  {
+   "hash": "0x5a63d0a7d26157ef920cc3957cebef21358bee87e221c04b36e6afb436b92ebb",
+   "fn": "ackRelease",
+   "block": 11111777,
+   "signatures": 1
+  },
+  {
+   "hash": "0xc71cc672426a1f26cbf0e016bf285aef4487f409b2266f445503e9a5a5408e7f",
+   "fn": "release",
+   "block": 11111736,
+   "signatures": 1
+  },
+  {
+   "hash": "0x11c38f7e0258df7e8c246f23b89d83207d5b52f0ec6139855a929d4082a6e348",
+   "fn": "submitApplication",
+   "block": 11115956,
+   "signatures": 1
+  },
+  {
+   "hash": "0x69bd730eeadd90a9e0e51e1248772da742f5e79edff3ab6dedad0cc20cc1d132",
+   "fn": "submitApplication",
+   "block": 11116137,
+   "signatures": 1
+  },
+  {
+   "hash": "0xbf53379d441e7a2510c0f201fbac861e2cffb3b1d825af8cd5294c0b0fcd7e4a",
+   "fn": "submitApplication",
+   "block": 11117773,
+   "signatures": 1
+  },
+  {
+   "hash": "0xa514a8c1b942aa0fcd82cee3b6e4515f19aff2e6560300a1d0303aea1bd081cc",
+   "fn": "submitApplication",
+   "block": 11112874,
+   "signatures": 1
+  },
+  {
+   "hash": "0x31ab797ce9127566d917054ec4feef18b7ab32a7ae754acaa0350e2073ec0194",
+   "fn": "submitApplication",
+   "block": 11112924,
+   "signatures": 1
+  },
+  {
+   "hash": "0xd5af8362361a738c9aa23621c4ac93f1638d1c576a8e7d96ebdc78a51d8456a3",
+   "fn": "commitScores",
+   "block": 11113300,
+   "signatures": 1
+  },
+  {
+   "hash": "0xb2396b95396779d034f1ca96eeb0a79eb97213236ea41b27e2280507aa396a08",
+   "fn": "commitScores",
+   "block": 11113329,
+   "signatures": 1
+  },
+  {
+   "hash": "0x3070505f10bfa3267068e9d24fa4bd9ac78462106d1db01af653f53cbc04d6c0",
+   "fn": "commitScores",
+   "block": 11113300,
+   "signatures": 1
+  },
+  {
+   "hash": "0xc4943043af5065630bc155501b17230827502fc378a02dbd82dd065333575165",
+   "fn": "commitShortlist",
+   "block": 11113474,
+   "signatures": 2
+  },
+  {
+   "hash": "0x8087ca26ef6c3093df8890905b978a5465ab629f5ec899691551f51c9de683f4",
+   "fn": "ackRelease",
+   "block": 11113531,
+   "signatures": 1
+  },
+  {
+   "hash": "0x9cb64710a956ebadff72ed6e6d528c665661371120b38ace6ee3a8eb0c0cf2f9",
+   "fn": "release",
+   "block": 11113497,
+   "signatures": 1
+  },
+  {
+   "hash": "0x5a7c312504b101b0d2737eb932d05cac05a2f8685597dc4880d75ff1e3d54fbb",
+   "fn": "ackRelease",
+   "block": 11114457,
+   "signatures": 1
+  },
+  {
+   "hash": "0xbccbcf7e902993f012a16681dd51d125850d081b401817b73637b15d24efacf7",
+   "fn": "submitApplication",
+   "block": 11123706,
+   "signatures": 1
+  },
+  {
+   "hash": "0x94af95c0820e5795ad6b992b9df87fcc220b0971b18a48a255d1a034c2eaebba",
+   "fn": "commitScores",
+   "block": 11124146,
+   "signatures": 1
+  },
+  {
+   "hash": "0x345b592db3e890ae5385c78c4513b6fadadfd1a38d4821b76cfefbe95e6aea5c",
+   "fn": "submitApplication",
+   "block": 11123938,
+   "signatures": 1
+  },
+  {
+   "hash": "0x9eb253ec54208c961fb011dd6768ed344fcbce1dd68b2fd29e4ccfdb720089c5",
+   "fn": "commitScores",
+   "block": 11124099,
+   "signatures": 1
+  },
+  {
+   "hash": "0x5e3e75c51136286e4182d856f9a6bf06c0fee14b9b3fe0aef7e9d7c247ca053e",
+   "fn": "commitScores",
+   "block": 11124189,
+   "signatures": 1
+  },
+  {
+   "hash": "0x44575d07e1cf1034979e58289f1293887485880b7e6d3bbb5a33dce13eb503d0",
+   "fn": "commitShortlist",
+   "block": 11124377,
+   "signatures": 2
+  },
+  {
+   "hash": "0xf93da443664123900c945e30adaa807f2979007636b823f222c8882782f6a3ed",
+   "fn": "ackRelease",
+   "block": 11124444,
+   "signatures": 1
+  },
+  {
+   "hash": "0x02841df3d178272275e6c8708221149f5e7773755b1ff7ea29703540daf1b241",
+   "fn": "release",
+   "block": 11124403,
+   "signatures": 1
+  },
+  {
+   "hash": "0x66d4ee18a4237410d36833fc4c6491a77ea184d93cab389cb8e7ce2c7fcbf255",
+   "fn": "createJob",
+   "block": 11017985,
+   "signatures": 1
+  },
+  {
+   "hash": "0xacc305b8c926b884cf3931c8237227fbc158ba83c9f17fb569b74d2e73aaa357",
+   "fn": "createJob",
+   "block": 10993253,
+   "signatures": 1
+  },
+  {
+   "hash": "0x2da285ede948752500d351ecc1ad851ddc3870fca23aca6f66fc7c47fd944dae",
+   "fn": "createJob",
+   "block": 11110770,
+   "signatures": 1
+  },
+  {
+   "hash": "0xb3318b73841b37d18068ec42378a952af70b2bd2bc0caa06b5574b0b09e29027",
+   "fn": "createJob",
+   "block": 11112852,
+   "signatures": 1
+  },
+  {
+   "hash": "0x0f01f5ddd6b9a3d59c55f7ead160fe20717b0e53179cbdeeac9583eb03748706",
+   "fn": "createJob",
+   "block": 10993677,
+   "signatures": 1
+  },
+  {
+   "hash": "0x8bb546ac5294b2ae76415b21b139cb149cb505a3e61e786f52ba5ff8de453d14",
+   "fn": "createJob",
+   "block": 11122294,
+   "signatures": 1
+  },
+  {
+   "hash": "0xbb24120c082ad4987b420a1d73854b03e154fcc3aa25e4c0e37814bdaede10d9",
+   "fn": "createJob",
+   "block": 11120147,
+   "signatures": 1
+  }
+ ],
+ "attempts": 1000,
+ "hostile": 724,
+ "hostileAccepted": 0,
+ "controls": 276,
+ "asPredicted": 1000,
+ "violations": [],
+ "byKind": {
+  "commitScores: a signature one byte short": {
+   "runs": 36,
+   "asPredicted": 36,
+   "outcomes": {
+    "BadSignature": 36
+   }
+  },
+  "submitApplication: a valid signature from another accepted call": {
+   "runs": 49,
+   "asPredicted": 49,
+   "outcomes": {
+    "BadSignature": 49
+   }
+  },
+  "submitApplication: a signature one byte short": {
+   "runs": 45,
+   "asPredicted": 45,
+   "outcomes": {
+    "BadSignature": 45
+   }
+  },
+  "commitShortlist: a 65-byte classical signature instead": {
+   "runs": 8,
+   "asPredicted": 8,
+   "outcomes": {
+    "BadSignature": 8
+   }
+  },
+  "createJob: a valid signature from another accepted call": {
+   "runs": 9,
+   "asPredicted": 9,
+   "outcomes": {
+    "BadSignature": 9
+   }
+  },
+  "commitScores: control: the same call sent by a stranger": {
+   "runs": 53,
+   "asPredicted": 53,
+   "outcomes": {
+    "success": 53
+   }
+  },
+  "commitScores: control: the recorded call, unchanged": {
+   "runs": 40,
+   "asPredicted": 40,
+   "outcomes": {
+    "success": 40
+   }
+  },
+  "commitScores: the recorded call replayed today": {
+   "runs": 43,
+   "asPredicted": 43,
+   "outcomes": {
+    "NotInReview": 33,
+    "CommitWindowClosed": 10
+   }
+  },
+  "release: control: the same call sent by a stranger": {
+   "runs": 17,
+   "asPredicted": 17,
+   "outcomes": {
+    "success": 17
+   }
+  },
+  "release: a signature one byte short": {
+   "runs": 6,
+   "asPredicted": 6,
+   "outcomes": {
+    "BadSignature": 6
+   }
+  },
+  "commitScores: a valid signature from another accepted call": {
+   "runs": 47,
+   "asPredicted": 47,
+   "outcomes": {
+    "BadSignature": 47
+   }
+  },
+  "submitApplication: control: the same call sent by a stranger": {
+   "runs": 44,
+   "asPredicted": 44,
+   "outcomes": {
+    "success": 44
+   }
+  },
+  "commitScores: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 39,
+   "asPredicted": 39,
+   "outcomes": {
+    "BadSignature": 39
+   }
+  },
+  "release: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 8,
+   "asPredicted": 8,
+   "outcomes": {
+    "BadSignature": 8
+   }
+  },
+  "ackRelease: a 65-byte classical signature instead": {
+   "runs": 10,
+   "asPredicted": 10,
+   "outcomes": {
+    "BadSignature": 10
+   }
+  },
+  "createJob: the recorded call replayed today": {
+   "runs": 2,
+   "asPredicted": 2,
+   "outcomes": {
+    "SigExpired": 2
+   }
+  },
+  "commitShortlist: a valid signature from another accepted call": {
+   "runs": 14,
+   "asPredicted": 14,
+   "outcomes": {
+    "BadSignature": 14
+   }
+  },
+  "submitApplication: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 40,
+   "asPredicted": 40,
+   "outcomes": {
+    "BadSignature": 40
+   }
+  },
+  "commitScores: a 65-byte classical signature instead": {
+   "runs": 31,
+   "asPredicted": 31,
+   "outcomes": {
+    "BadSignature": 31
+   }
+  },
+  "submitApplication: random bytes of the right length": {
+   "runs": 39,
+   "asPredicted": 39,
+   "outcomes": {
+    "BadSignature": 39
+   }
+  },
+  "submitApplication: a 65-byte classical signature instead": {
+   "runs": 29,
+   "asPredicted": 29,
+   "outcomes": {
+    "BadSignature": 29
+   }
+  },
+  "commitScores: random bytes of the right length": {
+   "runs": 47,
+   "asPredicted": 47,
+   "outcomes": {
+    "BadSignature": 47
+   }
+  },
+  "ackRelease: the recorded call replayed today": {
+   "runs": 13,
+   "asPredicted": 13,
+   "outcomes": {
+    "AlreadyAcked": 13
+   }
+  },
+  "submitApplication: the recorded call replayed today": {
+   "runs": 37,
+   "asPredicted": 37,
+   "outcomes": {
+    "NotOpen": 27,
+    "SigExpired": 10
+   }
+  },
+  "release: control: the recorded call, unchanged": {
+   "runs": 5,
+   "asPredicted": 5,
+   "outcomes": {
+    "success": 5
+   }
+  },
+  "submitApplication: control: the recorded call, unchanged": {
+   "runs": 37,
+   "asPredicted": 37,
+   "outcomes": {
+    "success": 37
+   }
+  },
+  "ackRelease: random bytes of the right length": {
+   "runs": 22,
+   "asPredicted": 22,
+   "outcomes": {
+    "BadSignature": 22
+   }
+  },
+  "ackRelease: a valid signature from another accepted call": {
+   "runs": 16,
+   "asPredicted": 16,
+   "outcomes": {
+    "BadSignature": 16
+   }
+  },
+  "ackRelease: a signature one byte short": {
+   "runs": 14,
+   "asPredicted": 14,
+   "outcomes": {
+    "BadSignature": 14
+   }
+  },
+  "ackRelease: control: the recorded call, unchanged": {
+   "runs": 22,
+   "asPredicted": 22,
+   "outcomes": {
+    "success": 22
+   }
+  },
+  "commitShortlist: a signature one byte short": {
+   "runs": 13,
+   "asPredicted": 13,
+   "outcomes": {
+    "BadSignature": 13
+   }
+  },
+  "release: a valid signature from another accepted call": {
+   "runs": 9,
+   "asPredicted": 9,
+   "outcomes": {
+    "BadSignature": 9
+   }
+  },
+  "ackRelease: control: the same call sent by a stranger": {
+   "runs": 16,
+   "asPredicted": 16,
+   "outcomes": {
+    "success": 16
+   }
+  },
+  "commitShortlist: the recorded call replayed today": {
+   "runs": 10,
+   "asPredicted": 10,
+   "outcomes": {
+    "AlreadyCommitted": 10
+   }
+  },
+  "createJob: control: the recorded call, unchanged": {
+   "runs": 9,
+   "asPredicted": 9,
+   "outcomes": {
+    "success": 9
+   }
+  },
+  "commitShortlist: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 12,
+   "asPredicted": 12,
+   "outcomes": {
+    "BadSignature": 12
+   }
+  },
+  "createJob: control: the same call sent by a stranger": {
+   "runs": 12,
+   "asPredicted": 12,
+   "outcomes": {
+    "success": 12
+   }
+  },
+  "commitShortlist: control: the same call sent by a stranger": {
+   "runs": 8,
+   "asPredicted": 8,
+   "outcomes": {
+    "success": 8
+   }
+  },
+  "ackRelease: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 18,
+   "asPredicted": 18,
+   "outcomes": {
+    "BadSignature": 18
+   }
+  },
+  "commitShortlist: random bytes of the right length": {
+   "runs": 6,
+   "asPredicted": 6,
+   "outcomes": {
+    "BadSignature": 6
+   }
+  },
+  "release: the recorded call replayed today": {
+   "runs": 14,
+   "asPredicted": 14,
+   "outcomes": {
+    "NotShortlisted": 14
+   }
+  },
+  "createJob: a signature one byte short": {
+   "runs": 6,
+   "asPredicted": 6,
+   "outcomes": {
+    "BadSignature": 6
+   }
+  },
+  "release: a 65-byte classical signature instead": {
+   "runs": 4,
+   "asPredicted": 4,
+   "outcomes": {
+    "BadSignature": 4
+   }
+  },
+  "createJob: one bit flipped in an ML-DSA-87 signature": {
+   "runs": 6,
+   "asPredicted": 6,
+   "outcomes": {
+    "BadSignature": 6
+   }
+  },
+  "createJob: a 65-byte classical signature instead": {
+   "runs": 7,
+   "asPredicted": 7,
+   "outcomes": {
+    "BadSignature": 7
+   }
+  },
+  "release: random bytes of the right length": {
+   "runs": 8,
+   "asPredicted": 8,
+   "outcomes": {
+    "BadSignature": 8
+   }
+  },
+  "commitShortlist: control: the recorded call, unchanged": {
+   "runs": 13,
+   "asPredicted": 13,
+   "outcomes": {
+    "success": 13
+   }
+  },
+  "createJob: random bytes of the right length": {
+   "runs": 7,
+   "asPredicted": 7,
+   "outcomes": {
+    "BadSignature": 7
+   }
+  }
+ },
+ "reproduce": "node tools/hostile-campaign.mjs --n 1000 --seed 20261202"
+}
