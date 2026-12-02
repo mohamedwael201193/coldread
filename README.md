@@ -536,7 +536,7 @@ That run is from the current tree: 34 functions and 51 custom errors in `Coldrea
 
 ### App and API
 
-The app has 16 test files covering key derivation, sealing, identity encryption, digests, leak checking, native transaction allowlisting, routing and the API contract. The API has 8 test files covering the proxy allowlists, proof of work, rate limits, transaction allowlisting, digests and the Node request adapter. CI runs the API typecheck and tests, the shared digest and ABI parity check, a secret scan, a check that KEM registration exists only in the reviewer kit, and a check that no commit message carries tool attribution.
+The app has 25 unit test files in `app/test` (plus one end-to-end file) covering key derivation, sealing, identity encryption, digests, leak checking, native transaction allowlisting, routing and the API contract. The API has 11 test files covering the proxy allowlists, proof of work, rate limits, transaction allowlisting, digests and the Node request adapter. CI runs the API typecheck and tests, the shared digest and ABI parity check, a secret scan, a check that KEM registration exists only in the reviewer kit, and a check that no commit message carries tool attribution.
 
 ## What we used
 
