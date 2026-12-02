@@ -10,7 +10,7 @@
 | --- | --- |
 | App | https://coldread-app-sepia.vercel.app |
 | Try it, no wallet needed | [Apply to job #20](https://coldread-app-sepia.vercel.app/apply/20), open until 15 Dec 2026 22:31 UTC |
-| A full round on chain | [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): posted, reviewed, shortlisted and opened from QoreX wallets |
+| A full round on chain | [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): posted, reviewed, shortlisted and opened from QoreX wallets. Press **Check job #19 in this tab** to re-verify it in your browser |
 | For judges | https://coldread-app-sepia.vercel.app/judges |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
@@ -297,6 +297,26 @@ npm test -w ./api
 npm run build -w ./app
 npm run secret-scan
 ```
+
+### Re-check in the browser
+
+Every live proof page has a **Re-check it here** panel ([job 19](https://coldread-app-sepia.vercel.app/proof/19), [job 21](https://coldread-app-sepia.vercel.app/proof/21)). It reads the job from Diana and recomputes nine checks in the tab, without asking our server:
+
+1. the contract's runtime code hashes to the published build and calls `0x…0a01` and `0x…0a02`;
+2. every transaction for the job succeeded and went to the contract;
+3. every ML-DSA-87 signature the contract accepted: the digest is rebuilt from the calldata, the signer's key is read from `pqcKeyStatus`, and the signature is verified in the browser over `qorechain-msg-v1|qorechain-diana|0x<digest>` (QoreX `signArbitrary` signatures included);
+4. the employer and panel signing keys still hash to the pins set when the job was created;
+5. the registered ML-KEM-1024 keys hash to the pins the applicants sealed to;
+6. each revealed score sheet, with the salt from its reveal, re-hashes to the commit that landed earlier;
+7. the shortlist hash, its cap, and k distinct panel signers;
+8. every key release came after the commit block, for a shortlisted application only;
+9. the contract's own count of applications that can never be opened.
+
+Then **Change one digit and check again** flips one hex digit of a signed digest and shows the signature refused, **Download the evidence (JSON)** saves every digest, signature and key, and **Open an evidence file** verifies a saved file again offline. A file edited after download reports which signatures no longer verify.
+
+LIVE, 2 Dec 2026 (about 02:15 Cairo, UTC+2), at 1440 and 390 px: jobs 19 and 21 each passed 9 of 9 checks with 11 of 11 signatures verified in the tab in 3 to 4.5 seconds. Job 20, still open, passed every check it has reached, with the other two marked as not reached yet.
+
+### Re-check from a terminal
 
 Re-verify the deployment from chain logs, with no key and no trust in this repository's records:
 
