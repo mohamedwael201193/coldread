@@ -81,13 +81,13 @@ export async function fundThrowaway(jobId: bigint, address: string): Promise<{ t
 }
 
 /** Submit a signed action through the relayer. `calldata` is the EVM call the relayer sends (POST /api/tx {data}). */
-export async function submitTx(calldata: string, _kind: string): Promise<{ tx: string }> {
+export async function submitTx(calldata: string, _kind: string): Promise<{ tx: string; block?: string }> {
   const j = (await getJson('/api/tx', {
     method: 'POST',
     body: JSON.stringify({ data: calldata }),
-  })) as { txHash?: string };
+  })) as { txHash?: string; blockNumber?: string };
   if (!j.txHash) throw new Error('Relayer returned no tx hash.');
-  return { tx: j.txHash.startsWith('0x') ? j.txHash : `0x${j.txHash}` };
+  return { tx: j.txHash.startsWith('0x') ? j.txHash : `0x${j.txHash}`, block: j.blockNumber };
 }
 
 /** Store a panel member's shortlist signature (public data). The API verifies it against the member's pinned ML-DSA-87 key before it keeps it. */

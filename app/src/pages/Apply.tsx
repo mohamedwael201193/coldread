@@ -26,6 +26,7 @@ import { vaultSet } from '../lib/store';
 import { saveLocalApp, vaultKeyFor } from '../lib/localApps';
 import { requestReview } from '../components/SignReviewHost';
 import { Tag } from '../components/bits';
+import { Steps, type Step } from '../components/Steps';
 import { Banner, ByteCounter, LeakPanel, BackLink, TxLink } from '../components/misc';
 import { useJobDoc } from '../lib/jobMeta';
 
@@ -73,6 +74,7 @@ export function Apply() {
     setAnswers((a) => Object.fromEntries(schemaKey.split(',').map((k) => [k, a[k] ?? ''])));
   }, [schemaKey]);
   const [busy, setBusy] = useState('');
+  const [prog, setProg] = useState<Step[] | null>(null);
   // For a live job: which keys will the application be sealed to? Read from the chain, fail closed.
   const [keysInfo, setKeysInfo] = useState<{ kind: 'checking' | 'real' | 'lab' | 'error'; text: string }>({ kind: 'checking', text: 'Checking the panel keys on the chain…' });
   useEffect(() => {
@@ -196,6 +198,15 @@ export function Apply() {
         approveLabel: isLab ? 'Seal and issue LAB receipt' : 'Sign and send',
       });
       if (!ok) { setBusy(''); return; }
+      const upd = (i: number, patch: Partial<Step>) => setProg((cur) => (cur ? cur.map((x, k) => (k === i ? { ...x, ...patch } : x)) : cur));
+      if (isLive) {
+        setProg([
+          { label: 'Sealed and signed', state: 'done', detail: `in this tab: ${skillsEnvelope.length.toLocaleString('en-US')}-byte envelope, ML-DSA-87 signature` },
+          { label: 'Funding drip', state: 'todo', detail: 'pending' },
+          { label: 'Key registration', state: 'todo', detail: 'pending' },
+          { label: 'Sent and mined', state: 'todo', detail: 'pending' },
+        ]);
+      }
       if (delayMin > 0) {
         setBusy(`Waiting ${delayMin} minute(s) to blur timing — keep this tab open…`);
         await new Promise((r) => setTimeout(r, delayMin * 60_000));
@@ -211,20 +222,29 @@ export function Apply() {
           const r = await fetch(`${COSMOS_REST}/cosmos/bank/v1beta1/balances/${acct.cosmos}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
           return !!r?.balances?.length;
         };
+        upd(1, { state: 'active', detail: 'checking the balance' });
         if (!(await hasBalance())) {
           setBusy('Funding the throwaway address (proof of work, then a 0.1 QOR drip)…');
+          upd(1, { state: 'active', detail: 'proof of work, then a 0.1 QOR drip' });
           const { fundThrowaway } = await import('../lib/api');
           fundTx = (await fundThrowaway(jobId, applicant)).tx;
+          upd(1, { state: 'active', detail: 'sent, waiting for it to land', tx: fundTx });
           let landed = false;
           for (let i = 0; i < 20 && !landed; i++) {
             landed = await hasBalance();
             if (!landed) await new Promise((res) => setTimeout(res, 3000));
           }
-          if (!landed) throw new Error('Funding did not arrive. Try again in a minute.');
+          if (!landed) { upd(1, { state: 'error', detail: 'did not arrive' }); throw new Error('Funding did not arrive. Try again in a minute.'); }
+          upd(1, { state: 'done', detail: 'confirmed: 0.1 QOR arrived' });
+        } else {
+          upd(1, { state: 'done', detail: 'already funded' });
         }
         setBusy('Registering your signing key with proof of possession…');
+        upd(2, { state: 'active', detail: 'signing MsgRegisterPQCKeyV2 with proof of possession' });
         const st = await keyStatus(acct.evm as Hex);
         if (!st.registered) registerTx = await registerKey(acct);
+        upd(2, { state: 'done', detail: registerTx ? 'confirmed: ML-DSA-87 key on chain' : 'already registered', tx: registerTx });
+        upd(3, { state: 'active', detail: 'sent to the relayer, waiting for the block' });
         setBusy('Submitting through the relayer…');
         const { encodeFunctionData } = await import('viem');
         const { COLDREAD_ABI } = await import('../lib/contract');
@@ -232,7 +252,9 @@ export function Apply() {
           abi: COLDREAD_ABI, functionName: 'submitApplication',
           args: [jobId, applicant, bytesToHex(skillsEnvelope), bytesToHex(identityCt), kc, sigDeadline, sig],
         });
-        tx = (await submitTx(calldata, 'apply')).tx;
+        const sent = await submitTx(calldata, 'apply');
+        tx = sent.tx;
+        upd(3, { state: 'done', detail: sent.block ? `confirmed in block ${Number(sent.block).toLocaleString('en-US')}` : 'confirmed', tx });
       }
       await vaultSet(vaultKeyFor(appId), Buffer.from(master).toString('hex'));
       if (isLab) {
@@ -257,6 +279,7 @@ export function Apply() {
       setStep(5);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      setProg((cur) => (cur ? cur.map((x) => (x.state === 'active' ? { ...x, state: 'error' } : x)) : cur));
     } finally {
       setBusy('');
     }
@@ -294,7 +317,13 @@ export function Apply() {
         {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. ' + (keysInfo.kind === 'real' ? "The skills part is sealed to the 3 panel members' registered keys, verified against the chain pins." : keysInfo.kind === 'checking' ? 'Checking the panel keys on the chain.' : keysInfo.kind === 'error' ? 'The panel keys could not be verified, so applying is blocked.' : 'The skills part is sealed to the public LAB demo panel keys, not to a real panel.')}
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
-      {busy && <Banner kind="info">{busy}</Banner>}
+      {busy && !prog && <Banner kind="info">{busy}</Banner>}
+      {prog && (
+        <section className="cr-card" data-testid="apply-progress" role="status" aria-live="polite">
+          <h2>On chain, step by step <Tag kind="LIVE" /></h2>
+          <Steps label="Application progress" steps={prog} />
+        </section>
+      )}
 
       {step === 0 && (
         <section className="cr-card" data-testid="apply-consent">

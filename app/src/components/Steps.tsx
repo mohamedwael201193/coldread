@@ -1,9 +1,9 @@
 // A step tracker for multi-step and on-chain flows. Each step's state comes
 // from what really happened (a wallet answer, a receipt), never from a timer.
-import { explorerTxUrl } from '../lib/config';
+import { explorerTxUrl, isEvmHash, txUrl } from '../lib/config';
 
 export type StepState = 'todo' | 'active' | 'done' | 'error';
-export interface Step { label: string; state: StepState; detail?: string }
+export interface Step { label: string; state: StepState; detail?: string; tx?: string }
 
 export function Steps({ steps, label }: { steps: Step[]; label: string }) {
   return (
@@ -14,6 +14,12 @@ export function Steps({ steps, label }: { steps: Step[]; label: string }) {
           <span className="cr-steps__text">
             <span className="cr-steps__label">{s.label}</span>
             {s.detail && <span className="cr-steps__detail">{s.detail}</span>}
+            {s.tx && (
+              <span className="cr-steps__detail cr-mono" data-testid="step-tx">
+                tx <a href={txUrl(s.tx)} title={s.tx}>{s.tx.slice(0, 10)}…{s.tx.slice(-6)}</a>
+                {isEvmHash(s.tx) && <> · <a href={explorerTxUrl(s.tx)} target="_blank" rel="noreferrer">explorer</a></>}
+              </span>
+            )}
           </span>
         </li>
       ))}
