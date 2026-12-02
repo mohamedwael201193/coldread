@@ -17,6 +17,12 @@ export const contractAddress = COLDREAD_ADDRESS;
 // The job open to outside applicants, and the job whose full round is on chain (both from QoreX wallets).
 export const OPEN_JOB_ID: string = env.VITE_OPEN_JOB_ID || '20';
 export const SHOWCASE_JOB_ID: string = env.VITE_SHOWCASE_JOB_ID || '19';
+/** Jobs 1 to 18 are early smoke and test runs and job 22 is a labelled inbox-key check. They stay on chain and
+ *  reachable by link, but the default jobs list hides them behind a toggle. */
+export const isArchivedJob = (id: string | number): boolean => {
+  const n = Number(id);
+  return Number.isInteger(n) && ((n >= 1 && n <= 18) || n === 22);
+};
 export const CHAIN_ID = 9800;
 export const COSMOS_CHAIN_ID = 'qorechain-diana';
 export const EXPLORER = 'https://explore.qore.network';

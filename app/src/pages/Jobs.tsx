@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useJobDoc } from '../lib/jobMeta';
 import { fetchJobs } from '../lib/api';
-import { deployed, OPEN_JOB_ID, SHOWCASE_JOB_ID } from '../lib/config';
+import { deployed, isArchivedJob, OPEN_JOB_ID, SHOWCASE_JOB_ID } from '../lib/config';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { localAppCountForJob, readStartProgress, type StartProgress } from '../lib/progress';
 import { Tag } from '../components/bits';
@@ -21,7 +21,10 @@ export function Jobs() {
     retry: 1,
     staleTime: 60_000,
   });
-  const jobs = q.data ? [...SNAPSHOT.jobs, ...q.data] : SNAPSHOT.jobs;
+  const allJobs = q.data ? [...SNAPSHOT.jobs, ...q.data] : SNAPSHOT.jobs;
+  const [showArchived, setShowArchived] = useState(false);
+  const archivedCount = allJobs.filter((j) => isArchivedJob(j.jobId)).length;
+  const jobs = showArchived ? allJobs : allJobs.filter((j) => !isArchivedJob(j.jobId));
   const live = !!q.data;
   // START HERE progress reads the SAME local store the apply flow writes
   // (progress.ts): step 1 is done when a sealed application exists in this
@@ -78,6 +81,14 @@ export function Jobs() {
           on mount, and live data swaps in silently when it arrives. A
           loading card above real content is a loading state on navigation,
           and navigation must be instant (standing UX rule 2026-11-29). */}
+      {archivedCount > 0 && (
+        <p className="cr-fine" data-testid="archive-toggle">
+          <label>
+            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />{' '}
+            Show {archivedCount} archived job{archivedCount === 1 ? '' : 's'} (early smoke and test runs, and the inbox-key check #22). They stay on chain and open by link.
+          </label>
+        </p>
+      )}
       <ul className="cr-jobs" data-testid="jobs-list">
         {jobs.map((j) => {
           // LAB counts come from the SAME local store the apply flow writes
