@@ -58,7 +58,7 @@ Nothing below needs a wallet, a key or an account.
 ```
 git clone https://github.com/mohamedwael201193/coldread && cd coldread && npm ci --ignore-scripts
 curl -s https://coldread-api.onrender.com/api/health          # codeMatch: true
-COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19   # must end "0 failed"
+COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 COLDREAD_DEPLOY_BLOCK=10993242 node tools/reverify.mjs --job 19   # must end "0 failed"
 ```
 
 On 2 Dec 2026 that printed `9 passed, 0 failed, 3 skipped` on Node 20.19 and 22.23 (`10 passed, 0 failed, 2 skipped` with `COLDREAD_API_URL=https://coldread-api.onrender.com` set). The three skips are check 9 (job 19 has no `evidence/independence-19.json`: its employer and panel are Coldread-operated accounts), check 10 (no multisig anchor in this mode) and check 12 (relayer status needs the API URL).
@@ -83,7 +83,7 @@ One job, run end to end through this app from four QoreX wallets on the Diana te
 | Employer opens the name, acks | QoreX | 11,111,763 | [`0xe486358c…3c7994c6`](https://coldread-app-sepia.vercel.app/check/0xe486358cec7d427a438fe7cb28318ac19812e2ec81d3e1b50f12ea7c3c7994c6) |
 | Panel 1 opens the name, acks | QoreX | 11,111,777 | [`0x5a63d0a7…36b92ebb`](https://coldread-app-sepia.vercel.app/check/0x5a63d0a7d26157ef920cc3957cebef21358bee87e221c04b36e6afb436b92ebb) |
 
-The applicant who was not shortlisted is never revealable: their key never left their browser. Re-check the whole job from chain logs: `COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19` (9 passed, 0 failed, 3 skipped on 2 Dec 2026; 10 passed, 0 failed, 2 skipped with `COLDREAD_API_URL` set).
+The applicant who was not shortlisted is never revealable: their key never left their browser. Re-check the whole job from chain logs: `COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 COLDREAD_DEPLOY_BLOCK=10993242 node tools/reverify.mjs --job 19` (9 passed, 0 failed, 3 skipped on 2 Dec 2026; 10 passed, 0 failed, 2 skipped with `COLDREAD_API_URL` set).
 
 A second round, job #21, ran on the live site itself on 2 Dec 2026 (00:50 to 01:40 Cairo, UTC+2) with the same wallets: post [`0xb3318b73…0b09e29027`](https://coldread-app-sepia.vercel.app/check/0xb3318b73841b37d18068ec42378a952af70b2bd2bc0caa06b5574b0b09e29027) (block 11,112,852), applications at blocks 11,112,874 and 11,112,924, three QoreX commits and three reveals, the 2-of-3 shortlist [`0xc4943043…33575165`](https://coldread-app-sepia.vercel.app/check/0xc4943043af5065630bc155501b17230827502fc378a02dbd82dd065333575165) (block 11,113,474), the release [`0x9cb64710…0c0cf2f9`](https://coldread-app-sepia.vercel.app/check/0x9cb64710a956ebadff72ed6e6d528c665661371120b38ace6ee3a8eb0c0cf2f9) (block 11,113,497), and acks from the employer [`0x8087ca26…1c9de683f4`](https://coldread-app-sepia.vercel.app/check/0x8087ca26ef6c3093df8890905b978a5465ab629f5ec899691551f51c9de683f4) and panel member 1 [`0x5a7c3125…e3d54fbb`](https://coldread-app-sepia.vercel.app/check/0x5a7c312504b101b0d2737eb932d05cac05a2f8685597dc4880d75ff1e3d54fbb). `tools/reverify.mjs --job 21`: 10 passed, 0 failed. Its title reads "Cut a 40-second product filmEdit a 60-second launch film" because a test script typed into the field without clearing it; the chain keeps it as posted.
 
@@ -466,9 +466,7 @@ LIVE, 2 Dec 2026 (about 02:15 Cairo, UTC+2), at 1440 and 390 px: jobs 19 and 21 
 Re-verify the deployment from chain logs, with no key and no trust in this repository's records:
 
 ```
-COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 \
-COLDREAD_DEPLOY_BLOCK=10993242 \
-node tools/reverify.mjs --job 19
+COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 COLDREAD_DEPLOY_BLOCK=10993242 node tools/reverify.mjs --job 19
 ```
 
 The verifier checks the deployment, recorded receipts, event replay, ciphertext integrity, signature and key pins, the shortlist rule, KEM pins, the never-revealed set, the multisig anchor, the claims table and the relayer status. It prints one `PASS`, `FAIL` or `SKIP` line per check and exits non-zero on any failure.
