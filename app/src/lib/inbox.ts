@@ -31,6 +31,8 @@ const INBOX_KEM_TYPE = '/qorechain.pqc.v1.MsgRegisterKEMKey';
 const MSG_SEND_TYPE = '/cosmos.bank.v1beta1.MsgSend';
 /** Covers both registrations (60,000 + 120,000 uQOR fees) with room to spare. */
 export const INBOX_FUND_UQOR = 250_000n;
+/** Fees still owed: 60,000 uQOR for the ML-DSA-87 registration (if not done) and 120,000 for the KEM one. */
+export const inboxFeesNeeded = (pqDone: boolean): bigint => (pqDone ? 0n : 60_000n) + 120_000n;
 
 export interface Inbox {
   words: string;

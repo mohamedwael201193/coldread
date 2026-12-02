@@ -28,9 +28,10 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
     const m = await import('../lib/inbox');
     const kem = await m.inboxKemState(i);
     if (kem === 'this-key') { setStage('ready'); onReady({ pin: m.inboxPin(i), kemHash: m.inboxKemHash(i) }, i.qor); return; }
-    setPqDone(await m.inboxPqRegistered(i).catch(() => false));
+    const pq = await m.inboxPqRegistered(i).catch(() => false);
+    setPqDone(pq);
     if (kem === 'other-key') setErr('This inbox address already has a different ML-KEM key. Make a new inbox key.');
-    setFunded((await m.balanceUqor(i.qor)) >= 200_000n);
+    setFunded((await m.balanceUqor(i.qor)) >= m.inboxFeesNeeded(pq));
   };
 
   // A key made earlier in this browser for this wallet comes back from the vault.
@@ -80,8 +81,9 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
     try {
       const m = await import('../lib/inbox');
       setFundTx(await m.fundFromQorex(acct.qor, inbox.qor));
-      for (let t = 0; t < 15 && (await m.balanceUqor(inbox.qor)) < 200_000n; t++) await new Promise((r) => setTimeout(r, 2000));
-      setFunded((await m.balanceUqor(inbox.qor)) >= 200_000n);
+      const need = m.inboxFeesNeeded(pqDone);
+      for (let t = 0; t < 15 && (await m.balanceUqor(inbox.qor)) < need; t++) await new Promise((r) => setTimeout(r, 2000));
+      setFunded((await m.balanceUqor(inbox.qor)) >= need);
       setStage('idle');
     } catch (e) { setErr(errText(e)); setStage('idle'); } finally { setBusy(''); }
   };
