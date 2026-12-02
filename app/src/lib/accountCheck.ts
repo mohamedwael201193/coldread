@@ -33,7 +33,7 @@ export async function checkAccount(addr: string): Promise<AccountReadiness> {
   try {
     const s = await chain.keyStatus(evm);
     pq = chain.keyUsable(s)
-      ? { ok: true, why: 'ML-DSA-87 key registered, possession proven' }
+      ? { ok: true, why: `ML-DSA-87 key, ${s.keyBytes.toLocaleString('en-US')} bytes on chain, possession proven` }
       : { ok: false, why: !s.registered ? 'No ML-DSA-87 key yet. Send one transaction from QoreX to register it.' : !s.possessionProven ? 'Key registered without proof of possession.' : `Key is ${s.keyBytes} bytes, algo ${s.algoId}.` };
   } catch (e) { pq = { ok: false, why: `Key read failed: ${short(e)}` }; }
 
@@ -41,7 +41,7 @@ export async function checkAccount(addr: string): Promise<AccountReadiness> {
   try {
     const k = await seal.fetchKemKeyStatus(qor);
     if (k.registered && k.publicKey && k.publicKey.length === 1568) {
-      kem = { ok: true, why: `ML-KEM-1024 key registered at block ${String(k.registeredHeight ?? '')}`, kemHash: seal.hexSha256(k.publicKey) };
+      kem = { ok: true, why: `ML-KEM-1024 key, ${k.publicKey.length.toLocaleString('en-US')} bytes on chain, registered at block ${String(k.registeredHeight ?? '')}`, kemHash: seal.hexSha256(k.publicKey) };
     } else kem = { ok: false, why: 'No ML-KEM-1024 key. Register one with tools/qorex-kit.mjs register-kem.' };
   } catch (e) { kem = { ok: false, why: `KEM read failed: ${short(e)}` }; }
 
