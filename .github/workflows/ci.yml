@@ -47,7 +47,7 @@ jobs:
         working-directory: tools
       - run: node --test scripts/vercel-ignore.test.mjs
   contracts:
-    # The 225 Foundry tests (unit, fuzz, invariants, rotation) with the mock precompiles; via_ir per foundry.toml.
+    # The 227 Foundry tests (unit, fuzz, invariants, rotation) with the mock precompiles; via_ir per foundry.toml.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

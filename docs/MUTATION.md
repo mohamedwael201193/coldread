@@ -104,5 +104,5 @@ Two mutants added for the key rotation proof (job 26, `contracts/evidence/rotati
 | M27 | `PqcLib.checkKey` ignores the pinned hash, so whatever key x/pqc holds after a `MsgRotatePQCKey` signs for the seat | RotationTest `testNewRegistryKeyCannotTakeThePinnedSeat` |
 | M28 | `commitScores` passes a zero pin, so the seat follows the registry instead of the key pinned at creation | RotationTest `testNewRegistryKeyCannotTakeThePinnedSeat` |
 
-M01–M26 and M00 were killed again on the current sources (225-test suite). CI runs M01–M28 on every
+M01–M26 and M00 were killed again on the current sources (225-test suite at the time). CI runs M01–M28 on every
 contract change and weekly (`.github/workflows/mutation.yml`); M00 needs the real-crypto profile and stays local.
