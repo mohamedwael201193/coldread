@@ -34,6 +34,16 @@
 Pushes to `main` auto-deploy both projects (GitHub webhook).
 Manual deploys are the exception, not the path.
 
+### When a push builds
+
+Both projects run `scripts/vercel-ignore.sh` as their Ignored Build Step (`ignoreCommand` in `app/vercel.json` and
+`api/vercel.json`). A push builds only if something the deployed output is made from changed since the last deployed
+commit: the project's sources and configs, `api/scripts/bundle-*.mjs` / `common.mjs` for the API, or the root
+`package.json` / `package-lock.json`. README and docs (`*.md`), contracts, evidence, unit tests and e2e specs do not
+build, and production stays on the previous deployment. If the base commit is unknown, it builds.
+Vercel still records a skipped build as a deployment, so this saves build time, not the daily deployment count.
+Cases are tested in `scripts/vercel-ignore.test.mjs` (`node --test`, also in CI).
+
 ## History
 
 - 2026-11-29 ~03:16 EET: first manual production deploy of the frontend
