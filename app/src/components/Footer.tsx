@@ -48,7 +48,7 @@ export function Footer({ block, live }: { block: number; live: boolean }) {
           <h3>Resources</h3>
           <a href="https://github.com/mohamedwael201193/coldread">Source</a>
           <a href="https://build.qorechain.io">Build Before Q-Day</a>
-          <a href="https://evm-testnet.qore.host">Diana testnet</a>
+          <a href="https://explore.qore.network/?network=testnet">Diana testnet explorer</a>
           <Link to="/status">Status</Link>
           <a href="https://github.com/mohamedwael201193/coldread/issues">Contact — GitHub issues</a>
           <p className="cr-footer__scope">Process proof, nothing more. Independence signals, not proof of distinct humans.</p>

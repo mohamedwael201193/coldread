@@ -3,14 +3,21 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LeakFinding } from '../lib/leakcheck';
-import { txUrl } from '../lib/config';
+import { explorerTxUrl, isEvmHash, txUrl } from '../lib/config';
 import { Tag, type TagKind } from './bits';
 
+/** A tx link to the app's /check page (EVM hashes) plus the independent
+ * explorer beside it, so a reader never has to trust this site alone. */
 export function TxLink({ hash, label }: { hash: string; label?: string }) {
   return (
-    <a href={txUrl(hash)} className="cr-mono cr-txlink" data-testid="tx-link" title={hash}>
-      {label ?? `${hash.slice(0, 10)}…${hash.slice(-6)}`}
-    </a>
+    <span className="cr-txpair">
+      <a href={txUrl(hash)} className="cr-mono cr-txlink" data-testid="tx-link" title={hash}>
+        {label ?? `${hash.slice(0, 10)}…${hash.slice(-6)}`}
+      </a>
+      {isEvmHash(hash) && (
+        <> · <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer" className="cr-txlink" data-testid="tx-explorer-link">explorer</a></>
+      )}
+    </span>
   );
 }
 

@@ -20,17 +20,18 @@ export const SHOWCASE_JOB_ID: string = env.VITE_SHOWCASE_JOB_ID || '19';
 export const CHAIN_ID = 9800;
 export const COSMOS_CHAIN_ID = 'qorechain-diana';
 export const EXPLORER = 'https://explore.qore.network';
-// The Dashboard explorer is the one that renders an EVM 0x hash; the standalone
-// app answers one with an encoding error. Both read the network from their own
-// header toggle (default Mainnet), so a visitor clicks Testnet once.
+// The standalone explorer defaults to Mainnet; with ?network=testnet it renders
+// a Diana EVM 0x hash (status, block, gas, signature type), checked 2 Dec 2026.
+// The Dashboard explorer reads the network from its own header toggle.
 export const DASHBOARD_EXPLORER = 'https://dashboard.qorechain.io/explorer';
 export const FAUCET_URL = 'https://dashboard.qorechain.io/faucet';
 export const SOURCE_URL = 'https://github.com/mohamedwael201193/coldread';
 export const TESTNET_BADGE = 'Testnet — Diana, no monetary value';
 
 export const isEvmHash = (hash: string) => /^0x[0-9a-fA-F]{64}$/.test(hash);
-export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : `${EXPLORER}/tx/${hash}`);
-export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}`;
+export const explorerTxUrl = (hash: string) => `${EXPLORER}/tx/${hash}?network=testnet`;
+export const txUrl = (hash: string) => (isEvmHash(hash) ? `/check/${hash}` : explorerTxUrl(hash));
+export const addrUrl = (addr: string) => `${EXPLORER}/address/${addr}?network=testnet`;
 export const dashTxUrl = (hash: string) => `${DASHBOARD_EXPLORER}/tx/${hash}`;
 
 // Plain chain literal, NOT viem's defineChain(): defineChain is a runtime

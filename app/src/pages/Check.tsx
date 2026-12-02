@@ -1,6 +1,6 @@
 // /check/:hash — one transaction, read from Diana on this visit.
 import { Link, useParams } from 'react-router-dom';
-import { addrUrl, contractAddress, dashTxUrl, isEvmHash } from '../lib/config';
+import { addrUrl, contractAddress, explorerTxUrl, isEvmHash } from '../lib/config';
 import { useTx } from '../lib/live';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
@@ -40,16 +40,13 @@ export function Check() {
             {q.data.gasUsed !== undefined && <li>Gas used {q.data.gasUsed.toLocaleString('en-US')} · {q.data.logs} log{q.data.logs === 1 ? '' : 's'}</li>}
           </ul>
           <p>
-            <a href={addrUrl(contractAddress)}>The Coldread contract on the explorer</a>{' '}
-            <span style={{ color: '#6b7280', fontSize: 13 }}>
-              (Mainnet by default; click Testnet once in the explorer header)
-            </span>{' '}
-            · <Link to="/jobs">Jobs</Link>
+            <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer" data-testid="check-explorer-link">Open this transaction on the QoreChain explorer</a>
+            {' '}· <a href={addrUrl(contractAddress)} target="_blank" rel="noreferrer">the Coldread contract there</a>
+            {' '}· <Link to="/jobs">Jobs</Link>
           </p>
-          <p style={{ color: '#6b7280', fontSize: 13, lineHeight: 1.6 }}>
-            The standalone explorer renders Cosmos transaction hashes only, so it cannot open an EVM hash like this one.{' '}
-            <a href={dashTxUrl(hash)} target="_blank" rel="noreferrer">Open it on the Dashboard explorer</a> and click
-            Testnet once in its header. The details above are read straight from the chain RPC (chain 9800), on this visit.
+          <p className="cr-fine">
+            The details above are read straight from the chain RPC (chain 9800) on this visit. The explorer is run by
+            QoreChain, not by this site, so it is an independent second view of the same transaction.
           </p>
         </section>
       )}

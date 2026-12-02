@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom';
 import { encodeFunctionData, keccak256, type Hex, type Address } from 'viem';
 import { COLDREAD_ABI } from '../lib/contract';
 import { pub } from '../lib/chain';
-import { COLDREAD_ADDRESS, dashTxUrl } from '../lib/config';
+import { COLDREAD_ADDRESS, explorerTxUrl } from '../lib/config';
 import { submitTx } from '../lib/api';
 import { LAB_JOB } from '../lib/ledger';
 import { openSkills, openKey, sealKeysFromMnemonic } from '../lib/seal';
@@ -365,7 +365,7 @@ export function Reviewer() {
           <h2>Transactions from this session</h2>
           <ul className="cr-mono">
             {txs.filter((t) => t.label !== 'cheat').map((t) => (
-              <li key={t.hash}>{t.label}: <Link to={`/check/${t.hash}`}>{t.hash.slice(0, 20)}…</Link> · <a href={dashTxUrl(t.hash)} target="_blank" rel="noreferrer">explorer</a></li>
+              <li key={t.hash}>{t.label}: <Link to={`/check/${t.hash}`}>{t.hash.slice(0, 20)}…</Link> · <a href={explorerTxUrl(t.hash)} target="_blank" rel="noreferrer">explorer</a></li>
             ))}
           </ul>
         </section>

@@ -1,5 +1,7 @@
 // A step tracker for multi-step and on-chain flows. Each step's state comes
 // from what really happened (a wallet answer, a receipt), never from a timer.
+import { explorerTxUrl } from '../lib/config';
+
 export type StepState = 'todo' | 'active' | 'done' | 'error';
 export interface Step { label: string; state: StepState; detail?: string }
 
@@ -36,7 +38,7 @@ export function TxProgress({ phase, hash, block, error, signer }: { phase: TxPha
           { label: 'On chain', state: st(2), detail: block ? `block ${block}` : 'pqcVerify on chain' },
         ]}
       />
-      {hash && <p className="cr-mono cr-txprog__hash">tx <a href={`/check/${hash}`}>{hash}</a></p>}
+      {hash && <p className="cr-mono cr-txprog__hash">tx <a href={`/check/${hash}`}>{hash}</a> · <a href={explorerTxUrl(hash)} target="_blank" rel="noreferrer">explorer</a></p>}
       {phase === 'failed' && error && <p className="cr-txprog__err">{error}</p>}
     </div>
   );

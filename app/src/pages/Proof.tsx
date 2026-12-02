@@ -12,7 +12,7 @@ import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
-import { addrUrl, contractAddress, dashTxUrl, TITLE_NOTES } from '../lib/config';
+import { addrUrl, contractAddress, explorerTxUrl, TITLE_NOTES } from '../lib/config';
 import { useLedger } from '../lib/jobLedger';
 import { useJobDoc } from '../lib/jobMeta';
 import { ProofRecheck } from '../components/ProofRecheck';
@@ -51,7 +51,7 @@ function LiveProof({ j }: { j: LiveJob }) {
                 {ledger.data.map((r) => (
                   <tr key={r.tx + r.event + r.who}>
                     <td>{r.event}</td><td>{r.who}</td><td className="cr-mono">{r.block.toLocaleString('en-US')}</td>
-                    <td className="cr-mono"><Link to={`/check/${r.tx}`}>{r.tx.slice(0, 12)}…{r.tx.slice(-6)}</Link> · <a href={dashTxUrl(r.tx)} target="_blank" rel="noreferrer">explorer</a></td>
+                    <td className="cr-mono"><Link to={`/check/${r.tx}`}>{r.tx.slice(0, 12)}…{r.tx.slice(-6)}</Link> · <a href={explorerTxUrl(r.tx)} target="_blank" rel="noreferrer">explorer</a></td>
                   </tr>
                 ))}
               </tbody>
