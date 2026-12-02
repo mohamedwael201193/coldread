@@ -12,9 +12,10 @@ import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
-import { addrUrl, dashTxUrl } from '../lib/config';
+import { addrUrl, contractAddress, dashTxUrl } from '../lib/config';
 import { useLedger } from '../lib/jobLedger';
 import { useJobDoc } from '../lib/jobMeta';
+import { ProofRecheck } from '../components/ProofRecheck';
 
 function LiveProof({ j }: { j: LiveJob }) {
   const closed = j.applyDeadline * 1000 <= Date.now();
@@ -61,10 +62,11 @@ function LiveProof({ j }: { j: LiveJob }) {
         <h2>Panel</h2>
         <ul>{j.panel.map((a) => (<li key={a} className="cr-mono"><a href={addrUrl(a)}>{a}</a></li>))}</ul>
       </section>
+      <ProofRecheck jobId={j.jobId} />
       <section className="cr-card">
-        <h2>Verify it yourself</h2>
-        <pre className="cr-receipt">{`node tools/reverify.mjs --job ${j.jobId}`}</pre>
-        <p>This page does not run the script. It must end “0 failed”.</p>
+        <h2>Or from a terminal</h2>
+        <pre className="cr-receipt">{`COLDREAD_ADDRESS=${contractAddress} node tools/reverify.mjs --job ${j.jobId}`}</pre>
+        <p>The same checks from the repo, key-less and read-only. It must end “0 failed”.</p>
       </section>
       <section className="cr-card">
         <h2>Honesty box</h2>
