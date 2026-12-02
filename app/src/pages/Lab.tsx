@@ -224,7 +224,7 @@ export function Lab() {
                 The first attempt at A13 was accepted, because the two panel addresses had ended up with
                 different ML-DSA-87 keys, and that attempt created{' '}
                 <Link to={`/job/${DATA.jobs.accidental}`}>job #{DATA.jobs.accidental}</Link>. It is unused and
-                inert: its meta pins recipient cards for the team panel while its panel is a different set,
+                inert: its meta pins recipient cards for the test panel while its panel is a different set,
                 so the app refuses to seal an application to it. The retry, with one key registered at two
                 addresses, is the A13 row above.
               </p>

@@ -21,7 +21,7 @@
     "main": "16",
     "a8": "18",
     "accidental": "17",
-    "accidentalNote": "Job 17 was created by the first A13 attempt, which the contract accepted because the two panel addresses had ended up with different ML-DSA-87 keys. It is unused and inert: its meta pins recipient cards for the team panel while its panel is a different set, so the app refuses to seal an application to it. Disclosed here and on /lab rather than hidden."
+    "accidentalNote": "Job 17 was created by the first A13 attempt, which the contract accepted because the two panel addresses had ended up with different ML-DSA-87 keys. It is unused and inert: its meta pins recipient cards for the test panel while its panel is a different set, so the app refuses to seal an application to it. Disclosed here and on /lab rather than hidden."
   },
   "receiptFacts": "The node reports gasUsed 0xaae60 (700,000) for every transaction on this contract, reverted or not, and returns no revertReason, so the receipt carries neither a per-attack gas figure nor the revert data. That is why each error is decoded by replaying the identical call at the block before the attack landed.",
   "a17": {
@@ -455,7 +455,7 @@
         "selector": "0xacd6e9f9",
         "raw": "0xacd6e9f9"
       },
-      "note": "panel[0] is the team's panel 1 account (0x31acBB309B86BD629a2A1dbfF49cd722130C519F); panel[1] (0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2) is a second address where that same ML-DSA-87 key was registered (registration tx 0x6D2D8864F5E3AEDB835A4054188ECEFDFA71601E73357CA2C2FA697FFBC65685). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.",
+      "note": "panel[0] is the test panel 1 account (0x31acBB309B86BD629a2A1dbfF49cd722130C519F); panel[1] (0xe49F31d73c5550ED215e81c987dd9efc0cd4CEd2) is a second address where that same ML-DSA-87 key was registered (registration tx 0x6D2D8864F5E3AEDB835A4054188ECEFDFA71601E73357CA2C2FA697FFBC65685). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.",
       "revert": {
         "ok": false,
         "decoded": {
