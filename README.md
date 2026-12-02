@@ -35,7 +35,7 @@ curl -s https://coldread-api.onrender.com/api/health          # codeMatch: true
 COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19   # must end "0 failed"
 ```
 
-4. Any `0x` hash in this README opens on the app's `/check/<hash>` page, which reads it from the chain RPC on that visit.
+4. Every transaction link in this README opens the app's `/check/<hash>` page, which reads that transaction from the chain RPC on that visit.
 
 ## A full round from QoreX wallets: job #19
 
