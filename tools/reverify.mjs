@@ -288,6 +288,11 @@ async function main() {
     check("2", "SKIP", "recorded txs: offline mode");
   }
 
+  // The recorded key-rotation test (tools/rotation-pin.mjs), if this checkout has it.
+  const ROTATION = (() => {
+    try { return JSON.parse(readFileSync(new URL("../evidence/rotation-pin.json", import.meta.url), "utf8")); } catch { return null; }
+  })();
+
   // 3. Event replay
   const replay = checkReplay(ledger, args.job);
   check("3", replay.fails ? "FAIL" : replay.jobs ? "PASS" : "SKIP", `event replay: ${replay.jobs} job(s), ${jobsOf(ledger, args.job).reduce((n, j) => n + (j.applications ?? []).length, 0)} application(s), ${replay.fails} invariant violation(s)${replay.notes.length ? ` — ${replay.notes[0]}` : ""}`);
@@ -308,7 +313,17 @@ async function main() {
           const s = await keyStatus(c, job.panel[i]);
           if (!s.registered || !s.possessionProven || s.algorithmId !== 1) { fails++; continue; }
           checked++;
-          if (keccak256(s.key).toLowerCase() !== job.panelPkHash[i].toLowerCase()) fails++;
+          const live = keccak256(s.key).toLowerCase();
+          const rot = ROTATION && String(job.jobId) === ROTATION.jobId && i === 0 ? ROTATION : null;
+          if (rot) {
+            // The recorded key-rotation test (evidence/rotation-pin.json): member 1 rotated A -> B after the job
+            // pinned A. Passes only if the pin is still exactly A and the registry holds exactly B.
+            const ok = job.panelPkHash[i].toLowerCase() === rot.m1KeyHashA.toLowerCase() && live === rot.m1KeyHashB.toLowerCase();
+            console.log(`INFO key-rotation job=${job.jobId} member 1: pin ${ok ? "still holds key A while the registry holds key B (recorded rotation)" : "does not match the recorded rotation"}`);
+            if (!ok) fails++;
+            continue;
+          }
+          if (live !== job.panelPkHash[i].toLowerCase()) fails++;
         } catch {
           skipped++;
         }
@@ -345,6 +360,14 @@ async function main() {
     let labels = 0;
     for (const job of jobsOf(ledger, args.job)) {
       if (INERT[String(job.jobId)]) { console.log(`INFO kem-pins job=${job.jobId} skipped: ${INERT[String(job.jobId)]}`); continue; }
+      if (ROTATION && String(job.jobId) === ROTATION.jobId) {
+        // The key-rotation test job declares placeholder KEM pins (evidence/rotation-pin.json). That is only
+        // harmless while nothing can have been sealed to them, so it fails as soon as the job has an application.
+        const n = (job.applications ?? []).length;
+        console.log(`INFO kem-pins job=${job.jobId}: key-rotation test job, placeholder KEM pins, ${n} application(s)`);
+        if (n) fails++;
+        continue;
+      }
       // A job posted with an in-browser inbox key (app/src/lib/inbox.ts) names the
       // inbox address in its meta, which metaHash binds and the employer signed.
       const addrs = [...job.panel, inboxAddressOf(job) ?? job.employer];
