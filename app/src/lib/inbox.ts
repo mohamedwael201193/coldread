@@ -45,7 +45,7 @@ export interface InboxPin { address: string; evm: string; x25519: string; kind: 
 const hex = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0')).join('');
 const enc = new TextEncoder();
 
-// --- protobuf, by hand (three fields each; no extra dependency) ---
+// --- protobuf for the one message QoreX signs (MsgSend), by hand; no extra dependency ---
 const varint = (n: number): number[] => { const o: number[] = []; while (n > 0x7f) { o.push((n & 0x7f) | 0x80); n >>>= 7; } o.push(n); return o; };
 const field = (no: number, bytes: Uint8Array): number[] => [(no << 3) | 2, ...varint(bytes.length), ...bytes];
 const u8 = (a: number[]) => Uint8Array.from(a);
@@ -56,10 +56,14 @@ export function encodeMsgSend(from: string, to: string, uqor: bigint): { typeUrl
   return { typeUrl: MSG_SEND_TYPE, value: u8([...field(1, enc.encode(from)), ...field(2, enc.encode(to)), ...field(3, coin)]) };
 }
 
-/** MsgRegisterKEMKey { sender, algorithm_id: 2 (ML-KEM-1024), public_key } */
-export function encodeInboxKem(sender: string, mlkemPublicKey: Uint8Array): { typeUrl: string; value: Uint8Array } {
+/**
+ * MsgRegisterKEMKey { sender, algorithm_id: 2 (ML-KEM-1024), public_key }, as the
+ * object the SDK signer encodes with its registry (encodeAsAny), not raw bytes.
+ */
+export function inboxKemMsg(sender: string, mlkemPublicKey: Uint8Array): { typeUrl: string; value: { sender: string; algorithmId: number; publicKey: Uint8Array } } {
+  if (!sender.startsWith('qor1')) throw new Error('The inbox sender must be a qor1 address.');
   if (mlkemPublicKey.length !== 1568) throw new Error('ML-KEM-1024 public key must be 1,568 bytes.');
-  return { typeUrl: INBOX_KEM_TYPE, value: u8([...field(1, enc.encode(sender)), 0x10, 0x02, ...field(3, mlkemPublicKey)]) };
+  return { typeUrl: INBOX_KEM_TYPE, value: { sender, algorithmId: 2, publicKey: mlkemPublicKey } };
 }
 
 export const newInboxWords = (): string => masterToWords(newMaster());
@@ -105,6 +109,8 @@ export async function fundFromQorex(walletQor: string, inboxQor: string, uqor = 
   return r.txHash;
 }
 
+export const inboxPqRegistered = async (i: Inbox): Promise<boolean> => (await keyStatus(i.evm)).registered;
+
 export type KemState = 'none' | 'this-key' | 'other-key';
 export async function inboxKemState(i: Inbox): Promise<KemState> {
   const k = await fetchKemKeyStatus(i.qor).catch(() => null);
@@ -125,7 +131,7 @@ async function registerInboxKemTx(i: Inbox, walletQor: string): Promise<string> 
   if (i.qor.toLowerCase() === walletQor.toLowerCase()) throw new Error('Refusing: the inbox key is never the wallet address.');
   const net = getNetwork('testnet');
   if (net.chainId !== COSMOS_CHAIN_ID) throw new Error('testnet only');
-  const messages = [encodeInboxKem(i.qor, i.keys.mlkemPublicKey)];
+  const messages = [inboxKemMsg(i.qor, i.keys.mlkemPublicKey)];
   const s = await seqOf(i.qor);
   const signer = new EthNativeSigner(i.acct, { signMode: 'hybrid', rest: COSMOS_REST });
   const params: Record<string, unknown> = {

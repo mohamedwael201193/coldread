@@ -19,6 +19,7 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
   const [fundTx, setFundTx] = useState('');
   const [pqTx, setPqTx] = useState('');
   const [kemTx, setKemTx] = useState('');
+  const [pqDone, setPqDone] = useState(false);
   const [stage, setStage] = useState<'idle' | 'funding' | 'pq' | 'kem' | 'ready'>('idle');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -27,6 +28,7 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
     const m = await import('../lib/inbox');
     const kem = await m.inboxKemState(i);
     if (kem === 'this-key') { setStage('ready'); onReady({ pin: m.inboxPin(i), kemHash: m.inboxKemHash(i) }, i.qor); return; }
+    setPqDone(await m.inboxPqRegistered(i).catch(() => false));
     if (kem === 'other-key') setErr('This inbox address already has a different ML-KEM key. Make a new inbox key.');
     setFunded((await m.balanceUqor(i.qor)) >= 200_000n);
   };
@@ -89,7 +91,7 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
     setBusy('reg'); setErr(''); setStage('pq');
     try {
       const m = await import('../lib/inbox');
-      await m.registerInbox(inbox, acct.qor, (s, tx) => { if (s === 'pq') { if (tx) setPqTx(tx); setStage('kem'); } else if (tx) setKemTx(tx); });
+      await m.registerInbox(inbox, acct.qor, (s, tx) => { if (s === 'pq') { if (tx) setPqTx(tx); setPqDone(true); setStage('kem'); } else if (tx) setKemTx(tx); });
       await refresh(inbox);
     } catch (e) { setErr(errText(e)); setStage('idle'); } finally { setBusy(''); }
   };
@@ -97,7 +99,7 @@ export function InboxKeySetup({ acct, onReady }: { acct: QorexAccount; onReady: 
   const steps: Step[] = [
     { label: 'Inbox key made here', state: saved ? 'done' : inbox ? 'active' : 'todo', detail: inbox ? 'backed up' : '24 new words' },
     { label: 'Fees from QoreX', state: funded || stage === 'ready' ? 'done' : stage === 'funding' ? 'active' : 'todo', detail: stage === 'funding' ? 'Approve the transfer in QoreX' : '0.25 QOR', tx: fundTx || undefined },
-    { label: 'ML-DSA-87 key', state: stage === 'kem' || stage === 'ready' ? 'done' : stage === 'pq' ? 'active' : 'todo', detail: 'signed by the inbox', tx: pqTx || undefined },
+    { label: 'ML-DSA-87 key', state: pqDone || stage === 'kem' || stage === 'ready' ? 'done' : stage === 'pq' ? 'active' : 'todo', detail: 'signed by the inbox', tx: pqTx || undefined },
     { label: 'ML-KEM-1024 key', state: stage === 'ready' ? 'done' : stage === 'kem' ? 'active' : 'todo', detail: 'signed by the inbox', tx: kemTx || undefined },
   ];
 
