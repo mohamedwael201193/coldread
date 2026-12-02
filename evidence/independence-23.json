@@ -49,7 +49,7 @@
           "value": false
         }
       ],
-      "operatedBy": "not a listed team account",
+      "operatedBy": "not a listed project account",
       "independentFunding": false,
       "kemBeforeJob": null
     },
@@ -100,7 +100,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     },
@@ -151,7 +151,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     },
@@ -202,7 +202,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     }
@@ -221,7 +221,7 @@
   "sentence": "These are signals, not proof that each seat is a distinct human.",
   "applicants": {
     "count": 0,
-    "operatedBy": "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)"
+    "operatedBy": "DECLARED: every applicant so far was made by the Coldread builder or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)"
   },
   "teamRoles": [
     "panel-0",
@@ -231,5 +231,5 @@
   "nonTeamRoles": [
     "employer"
   ],
-  "summary": "Mixed: panel-0, panel-1, panel-2 are listed Coldread accounts; employer is not a listed team account. See each role's funding signals: a wallet the team funded is not independent funding."
+  "summary": "Mixed: panel-0, panel-1, panel-2 are listed Coldread accounts; employer is not a listed project account. See each role's funding signals: a wallet the builder funded is not independent funding."
 }

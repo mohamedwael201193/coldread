@@ -3,8 +3,8 @@
 // Writes evidence/independence-<job>.json (one file per job). Each signal is tagged ON_CHAIN or
 // DECLARED. Output includes the plain sentence:
 // "These are signals, not proof that each seat is a distinct human."
-// A role funded by a team address (ops/team-accounts.json) is flagged
-// NOT independent (negative control: a deliberately team-funded lab
+// A role funded by a project address (ops/team-accounts.json) is flagged
+// NOT independent (negative control: a deliberately builder-funded lab
 // reviewer must come out NOT independent).
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -92,7 +92,7 @@ async function roleSignals(role, qor1, job, team) {
       { kind: "ON_CHAIN", name: "fundedByTeam", value: teamFunded },
       { kind: "DECLARED", name: "operatedByTeam", value: teamOperated },
     ],
-    operatedBy: teamOperated ? "Coldread team" : "not a listed team account",
+    operatedBy: teamOperated ? "Coldread builder" : "not a listed project account",
     independentFunding: !teamFunded,
     kemBeforeJob,
   };
@@ -133,14 +133,14 @@ async function main() {
   out.sharedFunders = [...funders.entries()].filter(([, roles]) => roles.length > 1).map(([sender, roles]) => ({ sender, roles }));
   out.sentence = "These are signals, not proof that each seat is a distinct human.";
   const apps = job.applications ?? [];
-  out.applicants = { count: apps.length, operatedBy: "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)" };
+  out.applicants = { count: apps.length, operatedBy: "DECLARED: every applicant so far was made by the Coldread builder or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)" };
   const teamRoles = out.roles.filter((r) => r.signals.find((x) => x.name === "operatedByTeam").value).map((r) => r.role);
   const otherRoles = out.roles.filter((r) => !teamRoles.includes(r.role)).map((r) => r.role);
   out.teamRoles = teamRoles;
   out.nonTeamRoles = otherRoles;
   out.summary = otherRoles.length === 0
-    ? "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys on this job."
-    : `Mixed: ${teamRoles.length ? `${teamRoles.join(", ")} ${teamRoles.length === 1 ? "is a" : "are"} listed Coldread account${teamRoles.length === 1 ? "" : "s"}` : "no role is a listed Coldread account"}; ${otherRoles.join(", ")} ${otherRoles.length === 1 ? "is not a listed team account" : "are not listed team accounts"}. See each role's funding signals: a wallet the team funded is not independent funding.`;
+    ? "Not independent: the employer and all panel seats are wallets the Coldread builder holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys on this job."
+    : `Mixed: ${teamRoles.length ? `${teamRoles.join(", ")} ${teamRoles.length === 1 ? "is a" : "are"} listed Coldread account${teamRoles.length === 1 ? "" : "s"}` : "no role is a listed Coldread account"}; ${otherRoles.join(", ")} ${otherRoles.length === 1 ? "is not a listed project account" : "are not listed team accounts"}. See each role's funding signals: a wallet the builder funded is not independent funding.`;
   const outFile = join(repo, "evidence", `independence-${args.job}.json`);
   writeFileSync(outFile, JSON.stringify(out, null, 2) + "\n");
   log("independence", { job: args.job, roles: out.roles.length, sharedFunders: out.sharedFunders.length });

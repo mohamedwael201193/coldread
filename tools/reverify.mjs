@@ -433,7 +433,7 @@ async function main() {
       const ok = ind && typeof ind === "object" && Array.isArray(ind.roles) && String(ind.jobId) === String(args.job);
       const teamOnly = String(ind.summary ?? "").startsWith("Not independent");
       const mixed = Array.isArray(ind.nonTeamRoles) && ind.nonTeamRoles.length > 0;
-      check("9", ok ? "PASS" : "FAIL", `independence: job ${args.job} file present, ${ok ? `${ind.roles.length} role(s)${teamOnly ? ", and it states every role is held by the team" : mixed ? `, and it states ${ind.nonTeamRoles.join(", ")} ${ind.nonTeamRoles.length === 1 ? "is" : "are"} not a listed team account` : ""}` : "bad schema or wrong job"}`);
+      check("9", ok ? "PASS" : "FAIL", `independence: job ${args.job} file present, ${ok ? `${ind.roles.length} role(s)${teamOnly ? ", and it states every role is held by the team" : mixed ? `, and it states ${ind.nonTeamRoles.join(", ")} ${ind.nonTeamRoles.length === 1 ? "is" : "are"} not a listed project account` : ""}` : "bad schema or wrong job"}`);
     } catch {
       check("9", "FAIL", "independence: file unparsable");
     }

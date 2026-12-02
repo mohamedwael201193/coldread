@@ -49,7 +49,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     },
@@ -100,7 +100,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     },
@@ -151,7 +151,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     },
@@ -202,7 +202,7 @@
           "value": true
         }
       ],
-      "operatedBy": "Coldread team",
+      "operatedBy": "Coldread builder",
       "independentFunding": false,
       "kemBeforeJob": true
     }
@@ -221,7 +221,7 @@
   "sentence": "These are signals, not proof that each seat is a distinct human.",
   "applicants": {
     "count": 3,
-    "operatedBy": "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)"
+    "operatedBy": "DECLARED: every applicant so far was made by the Coldread builder or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)"
   },
-  "summary": "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys in this demo."
+  "summary": "Not independent: the employer and all panel seats are wallets the Coldread builder holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys in this demo."
 }

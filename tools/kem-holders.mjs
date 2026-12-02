@@ -1,6 +1,6 @@
 // kem-holders: enumerate MsgRegisterKEMKey registrants via CometBFT tx_search.
 // Usage: node tools/kem-holders.mjs [--out evidence/kem-holders.json]
-// Throttled (shared rate limit). Excludes team addresses. Writes the pool size
+// Throttled (shared rate limit). Excludes project addresses. Writes the pool size
 // and per-address registration height + still-registered flag. It does NOT
 // contact anyone and does not map addresses to people.
 import { writeFileSync } from "node:fs";
@@ -52,7 +52,7 @@ async function main() {
     if (page * 100 >= total || (data.result?.txs ?? []).length === 0) break;
     page++;
   }
-  // Still-registered check (batched, throttled) + team exclusion.
+  // Still-registered check (batched, throttled) + project-account exclusion.
   const list = [];
   for (const [address, info] of holders) {
     if (team.has(address.toLowerCase())) continue;
