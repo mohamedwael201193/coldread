@@ -159,6 +159,16 @@ The [attack lab](https://coldread-app-sepia.vercel.app/lab) has a **Replay all a
 
 Every multi-step action shows its real progress: signed (the wallet answered), sent (the relayer's tx hash), on chain (the receipt's block).
 
+## Screens
+
+Captured from the live app on 2 Dec 2026 (Chromium, 1440 × 900).
+
+| | |
+| --- | --- |
+| [![Landing page](docs/media/screens/landing.webp)](https://coldread-app-sepia.vercel.app/) **Landing**: what Coldread does, with the live counters | [![Proof of job 19](docs/media/screens/proof19.webp)](https://coldread-app-sepia.vercel.app/proof/19) **/proof/19**: every signature of job #19 re-checked in the browser |
+| [![Attack lab](docs/media/screens/lab.webp)](https://coldread-app-sepia.vercel.app/lab) **/lab**: the recorded attacks and the replay button | [![Judges page](docs/media/screens/judges.webp)](https://coldread-app-sepia.vercel.app/judges) **/judges**: the reviewer path in one page |
+| [![Apply to job 20](docs/media/screens/apply.webp)](https://coldread-app-sepia.vercel.app/apply/20) **Apply to job #20**: what is public and who sees what, before anything is sealed | |
+
 ## The problem
 
 Hiring reads the name first. That single ordering decision decides what every later judgement is worth: a reviewer who knows the name is no longer scoring the work, and nobody downstream can prove otherwise.
