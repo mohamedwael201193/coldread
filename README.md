@@ -49,6 +49,28 @@ Every `0x` link goes to the app's own check page, which reads that transaction s
 
 The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back on every health call and reports `codeMatch: true`.
 
+## Contents
+
+- **[Live right now](#live-right-now)**
+- **[Verify in 2 minutes](#verify-in-2-minutes)**
+- **[A full round from QoreX wallets: job #19](#a-full-round-from-qorex-wallets-job-19)**
+- **[Use it with QoreX](#use-it-with-qorex)**
+- **[Screens](#screens)**
+- **[The problem](#the-problem)**
+- **[Architecture](#architecture)**: [One job, end to end](#one-job-end-to-end)
+- **[What it does](#what-it-does)**
+- **[How a job runs](#how-a-job-runs)**
+- **[Where the name lives](#where-the-name-lives)**
+- **[Threat model and failure cases](#threat-model-and-failure-cases)**: [What protects each secret at rest](#what-protects-each-secret-at-rest) · [The KEM combiner](#the-kem-combiner) · [Where plaintext exists](#where-plaintext-exists) · [Failure cases](#failure-cases) · [What binds content, authorship and order](#what-binds-content-authorship-and-order) · [Assumptions](#assumptions) · [A page never sets the wallet's ML-KEM key](#a-page-never-sets-the-wallets-ml-kem-key) · [Measured sizes](#measured-sizes)
+- **[Built on QoreChain](#built-on-qorechain)**
+- **[What the contract guarantees](#what-the-contract-guarantees)**
+- **[Evidence](#evidence)**: [Proof index](#proof-index) · [On chain](#on-chain) · [Build and deployment](#build-and-deployment) · [Contract test layers](#contract-test-layers) · [Live precompile conformance](#live-precompile-conformance) · [1,000 hostile calls on the live contract](#1000-hostile-calls-on-the-live-contract) · [A key rotation cannot take over a panel seat (job 26)](#a-key-rotation-cannot-take-over-a-panel-seat-job-26) · [Function and error coverage](#function-and-error-coverage) · [App and API](#app-and-api)
+- **[What we used](#what-we-used)**
+- **[Run it](#run-it)**: [Re-check in the browser](#re-check-in-the-browser) · [Re-check from a terminal](#re-check-from-a-terminal)
+- **[Repository map](#repository-map)**
+- **[Credits](#credits)**
+- **[Licence](#licence)**
+
 ## Live right now
 
 Read from Diana by [`tools/live-stats.mjs`](tools/live-stats.mjs) at block 11,148,895 (2 Dec 2026, 13:27 UTC). The app's landing page and [/judges](https://coldread-app-sepia.vercel.app/judges) show the same counts, read from the chain in your tab on every visit.
@@ -72,26 +94,6 @@ Read from Diana by [`tools/live-stats.mjs`](tools/live-stats.mjs) at block 11,14
 4. Terminal (after `npm ci`): `node tools/live-stats.mjs` prints the table above for the current block.
 
 **Why it needs post-quantum crypto:** hiring records are kept for years, and the chain is public forever. A name sealed today with classical key exchange can be copied now and opened after Q-Day. Here the name is AES-256-GCM under a key that leaves the applicant's browser only sealed with ML-KEM-1024 (QoreSeal hybrid), and only after a shortlist that the chain has checked with ML-DSA-87.
-
-## Contents
-
-1. [Live right now](#live-right-now)
-1. [Verify in 2 minutes](#verify-in-2-minutes)
-2. [A full round from QoreX wallets: job #19](#a-full-round-from-qorex-wallets-job-19)
-3. [Use it with QoreX](#use-it-with-qorex)
-4. [The problem](#the-problem)
-5. [What it does](#what-it-does)
-6. [How a job runs](#how-a-job-runs)
-7. [Where the name lives](#where-the-name-lives)
-8. [Threat model and failure cases](#threat-model-and-failure-cases)
-9. [Built on QoreChain](#built-on-qorechain)
-10. [What the contract guarantees](#what-the-contract-guarantees)
-11. [Evidence](#evidence)
-12. [What we used](#what-we-used)
-13. [Run it](#run-it)
-14. [Repository map](#repository-map)
-15. [Credits](#credits)
-16. [Licence](#licence)
 
 ## Verify in 2 minutes
 
