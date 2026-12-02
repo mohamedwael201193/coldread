@@ -15,6 +15,18 @@ the accounts and keys, and decides what is submitted.
 - the relayer API in `api/`, the CLI tools in `tools/`, and the deploy and re-verification scripts in `contracts/script/`
 - the documentation in `docs/`, the operator record in `ops/`, the README and its diagrams
 
+## What the agent also did
+
+- Ran the live tests on the Diana testnet: it drove a browser with QoreX holding the team's own test wallets (employer and three panel members) and created the test applicants for jobs 19 to 21. Those are team test identities, labelled as such in the README, and their recovery phrases are kept in local files outside this repository.
+- Measured the byte sizes, gas figures and transaction hashes quoted in the README by reading them back from the chain.
+- Did not post, submit or message anything on the owner's behalf.
+
+The contract audit in `docs/audit/` was produced by a separate AI audit tool, not by this agent. Its findings were triaged by hand in `docs/AUDIT.md`.
+
+## What runs in the product
+
+Coldread itself runs no AI model. No applicant, panel or employer data is sent to any AI service: the app, the API and the contract do not call one.
+
 ## What was verified independently of the agent's own claims
 
 - On-chain figures in the README were read from the Diana EVM RPC and the Cosmos REST API: transaction receipts, event logs, bytecode, balances and EVM window state.
