@@ -4,7 +4,7 @@ Date: 30 November 2026
 Contract: `contracts/src/Coldread.sol` with `contracts/src/PqcLib.sol`, deployed on QoreChain Diana testnet at `0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`.
 Report: [`docs/audit/coldread-qcaia-2026-11-30.pdf`](audit/coldread-qcaia-2026-11-30.pdf), produced by the QoreChain AI contract auditor (QCAIA) on the flattened source (setting "Ethereum (EVM/Solidity)"). Score 82/100, risk level MEDIUM, 0 critical, 1 high, 2 medium, 1 low, 1 info. Quantum readiness reads "not scored", which is expected for the Solidity setting.
 
-The auditor reads pasted source only. It does not compile, run tests or see the chain, and its own documentation calls it a second look, not a formal audit. Each finding below was checked against the code and the test suite (`forge test`: 223 tests, 0 failures). The deployed contract was not changed.
+The auditor reads pasted source only. It does not compile, run tests or see the chain, and its own documentation calls it a second look, not a formal audit. Each finding below was checked against the code and the test suite (`forge test` on 2 Dec 2026: 211 tests passed, 0 failed). The deployed contract was not changed.
 
 | # | Auditor severity | Finding | Our verdict |
 |---|---|---|---|
