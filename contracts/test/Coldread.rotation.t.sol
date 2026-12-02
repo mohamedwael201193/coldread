@@ -102,4 +102,19 @@ contract RotationTest is Base {
         assertTrue(cold.getJob(1).committed);
         assertEq(cold.getJob(1).revealCount, 2);
     }
+
+
+    /// The employer rotates its x/pqc key after the shortlist: its release acknowledgement, signed with the
+    /// retired key, is refused (the job pinned the employer's key hash at creation, the registry moved on).
+    function testEmployerAckRefusedAfterEmployerRotation() public {
+        _job1Committed();
+        _release(1, 2);
+        address employer = _addr("actors/employer.address");
+        _rotate(employer, _otherKey(0x07));
+        string memory base = "acks/j1_a2_s3_true";
+        _allowFixture("actors/employer.pk", string.concat(base, ".ackSig"), _b32(string.concat(base, ".ackDigest")));
+        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, employer));
+        cold.ackRelease(_appId(1, 2), 3, true, T0 + 30000, _bytes(string.concat(base, ".ackSig")));
+        assertEq(cold.acks(_appId(1, 2), 3), 0);
+    }
 }
