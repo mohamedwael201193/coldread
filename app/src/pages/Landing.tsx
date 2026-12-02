@@ -98,7 +98,7 @@ export function Landing() {
             <Rise as="h1" className="cr-display" text="Judge the work" muted="cold." breakAfter={2} immediate />
             <p className="cr-hero__deck">Names unlock only after the shortlist is signed on chain.</p>
             <p className="cr-lead">
-              Candidates apply from throwaway keys with their skills sealed to a three-member panel (run by the Coldread team in this demo) and their
+              Candidates apply from throwaway keys with their skills sealed to a three-member panel (Coldread-operated demo accounts) and their
               identity locked under a key only they hold. The panel signs a capped shortlist with post-quantum
               signatures; only then can the shortlisted release who they are.
             </p>

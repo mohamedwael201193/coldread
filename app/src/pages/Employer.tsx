@@ -196,7 +196,7 @@ export function Employer() {
             </label>
           ))}
         </div>
-        <p className="cr-fine">The default panel is three QoreX wallets the Coldread team runs, so a job posted here gets reviewed. Put your own reviewers' addresses here to run the whole round yourselves.</p>
+        <p className="cr-fine">The default panel is three Coldread-operated QoreX demo accounts, so a job posted here gets reviewed. Put your own reviewers' addresses here to run the whole round yourselves.</p>
         <button className="cr-btn cr-btn--ghost" onClick={() => void runChecks()} disabled={!acct || checking} data-testid="check-panel-btn">
           <span>{checking ? 'Reading the chain…' : 'Check keys on chain'}</span>
         </button>

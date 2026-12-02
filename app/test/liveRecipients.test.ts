@@ -129,7 +129,7 @@ describe('Apply step copy on a live job', () => {
   const src = readFileSync(new URL('../src/pages/Apply.tsx', import.meta.url), 'utf8');
   it('funding line and pre-seal review use live wording when the job is live', () => {
     expect(src).toContain('on this job the step funds the throwaway account');
-    expect(src).toContain("sealed to the 3 panel members (team-held keys, verified against the chain pins)");
+    expect(src).toContain("sealed to the 3 panel members (Coldread-operated keys, verified against the chain pins)");
   });
 });
 

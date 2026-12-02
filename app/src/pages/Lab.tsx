@@ -178,7 +178,7 @@ export function Lab() {
             </span>
           </p>
           <Banner kind="info">
-            LAB job: the panel, employer and applicants are team-run lab accounts and the deadlines are
+            LAB job: the panel, employer and applicants are Coldread-operated lab accounts and the deadlines are
             shortened to minutes so the whole lifecycle fits one run. Nothing on this page is an outside
             participant, and no attack is claimed that does not have a transaction behind it.
           </Banner>

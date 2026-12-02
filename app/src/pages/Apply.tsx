@@ -81,7 +81,7 @@ export function Apply() {
     if (!isLive) return;
     let off = false;
     loadLiveRecipients(BigInt(id ?? '0'))
-      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (team-held keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
+      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (Coldread-operated keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
       .catch((e) => { if (!off) setKeysInfo({ kind: 'error', text: `Panel keys could not be verified: ${e instanceof Error ? e.message : String(e)}. Applying is blocked until they verify.` }); });
     return () => { off = true; };
   }, [isLive, id]);
@@ -163,7 +163,7 @@ export function Apply() {
       // and refuses to seal when any check fails.
       const realRecipients = isLab ? null : await loadLiveRecipients(jobId);
       const recipients = realRecipients ?? labDemoRecipients();
-      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (team-held keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
+      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (Coldread-operated keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
       const skillsEnvelope = sealSkills(
         { jobId, appId, recipients, sealMode: 'hybrid' },
         skillsBytes,
@@ -424,7 +424,7 @@ export function Apply() {
           <h2>What will be public</h2>
           <dl className="cr-review__rows">
             <div><dt>Throwaway address</dt><dd className="cr-mono">{master ? privateKeyToAccount(`0x${Buffer.from(keyMaterial(master, 1n).secp).toString('hex')}` as Hex).address : '—'}</dd></div>
-            <div><dt>Skills envelope</dt><dd>{isLive && keysInfo.kind === 'real' ? 'sealed to the 3 panel members (team-held keys, verified against the chain pins)' : 'sealed to 3 reviewers (LAB demo keys)'} · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
+            <div><dt>Skills envelope</dt><dd>{isLive && keysInfo.kind === 'real' ? 'sealed to the 3 panel members (Coldread-operated keys, verified against the chain pins)' : 'sealed to 3 reviewers (LAB demo keys)'} · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Identity</dt><dd>locked ciphertext · {new TextEncoder().encode(JSON.stringify({ name, contact })).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Names</dt><dd>never public unless you release after the shortlist</dd></div>
           </dl>

@@ -29,7 +29,7 @@ export function LabDetail() {
         deadlines. Each row states the revert the contract must return and the transaction that returned it.
       </p>
       <Banner kind="info">
-        LAB job: team-run accounts and minute-scale deadlines, so one run covers apply, commit, reveal,
+        LAB job: Coldread-operated accounts and minute-scale deadlines, so one run covers apply, commit, reveal,
         shortlist and release. The attacks are refused by the same contract code the live jobs use.
       </Banner>
       <LabAttacksTable />
