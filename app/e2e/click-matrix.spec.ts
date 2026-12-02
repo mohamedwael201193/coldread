@@ -503,6 +503,19 @@ test.describe('proof, judges, lab, me', () => {
     expectClean(c);
   });
 
+  test('proof re-check: every check passes in the tab, one changed digit refuses', async ({ page }) => {
+    test.setTimeout(120_000);
+    const c = collectErrors(page);
+    await page.goto('/proof/19');
+    await page.getByTestId('proof-recheck-btn').click();
+    await expect(page.getByTestId('proof-recheck-summary')).toContainText(/9 of 9 checks pass/, { timeout: 90_000 });
+    await expect(page.getByTestId('proof-recheck-summary')).toContainText(/11 of 11 signatures verified here/);
+    await expect(page.locator('[data-testid="proof-recheck-rows"] [data-status="fail"]')).toHaveCount(0);
+    await page.getByTestId('proof-tamper-btn').click();
+    await expect(page.getByTestId('proof-tamper-result')).toContainText('Refused');
+    expectClean(c);
+  });
+
   test('me empty state: no applications yet, with a working link to apply', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/me');
