@@ -11,6 +11,12 @@ import { vaultDel, vaultGet } from '../lib/store';
 import { Tag } from '../components/bits';
 import { Banner } from '../components/misc';
 
+/** A stored ISO time, shown in the reader's own time zone. */
+const fmtWhen = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+};
+
 export function Me() {
   const [apps, setApps] = useState(listLocalApps);
   const [msg, setMsg] = useState('');
@@ -97,7 +103,7 @@ export function Me() {
             <div>
               <h2 className="cr-mono">{a.appId.slice(0, 18)}…</h2>
               <p>Job {a.jobId} · {passed[a.appId] ? 'Not shortlisted: the shortlist is on chain and your name stays sealed' : a.status} · {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
-              <p className="cr-mono">applicant {a.applicant}<br />applied {a.createdAt}{a.tx ? <><br />tx {a.tx}</> : ''}</p>
+              <p className="cr-mono">applicant {a.applicant}<br />applied {fmtWhen(a.createdAt)}{a.tx ? <><br />tx {a.tx}</> : ''}</p>
             </div>
             <div className="cr-jobcard__end">
               {a.status === 'Shortlisted' && (
