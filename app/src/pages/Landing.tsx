@@ -232,9 +232,9 @@ export function Landing() {
             <text x="40" y="40" fill="#F7F3EA" fontSize="14">1 · Seal skills</text>
             <text x="320" y="40" fill="#F7F3EA" fontSize="14">2 · Commit scores blind</text>
             <text x="600" y="40" fill="#F7F3EA" fontSize="14">3 · Sign shortlist → release</text>
-            <text x="40" y="100" fill="#A9A297" fontSize="12">ML-KEM-1024 + X25519</text>
-            <text x="320" y="100" fill="#A9A297" fontSize="12">keccak256(doc) + salt</text>
-            <text x="600" y="100" fill="#A9A297" fontSize="12">ML-DSA-87 · pqcVerify 0x…0a01</text>
+            <text x="40" y="100" fill="#A9A297" fontSize="14">ML-KEM-1024 + X25519</text>
+            <text x="320" y="100" fill="#A9A297" fontSize="14">keccak256(doc) + salt</text>
+            <text x="600" y="100" fill="#A9A297" fontSize="14">ML-DSA-87 · pqcVerify 0x…0a01</text>
           </svg>
           <div className="cr-diagram-steps" aria-label="Seal the skills to the panel, commit scores blind, sign the shortlist, release the key">
             <div><strong>1 · Seal skills</strong><span>ML-KEM-1024 + X25519</span></div>

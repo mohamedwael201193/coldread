@@ -19,7 +19,7 @@ export function FlowDiagram({ paused, onToggle }: { paused: boolean; onToggle: (
   return (
     <figure className={`cr-flow${paused ? ' cr-flow--paused' : ''}`} data-testid="flow-diagram">
       <svg
-        viewBox="0 0 560 96"
+        viewBox="0 0 560 48"
         role="img"
         aria-label="Blind review, end to end: apply, commit, reveal, sign, release. A pulse travels the line once every 3.2 seconds."
       >
@@ -31,10 +31,17 @@ export function FlowDiagram({ paused, onToggle }: { paused: boolean; onToggle: (
         {FLOW_STEPS.map((s, i) => (
           <g key={s}>
             <circle cx={NODE_X[i]} cy="32" r="7" className={`cr-flow__node cr-flow__node--${i + 1}`} />
-            <text x={NODE_X[i]} y="66" className="cr-flow__label" textAnchor="middle">{s}</text>
           </g>
         ))}
       </svg>
+      {/* Labels are HTML, not SVG text, so they stay at a fixed 14px instead of
+          scaling down with the diagram; the first and last anchor to the
+          edges so "Release" is never clipped. */}
+      <div className="cr-flow__labels" aria-hidden="true">
+        {FLOW_STEPS.map((s, i) => (
+          <span key={s} className={`cr-flow__label${i === 0 ? ' is-first' : i === FLOW_STEPS.length - 1 ? ' is-last' : ''}`} style={{ left: `${(NODE_X[i] / 560) * 100}%` }}>{s}</span>
+        ))}
+      </div>
       <div className="cr-flow__row">
         <button
           type="button"
