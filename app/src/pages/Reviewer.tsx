@@ -271,7 +271,7 @@ export function Reviewer() {
       <p className="cr-lead--sm">Read only the work. Lock your scores before seeing anyone else’s. Then sign. Every step below is a real transaction on the QoreChain testnet.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
-      <Banner kind="info">Demo job {String(jobId)} on the live contract. Its three reviewers and the employer use public demo keys, so anyone can act as a reviewer here. The two seeded applications are team test applications. Testnet only, no value. A real job uses its panel’s own keys (tools/reviewer-kit.mjs).</Banner>
+      <Banner kind="info">Demo job {String(jobId)} on the live contract. Its three reviewers and the employer use public demo keys, so anyone can act as a reviewer here. The two seeded applications are Coldread-operated demo applications. Testnet only, no value. A real job uses its panel’s own keys (tools/reviewer-kit.mjs).</Banner>
 
       <section className="cr-card" data-testid="reviewer-key">
         <h2>1 · Job and reviewer key</h2>
