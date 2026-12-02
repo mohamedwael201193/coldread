@@ -498,6 +498,10 @@ test.describe('proof, judges, lab, me', () => {
     await expect(page.locator('h1')).toContainText('Attack lab');
     await expect(page.locator('[data-testid="lab-table"] tbody tr')).toHaveCount(22);
     await expect(page.getByTestId('lab-replay-btn')).toBeEnabled();
+    await page.getByTestId('lab-replay-btn').click();
+    await expect(page.getByTestId('lab-replay-summary')).toContainText('21 of 21 stopped by the check each was aimed at', { timeout: 60_000 });
+    await expect(page.getByTestId('lab-replay-summary')).not.toContainText('running', { timeout: 60_000 });
+    await expect(page.getByTestId('lab-replay-summary')).toContainText(/(\d+) of \1 controls accepted/);
     await page.getByTestId('lab-page').getByRole('link', { name: /^#\d+$/ }).first().click();
     await expect(page).toHaveURL(/\/job\/\d+$/);
     expectClean(c);

@@ -10,7 +10,7 @@ Testnet only. Every figure in this app is labelled LIVE (read from chain or API 
 - [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): one full round on chain. Posted, scored, shortlisted, released and opened from four QoreX wallets. Every transaction is listed with its block.
 - [Proof of job #21](https://coldread-app-sepia.vercel.app/proof/21): a second full round, run on the live site on 2 Dec 2026.
 - [For judges](https://coldread-app-sepia.vercel.app/judges): a three-minute path, a requirement-to-evidence table, the recorded transactions and what to discount.
-- [Attack lab](https://coldread-app-sepia.vercel.app/lab): 22 real attack transactions on the testnet, RECORDED 1 Dec 2026. "Replay all attacks now" re-runs each one as a free eth_call against the latest block. 21 reverted with a decoded error. The contract accepts A17 (a release it cannot see inside), and the panel and employer flag it with ackRelease(ok=false).
+- [Attack lab](https://coldread-app-sepia.vercel.app/lab): 22 real attack transactions on the testnet, RECORDED 1 Dec 2026. "Replay all attacks now" re-runs each one as a free eth_call at the block just before it landed, so each hits the check it was aimed at: 21 of 21 stopped by that check, plus honest controls that must be accepted. The contract accepts A17 (a release it cannot see inside), and the panel and employer flag it with ackRelease(ok=false).
 - LAB demo job: on the landing page, "Apply cold" runs the same flow in this browser only, with public demo keys. It is labelled LAB on every screen.
 
 ## Desks

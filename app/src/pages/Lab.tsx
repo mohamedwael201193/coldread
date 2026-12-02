@@ -237,53 +237,73 @@ export function Lab() {
   );
 }
 
-type Replayed = { id: string; outcome: 'reverted' | 'accepted' | 'error'; name: string };
+type Replayed = { id: string; outcome: 'reverted' | 'accepted' | 'error'; name: string; atBlock?: number };
 
-/** Re-run every recorded attack now, as a free eth_call at the latest block. */
+/** Re-run every recorded attack at the block before it landed, plus honest controls. */
 function LabReplay() {
   const [rows, setRows] = useState<Replayed[]>([]);
+  const [controls, setControls] = useState<Replayed[]>([]);
   const [busy, setBusy] = useState(false);
-  const [block, setBlock] = useState<string>('');
+  const [done, setDone] = useState(false);
   const [err, setErr] = useState('');
+  const attackRows = DATA.rows.filter((r) => r.tx && r.block);
   const run = async () => {
-    setBusy(true); setRows([]); setErr(''); setBlock('');
+    setBusy(true); setRows([]); setControls([]); setErr(''); setDone(false);
     try {
-      const { replayAll } = await import('../lib/labReplay');
-      const b = await replayAll(DATA.rows, (r) => setRows((x) => [...x, r]));
-      setBlock(b.toLocaleString('en-US'));
+      const { replayAll, replayControls } = await import('../lib/labReplay');
+      await replayAll(DATA.rows, (r) => setRows((x) => [...x, r]));
+      const blocks = attackRows.map((r) => r.block as number);
+      const exclude = new Set(attackRows.map((r) => (r.tx as string).toLowerCase()));
+      await replayControls(Math.min(...blocks) - 100, Math.max(...blocks), exclude, (r) => setControls((x) => [...x, r]));
+      setDone(true);
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };
   const recorded = (id: string) => DATA.rows.find((r) => r.id === id)?.revert?.decoded?.name ?? '';
-  const refused = rows.filter((r) => r.outcome === 'reverted').length;
-  const same = rows.filter((r) => r.outcome === 'reverted' && r.name === recorded(r.id)).length;
+  const aimed = rows.filter((r) => recorded(r.id));
+  const stopped = aimed.filter((r) => r.outcome === 'reverted' && r.name === recorded(r.id)).length;
+  const a17 = rows.find((r) => !recorded(r.id));
+  const ctrlOk = controls.filter((c) => c.outcome === 'accepted').length;
   return (
     <section className="cr-card" data-testid="lab-replay">
       <h2>Re-run every attack now</h2>
       <p>
         Replays each recorded attack transaction from the same sender, with the same calldata, as a free
-        eth_call against today&rsquo;s chain state. Nothing is signed or sent. State has moved on since the run
-        (deadlines passed, shortlists committed), so a refusal today can name a different, earlier gate; the
-        table says when it does.
+        eth_call at the block just before it originally landed. At that block the check it was aimed at is
+        still reachable, so a refusal shows that exact check working, not just that the job has since
+        closed. Controls are the honest transactions of the same run, replayed the same way; they must be
+        accepted. Nothing is signed or sent.
       </p>
       <button className="cr-btn cr-btn--primary cr-btn--sm" onClick={() => void run()} disabled={busy} data-testid="lab-replay-btn">
-        <span>{busy ? `Replaying ${rows.length} of ${DATA.rows.filter((r) => r.tx).length}…` : 'Replay all attacks now'}</span>
+        <span>{busy ? `Replaying ${rows.length + controls.length}…` : 'Replay all attacks now'}</span>
       </button>
       {err && <Banner kind="error">{err}</Banner>}
       {rows.length > 0 && (
         <>
           <p className="cr-fine" data-testid="lab-replay-summary">
-            <Tag kind="LIVE" /> {block ? `at block ${block}: ` : ''}{refused} of {rows.length} refused today · {same} with the same error as the recorded run
+            <Tag kind="LIVE" /> {stopped} of {aimed.length} stopped by the check each was aimed at
+            {a17 ? ` · A17 ${a17.outcome === 'accepted' ? 'accepted, by design (the chain cannot see inside a ciphertext)' : a17.name}` : ''}
+            {controls.length > 0 ? ` · ${ctrlOk} of ${controls.length} controls accepted` : ''}
+            {done ? '' : ' · running'}
           </p>
           <div className="cr-scrollx cr-status-cards">
             <table className="cr-table">
-              <thead><tr><th>Attack</th><th>Recorded</th><th>Today</th></tr></thead>
+              <thead><tr><th>Attack</th><th>Aimed at</th><th>Replayed at block</th><th>Result</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td className="cr-mono" data-label="Attack">{r.id}</td>
-                    <td className="cr-mono" data-label="Recorded">{recorded(r.id) || 'accepted (by design)'}</td>
-                    <td className="cr-mono" data-label="Today">{r.outcome === 'reverted' ? `reverted ${r.name}` : r.name}</td>
+                    <td className="cr-mono" data-label="Aimed at">{recorded(r.id) || 'none (accepted by design)'}</td>
+                    <td className="cr-mono" data-label="Replayed at block">{r.atBlock?.toLocaleString('en-US')}</td>
+                    <td className="cr-mono" data-label="Result">{r.outcome === 'reverted' ? `reverted ${r.name}${r.name === recorded(r.id) ? ' (aimed check)' : ''}` : r.name}</td>
+                  </tr>
+                ))}
+                {controls.map((c) => (
+                  <tr key={`c-${c.id}`} data-testid="lab-control-row">
+                    <td className="cr-mono" data-label="Attack">control</td>
+                    <td className="cr-mono" data-label="Aimed at">honest {c.id}</td>
+                    <td className="cr-mono" data-label="Replayed at block">{c.atBlock?.toLocaleString('en-US')}</td>
+                    <td className="cr-mono" data-label="Result">{c.outcome === 'accepted' ? 'accepted' : `${c.outcome} ${c.name}`}</td>
                   </tr>
                 ))}
               </tbody>
