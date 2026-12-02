@@ -18,7 +18,8 @@ const CONTRACT = COLDREAD_ADDRESS as Address;
 const abi = COLDREAD_ABI as any;
 const KS_ABI = parseAbi(['function pqcKeyStatus(address) view returns (bool, uint8, bytes, bool)']);
 
-export type Status = 'pass' | 'fail' | 'skip' | 'run';
+/** 'na' = not applicable to this job (for example nothing was sealed because there are no applications). */
+export type Status = 'pass' | 'fail' | 'skip' | 'run' | 'na';
 export interface CheckRow { id: string; title: string; status: Status; detail: string }
 export interface SigItem { tx: Hex; block: number; fn: string; role: string; signer: Address; digest: Hex; sig: Hex; pk: Hex; ok: boolean }
 export interface ProofBundle {
@@ -177,7 +178,14 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
   for (const [addr, pin] of kpairs) {
     try { const k = await withRetry(() => fetchMlkemPublicKey({ rest: COSMOS_REST, address: addr })); if (sha256(k).toLowerCase() === pin.toLowerCase()) kemOk++; else kemBad++; } catch { kemBad++; }
   }
-  put({ id: 'kem', title: 'ML-KEM-1024 recipient keys', status: kemBad ? 'fail' : 'pass', detail: `${kemOk} of ${kpairs.length} registered ML-KEM-1024 keys hash to the pins the applicants sealed to.` });
+  const appCount = ev.ApplicationSubmitted.length;
+  put({
+    id: 'kem', title: 'ML-KEM-1024 recipient keys',
+    status: kemBad ? 'fail' : appCount === 0 ? 'na' : 'pass',
+    detail: appCount === 0
+      ? `N/A: no application has sealed to these keys yet. The pins themselves are valid: ${kemOk} of ${kpairs.length} registered ML-KEM-1024 keys hash to the pins stored with the job.`
+      : `${kemOk} of ${kpairs.length} registered ML-KEM-1024 keys hash to the pins the applicants sealed to.`,
+  });
 
   // 6. Blind scoring: every reveal opens its earlier commit
   const commits = new Map(ev.ScoresCommitted.map((l) => [Number(l.args.memberIdx), l]));
@@ -216,7 +224,7 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
   const appIds = ev.ApplicationSubmitted.map((l) => l.args.appId as Hex);
   let never = 0;
   for (const id of appIds) { const [nr] = (await withRetry(() => rd('neverRevealable', [id]))) as [boolean, number]; if (nr) never++; }
-  put({ id: 'never', title: 'Sealed for good', status: 'pass', detail: `${never} of ${appIds.length} applications can never be opened, by the contract's own view.` });
+  put({ id: 'never', title: 'Sealed for good', status: appIds.length === 0 ? 'na' : 'pass', detail: appIds.length === 0 ? 'N/A: this job has no applications, so nothing is sealed yet.' : `${never} of ${appIds.length} applications can never be opened, by the contract's own view.` });
 
   return {
     kind: 'coldread-proof-v1', jobId: String(jobIdNum), contract: CONTRACT, chainId: CHAIN_ID, atBlock: atBlock.toString(), checkedAt: new Date().toISOString(),

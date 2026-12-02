@@ -71,6 +71,7 @@ export function ProofRecheck({ jobId }: { jobId: number }) {
   const passed = rows.filter((r) => r.status === 'pass').length;
   const failed = rows.filter((r) => r.status === 'fail').length;
   const skipped = rows.filter((r) => r.status === 'skip').length;
+  const notApplicable = rows.filter((r) => r.status === 'na').length;
   const sorted = ORDER.map((id) => rows.find((r) => r.id === id)).filter(Boolean) as CheckRow[];
   const pct = Math.round((done / ORDER.length) * 100);
 
@@ -99,7 +100,7 @@ export function ProofRecheck({ jobId }: { jobId: number }) {
               <span className="cr-recheck__dot" aria-hidden="true" />
               <div>
                 <b>{r.title}</b>
-                <span className="cr-recheck__word">{r.status === 'run' ? 'checking' : r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'FAIL' : 'not yet'}</span>
+                <span className="cr-recheck__word">{r.status === 'run' ? 'checking' : r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'FAIL' : r.status === 'na' ? 'N/A' : 'not yet'}</span>
                 <p>{r.detail}</p>
               </div>
             </li>
@@ -119,7 +120,7 @@ export function ProofRecheck({ jobId }: { jobId: number }) {
       {bundle && (
         <>
           <p className="cr-recheck__sum" data-testid="proof-recheck-summary">
-            <Tag kind="LIVE" /> {failed ? `${failed} of ${rows.length} checks failed` : `${passed} of ${rows.length} checks pass`}{skipped ? `, ${skipped} not reached yet (the job is still ${skipped > 1 ? 'before those steps' : 'before that step'}), 0 failed` : ''} at block {Number(bundle.atBlock).toLocaleString('en-US')} · {bundle.signatures.filter((s) => s.ok).length} of {bundle.signatures.length} signature{bundle.signatures.length === 1 ? '' : 's'} verified here · {(ms / 1000).toFixed(1)} s
+            <Tag kind="LIVE" /> {failed ? `${failed} of ${rows.length} checks failed` : `${passed} of ${rows.length - notApplicable} checks pass`}{notApplicable ? `, ${notApplicable} not applicable (no applications)` : ''}{skipped ? `, ${skipped} not reached yet (the job is still ${skipped > 1 ? 'before those steps' : 'before that step'}), 0 failed` : ''} at block {Number(bundle.atBlock).toLocaleString('en-US')} · {bundle.signatures.filter((s) => s.ok).length} of {bundle.signatures.length} signature{bundle.signatures.length === 1 ? '' : 's'} verified here · {(ms / 1000).toFixed(1)} s
           </p>
           <div className="cr-recheck__actions">
             <button className="cr-btn cr-btn--ghost cr-btn--sm" onClick={() => void tamper()} data-testid="proof-tamper-btn"><span>Change one digit and check again</span></button>

@@ -628,7 +628,7 @@ section[id], .cr-page { scroll-margin-top: 88px; }
 .cr-recheck__row { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--cr-line); border-radius: 8px; background: var(--cr-surface); animation: cr-fade-in 280ms var(--cr-ease) both; }
 .cr-recheck__row b { font-size: 15px; }
 .cr-recheck__row p { margin: 4px 0 0; font-size: 14px; color: var(--cr-ink-2); overflow-wrap: anywhere; }
-.cr-recheck__word { margin-left: 10px; font: 600 13px/1 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cr-muted); }
+.cr-recheck__word { margin-left: 10px; font: 600 14px/1 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cr-muted); }
 .cr-recheck__row.is-pass .cr-recheck__word { color: var(--cr-live); }
 .cr-recheck__row.is-fail { border-color: var(--cr-err); }
 .cr-recheck__row.is-fail .cr-recheck__word { color: var(--cr-err); }
