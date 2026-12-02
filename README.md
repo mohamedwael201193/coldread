@@ -28,7 +28,7 @@
   <a href="docs/media/coldread-demo-film.mp4">Film (2:57)</a> ·
   <a href="https://build.qorechain.io/p/coldread">Submission page</a> ·
   <a href="https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet">Explorer (switch to Testnet)</a> ·
-  <a href="#proofs-and-evidence">Proofs</a>
+  <a href="#proof-index">Proofs</a>
 </p>
 
 **Blind hiring on QoreChain.** A candidate's name exists only inside one ciphertext, and that ciphertext opens only after a post-quantum signed shortlist is committed on chain.
