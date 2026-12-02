@@ -3,7 +3,7 @@
 // Network mode first catches the committed ledger up to the chain head from
 // event logs (tools/indexer.mjs into a temp dir); --offline uses the file as is.
 // One line per check `PASS|FAIL|SKIP id description`; ends `N passed, M failed, K skipped`;
-// exit 1 on any failure. --offline runs checks 3, 4, 6, 8, 11 from the
+// exit 1 on any failure. --offline runs checks 3, 4, 6, 8, 11, 13 from the
 // committed ledger (CI without network); network mode adds 1, 2, 5, 7, 9, 10, 12.
 import { readFileSync, existsSync, mkdtempSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -457,6 +457,27 @@ async function main() {
   // 11. Claims table: every README claim hash exists in the ledger and passes check 2.
   const txCount = (ledger.txs ?? []).length;
   check("11", txCount ? "PASS" : "SKIP", `claims table: ${txCount} ledger tx row(s)${txCount ? " (receipts checked in 2)" : " — no rows yet"}`);
+
+  // 13. Mutation results (offline): every mutant in contracts/script/mutations.json was run and killed, the
+  //     accept-all mutant failed >= 10 real-crypto tests, and each mutant still applies to the current source.
+  {
+    const mp = join(repo, "contracts", "script", "mutations.json");
+    const rp = join(repo, "contracts", "mutations-results.json");
+    if (existsSync(mp) && existsSync(rp)) {
+      const defs = JSON.parse(readFileSync(mp, "utf8"));
+      const out = JSON.parse(readFileSync(rp, "utf8"));
+      const byId = new Map((out.results ?? []).map((r) => [r.id, r]));
+      const missing = defs.mutations.filter((m) => !byId.has(m.id)).map((m) => m.id);
+      const alive = defs.mutations.filter((m) => byId.get(m.id) && !byId.get(m.id).killed).map((m) => m.id);
+      const stale = defs.mutations.filter((m) => readFileSync(join(repo, "contracts", m.file), "utf8").split(m.search).length !== 2).map((m) => m.id);
+      const acceptAll = out.acceptAll?.killed === true && (out.acceptAll.failedTests ?? []).length >= 10;
+      const ok = !missing.length && !alive.length && !stale.length && acceptAll;
+      const why = [missing.length && `missing ${missing}`, alive.length && `alive ${alive}`, stale.length && `stale ${stale}`, !acceptAll && "accept-all below 10"].filter(Boolean).join("; ");
+      check("13", ok ? "PASS" : "FAIL", `mutation results: ${defs.mutations.length - alive.length - missing.length} of ${defs.mutations.length} killed, accept-all ${(out.acceptAll?.failedTests ?? []).length} real-crypto failures, all still apply to the source${why ? ` (${why})` : ""}`);
+    } else {
+      check("13", "SKIP", "mutation results: files not found");
+    }
+  }
 
   // 12. Relayer status (LIVE only, informational — never FAILs)
   if (offline) {
