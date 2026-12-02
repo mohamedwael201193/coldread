@@ -102,4 +102,30 @@ contract WithdrawRaceTest is Base {
             Coldread.NotInReview.selector
         );
     }
+
+    /// Real residual: while fewer than k scores are revealed, one applicant can
+    /// withdraw and push activeCount under minApplicants (the anonymity-set
+    /// floor). The shortlist then cannot commit and the job expires. Mitigation:
+    /// the panel reveals as soon as the commit window allows, which closes
+    /// withdrawals; the employer can set minApplicants below the expected count.
+    /// Contract not changed: the lock and the floor are both deliberate.
+    function testWithdrawBelowMinApplicantsBlocksShortlist() public {
+        vm.roll(100);
+        _createJob(1);
+        _applyMany(1, 6); // minApplicants is 6
+        vm.warp(APPLY_END + 1);
+        _commitScore(1, 0);
+        _commitScore(1, 1);
+        _commitScore(1, 2);
+        _withdraw(1, 1);
+        assertEq(cold.getJob(1).activeCount, 5);
+        _revealAll();
+        (, bytes32[] memory appIds, uint8[] memory signerIdx, bytes[] memory sigs) = _shortlistParts("j1_six");
+        _expectRevertSel(
+            abi.encodeCall(cold.commitShortlist, (1, appIds, signerIdx, sigs, REVIEW_END)),
+            Coldread.NotEnoughApplicants.selector
+        );
+        vm.warp(REVIEW_END + 1);
+        assertEq(uint256(cold.stateOf(1)), uint256(Coldread.JobState.Expired));
+    }
 }

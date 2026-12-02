@@ -36,6 +36,12 @@ README; each entry states the impact and the plan.
   Tradeoff: an applicant can no longer withdraw after the panel starts
   revealing; before that point withdrawal works as before. Invariant I13 holds
   `activeCount` fixed after that point.
+  Residual (QCAI Stage 2, tests in `Coldread.withdraw.t.sol`): before k reveals, a
+  withdrawal can push `activeCount` under `minApplicants`, so `commitShortlist`
+  reverts with `NotEnoughApplicants` and the job expires. No name, signature or
+  shortlist is at risk. Not fixed (the deployment is frozen); the panel should
+  reveal as soon as the commit window allows, and the employer should leave
+  headroom below the expected application count.
 
 - **`block.timestamp` drives the windows.** Application, ack and decision
   windows use block time, which a block producer can shift by a few seconds.
