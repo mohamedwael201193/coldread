@@ -450,7 +450,7 @@ The verifier checks the deployment, recorded receipts, event replay, ciphertext 
 
 In network mode it first brings the committed `evidence/ledger.json` up to the chain head: it runs `tools/indexer.mjs` from the ledger's last block onward into a temporary copy, and prints `INFO ledger: committed snapshot to block A, caught up from chain logs to block B`. So applications made after the last commit are checked too. `--offline evidence/ledger.json` uses the committed file as is (that is what CI runs).
 
-Check 9 reads `evidence/independence.json`, written by `node tools/independence.mjs --job 20`. It says plainly that the employer and all three panel seats are wallets the Coldread team holds, and that no outside person has taken part yet.
+Check 9 is per job. It reads `evidence/independence-<job>.json`, written by `node tools/independence.mjs --job <id>`, and prints SKIP when that job has no file. Job 20 and job 22 say that the employer and all three panel seats are wallets the Coldread team holds. Job 23 says the employer is not a listed team account (an outside wallet driven by an independent judge, funded 1 QOR by the team main wallet to get started) and the three panel seats are listed Coldread accounts. The file is a set of signals, not proof that each seat is a different person.
 
 The ledger carries the transactions themselves: 17 recorded rows, job 2's three applications, job 4's applications, score commits, score reveals, shortlist, acks and release, and job 5's create transaction, each with its hash, result status and target. Check 2 re-reads every receipt from the chain, so a recorded row that no longer matches the chain fails instead of being skipped.
 
