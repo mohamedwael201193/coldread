@@ -31,12 +31,46 @@ export const HealthSchema = ServerHealthSchema.transform((h) => ({
 }));
 export type Health = z.infer<typeof HealthSchema>;
 
+/** An API failure with the HTTP status and the server's error code kept apart, so the UI can explain it. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/** Hours until the funder's daily counters reset (00:00 UTC), rounded up, at least 1. */
+export function hoursUntilUtcMidnight(now: Date = new Date()): number {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((next - now.getTime()) / 3_600_000));
+}
+
+/**
+ * Plain-language text for a failed funding drip: what happened, when to retry, and a way forward that
+ * needs no funder (send the throwaway address a little QOR from any wallet, then press Apply again:
+ * the page sees the balance and skips the drip).
+ */
+export function explainFundError(e: unknown, address: string, now: Date = new Date()): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  const code = e instanceof ApiError ? e.code : '';
+  const way = `Or fund it yourself now: send 0.1 QOR (testnet) from any wallet, for example QoreX's send screen, to your throwaway address ${address}, then press Apply again. The page sees the balance and skips the drip.`;
+  if (code === 'IpDailyLimit') {
+    return `The free funding drip is limited to a few per day for each network address, and yours (or the network you share) has used them. It resets at 00:00 UTC, in about ${hoursUntilUtcMidnight(now)} hour(s). ${way}`;
+  }
+  if (code === 'FunderDailyCap') {
+    return `The shared funder has given out its daily total, so no drip is available right now. It resets at 00:00 UTC, in about ${hoursUntilUtcMidnight(now)} hour(s). ${way}`;
+  }
+  if (code === 'JobNotOpen') return 'This job is no longer open for applications, so the page cannot fund an application for it. Pick an open job.';
+  return `The funding drip failed (${raw}). Try again in a minute. ${way}`;
+}
+
 async function getJson(path: string, init?: RequestInit): Promise<unknown> {
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
   if (!res.ok) {
     let detail = '';
-    try { const b = (await res.json()) as { error?: { code?: string; message?: string } }; if (b?.error?.message) detail = ` ${b.error.code ?? 'Error'}: ${b.error.message}`; } catch { /* no body */ }
-    throw new Error(`API ${path} failed (HTTP ${res.status}).${detail}`);
+    let code = '';
+    try { const b = (await res.json()) as { error?: { code?: string; message?: string } }; if (b?.error?.message) { code = b.error.code ?? 'Error'; detail = ` ${code}: ${b.error.message}`; } } catch { /* no body */ }
+    throw new ApiError(`API ${path} failed (HTTP ${res.status}).${detail}`, res.status, code);
   }
   return res.json();
 }

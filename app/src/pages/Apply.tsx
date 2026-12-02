@@ -226,8 +226,13 @@ export function Apply() {
         if (!(await hasBalance())) {
           setBusy('Funding the throwaway address (proof of work, then a 0.1 QOR drip)…');
           upd(1, { state: 'active', detail: 'proof of work, then a 0.1 QOR drip' });
-          const { fundThrowaway } = await import('../lib/api');
-          fundTx = (await fundThrowaway(jobId, applicant)).tx;
+          const { fundThrowaway, explainFundError } = await import('../lib/api');
+          try {
+            fundTx = (await fundThrowaway(jobId, applicant)).tx;
+          } catch (fe) {
+            upd(1, { state: 'error', detail: 'no drip available, see below' });
+            throw new Error(explainFundError(fe, acct.cosmos));
+          }
           upd(1, { state: 'active', detail: 'sent, waiting for it to land', tx: fundTx });
           let landed = false;
           for (let i = 0; i < 20 && !landed; i++) {
