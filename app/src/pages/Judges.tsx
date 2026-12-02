@@ -61,7 +61,7 @@ export function Judges() {
       <section className="cr-card" data-testid="judges-path">
         <h2>Three minutes</h2>
         <ol className="cr-judgepath">
-          <li><Link to="/proof/19">Proof of job 19</Link>: one full round on chain, run from four QoreX wallets on this site. Every transaction is listed with its block.</li>
+          <li><Link to="/proof/19">Proof of job 19</Link>: one full round on chain, run from four QoreX wallets on this site. Every transaction is listed with its block. Press <em>Check job #19 in this tab</em>: nine checks and all 11 ML-DSA-87 signatures are recomputed in your browser from the chain, in about four seconds. Then change one digit and watch it refuse.</li>
           <li><Link to="/apply/20">Apply to job 20</Link>: no wallet needed. Your answers are sealed in your browser to the panel's ML-KEM-1024 keys; your name stays locked. Open until 16 Dec 2026. The panel reviews it after the window closes.</li>
           <li><Link to="/employer">Employer desk</Link> and <Link to="/panel">panel desk</Link>: with QoreX on the Diana testnet, connect and watch every key read come back from the chain.</li>
           <li><Link to="/lab">Attack lab</Link>: 22 attacks sent to the live contract, one mined transaction each. 21 reverted with the predicted error; one (a wrong key released) is accepted by design and caught by two negative acks on chain. Press <em>Replay all attacks now</em> to re-run every recorded attack as a free eth_call against today&rsquo;s chain.</li>
@@ -127,8 +127,8 @@ export function Judges() {
       </ul>
 
       <h2>Reverify</h2>
-      <pre className="cr-receipt">node tools/reverify.mjs --job &lt;id&gt;   # must end "0 failed"</pre>
-      <p>This page does not run the script. Run it against any job id above; it must end “0 failed”.</p>
+      <p>In the browser: every live proof page has a <em>Re-check it here</em> panel (<Link to="/proof/19">job 19</Link>, <Link to="/proof/21">job 21</Link>). It reads the chain, verifies every signature in the tab, and lets you download the evidence file and open it again offline. From a terminal, key-less and read-only:</p>
+      <pre className="cr-receipt">COLDREAD_ADDRESS={contractAddress} node tools/reverify.mjs --job &lt;id&gt;   # must end "0 failed"</pre>
 
       <p>
         Threat model: <Link to="/lab">attack lab</Link>. One-line departure from the founder’s vault demo:
