@@ -104,7 +104,7 @@ export function Judges() {
       <p className="cr-fine">The combiner is QoreSeal&rsquo;s: SHA3-256 over both shared secrets and both X25519 public values, then HKDF-SHA256 to the key-encryption key; the ML-KEM ciphertext is bound as AEAD data on the key wrap. Order comes from block height, never from timestamps. Full threat model, plaintext map and failure cases: <a href={`${SOURCE_URL}#threat-model-and-failure-cases`} target="_blank" rel="noreferrer">README</a>.</p>
 
       <h2>Job 19, step by step <Tag kind="RECORDED" /></h2>
-      <p>Posted, reviewed and opened from QoreX wallets on the live site, 1 to 2 December 2026. The applicants are Coldread-operated demo accounts; the chain checks are the same for anyone. <Link to="/proof/19">The proof page</Link> reads the same list live from the contract.</p>
+      <p>Posted, reviewed and opened from QoreX wallets on the live site, 1 to 2 December 2026. The applicants are Coldread-operated test accounts; the chain checks are the same for anyone. <Link to="/proof/19">The proof page</Link> reads the same list live from the contract.</p>
       <div className="cr-scrollx cr-status-cards">
       <table className="cr-table" data-testid="claims-table">
         <thead><tr><th>Step</th><th>Block</th><th>Transaction</th></tr></thead>
@@ -120,7 +120,7 @@ export function Judges() {
       <p>
         <Tag kind="LIVE" /> read from the chain or API on this visit. <Tag kind="RECORDED" /> taken verbatim
         from mined logs or committed files. <Tag kind="ILLUSTRATION" /> an explanatory drawing, no data claim.{' '}
-        <Tag kind="LAB" /> the in-browser demo job, no chain transaction. <Tag kind="SNAPSHOT" /> recorded snapshot with its timestamp.
+        <Tag kind="LAB" /> the in-browser sample job, no chain transaction. <Tag kind="SNAPSHOT" /> recorded snapshot with its timestamp.
       </p>
 
       <h2>Relayer status</h2>
@@ -141,12 +141,12 @@ export function Judges() {
 
       <h2>What to discount</h2>
       <ul className="cr-plainlist" data-testid="judges-caveats">
-        <li>Jobs 1 and 2 are smoke jobs sealed to public LAB demo keys: they prove the contract and signatures, not private sealing.</li>
-        <li>Jobs 3 to 18 were run by Coldread-operated demo accounts. Job 5's old panel keys are not on hand to review it, so new applications belong on job 20.</li>
-        <li>Job 20 holds test applications made by Coldread-operated demo accounts and by a reviewer testing for it, including one whose name field reads &ldquo;Independent Judge Test&rdquo;. They are test entries, not candidates; that one&rsquo;s keys are gone, so it stays on chain as Applied.</li>
-        <li>Job 22 checks the in-browser employer inbox key, posted from a Coldread-operated QoreX demo wallet acting as an outside employer. It is not a real opening. Its title is fixed on chain, and the default jobs list hides it.</li>
+        <li>Jobs 1 and 2 are smoke jobs sealed to public LAB sample keys: they prove the contract and signatures, not private sealing.</li>
+        <li>Jobs 3 to 18 were run by Coldread-operated test accounts. Job 5's old panel keys are not on hand to review it, so new applications belong on job 20.</li>
+        <li>Job 20 holds test applications made by Coldread-operated test accounts and by a reviewer testing for it, including one whose name field reads &ldquo;Independent Judge Test&rdquo;. They are test entries, not candidates; that one&rsquo;s keys are gone, so it stays on chain as Applied.</li>
+        <li>Job 22 checks the in-browser employer inbox key, posted from a Coldread-operated QoreX test wallet acting as an outside employer. It is not a real opening. Its title is fixed on chain, and the default jobs list hides it.</li>
         <li>Job 23 was posted from an employer key generated outside our app's account list, which an independent judge drove through <Link to="/employer">/employer</Link> with QoreX and an in-browser inbox key (<Link to="/check/0x8bb546ac5294b2ae76415b21b139cb149cb505a3e61e786f52ba5ff8de453d14">post transaction</Link>). That wallet was funded with 1 QOR from a Coldread team wallet, so it is not an independent employer, and the three panel seats are Coldread-operated, so the per-job independence check says exactly that. Its applications close on 3 Dec 02:39 UTC and scores can only be committed after that, so no names have been opened on it yet: the inbox open path is covered by unit tests, not by a live round.</li>
-        <li>The default panel is three Coldread-operated QoreX demo accounts. Any employer can name their own panel on the employer desk.</li>
+        <li>The default panel is three Coldread-operated QoreX test accounts. Any employer can name their own panel on the employer desk.</li>
         <li>QoreX does not let a website register an ML-KEM key. A wallet's own KEM key and seal-key file come from <code>tools/qorex-kit.mjs</code>, run locally with the same recovery phrase. Without it, the employer desk makes a separate inbox key in the tab, funded by QoreX, which registers its own keys; the job QoreX signs names that inbox. Its words live in the browser vault and the employer's backup, not in QoreX.</li>
         <li>The chain proves the order of events, who signed, and how many names can ever unlock. It does not prove the panel was unbiased.</li>
       </ul>
@@ -171,7 +171,7 @@ export function Judges() {
       </p>
 
       <p>
-        Threat model: <Link to="/lab">attack lab</Link>. One-line departure from the founder’s vault demo:
+        Threat model: <Link to="/lab">attack lab</Link>. One-line departure from the founder’s vault example:
         Coldread <strong>pins</strong> key hashes at job creation, so a rotated key fails closed instead of
         being re-read from the chain on every call. QoreSeal’s specification “has not yet had an external
         review” (spec, line 3). QCAI results are evidence for Tech only — never a PQ point.

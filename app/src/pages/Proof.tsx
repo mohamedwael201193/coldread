@@ -1,7 +1,7 @@
 // Proof page (/proof/:id): process timeline with block numbers, shortlist,
 // released list, never-revealed table, ordering proof, independence panel,
 // verification box, honesty box. LIVE from the contract when deployed;
-// the LAB page shows the demo job honestly with LAB tags and no invented rows.
+// the LAB page shows the sample job honestly with LAB tags and no invented rows.
 // Proof index (/proof): the real list of proofs. The bare route used to
 // fall through to the landing page (no /proof route existed, only
 // /proof/:id) — a judge opening /proof saw the landing, not proof.
@@ -95,7 +95,7 @@ export function ProofIndex() {
           <div>
             <h2><Link to="/proof/lab-1">{LAB_JOB.title}</Link></h2>
             <p className="cr-mono">LAB · Open · panel {LAB_JOB.panel.length} reviewers · cap {LAB_JOB.maxShortlist}</p>
-            <p>The shape of a live proof page, on the LAB demo job: timeline, never-revealed table,
+            <p>The shape of a live proof page, on the LAB sample job: timeline, never-revealed table,
               independence signals and the verify box. It is the shape of a live record, not one.</p>
           </div>
           <div className="cr-jobcard__end">
@@ -148,7 +148,7 @@ export function Proof() {
       <p><Tag kind="LAB" /> <Tag kind="SNAPSHOT" title={`Recorded snapshot · ${SNAPSHOT.capturedAt}`} /></p>
       <h1 className="cr-h1--sm cr-h1--long">Proof — {j.title}</h1>
       <p className="cr-lead--sm">
-        LAB demo job, not a chain record. The rows below are the shape a live proof page carries — each with a
+        LAB sample job, not a chain record. The rows below are the shape a live proof page carries — each with a
         block number and a tx link. The live jobs have their own proof pages.
       </p>
       <Timeline

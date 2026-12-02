@@ -169,7 +169,7 @@ export async function fetchJobs(): Promise<JobSummary[]> {
     out.push({
       jobId: String(id),
       label: 'ON-CHAIN',
-      title: id === 1 ? 'LAB demo job #1 (on chain)' : `On-chain job #${id}`,
+      title: id === 1 ? 'LAB sample job #1 (on chain)' : `On-chain job #${id}`,
       state: JOB_STATE[state] ?? 'Unknown',
       n: f('n', 3),
       k: f('k', 4),

@@ -50,7 +50,7 @@ export const vaultKeyFor = (appId: Hex) => `cr.app.${appId}.master`;
 export const saltKeyFor = (appId: Hex, jobId: string, memberIdx: number) =>
   `cr.app.${appId}.salt.${jobId}.${memberIdx}`;
 
-/** LAB demo: sealed envelopes are public ciphertext, so the LAB reviewer can
+/** LAB sample: sealed envelopes are public ciphertext, so the LAB reviewer can
  * read them from localStorage (same-browser demo). Live envelopes come from
  * the chain's event logs, never from here. */
 export interface LabEnvelope {

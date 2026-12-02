@@ -10,7 +10,7 @@
 //      pkHash the contract stored, which binds the cosmos address to the EVM address,
 //   5. verifies the card signatures.
 // Any failure refuses to seal. A job whose meta carries no cards (jobs 1 and 2) is a LAB smoke job
-// that was created with label-hash pins: the caller keeps the public LAB demo keys for it and says so.
+// that was created with label-hash pins: the caller keeps the public LAB sample keys for it and says so.
 import { keccak256, type Hex } from 'viem';
 import type { SealRecipient } from './seal';
 

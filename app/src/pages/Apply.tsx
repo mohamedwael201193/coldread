@@ -2,7 +2,7 @@
 // PoP → two-part form with leak check → review → submit → receipt.
 //
 // Two modes. LAB (job lab-1): the full local crypto runs for real (keygen,
-// seal to demo panel keys, AES identity lock, ML-DSA signature, hashes) and
+// seal to sample panel keys, AES identity lock, ML-DSA signature, hashes) and
 // the receipt is labelled LAB — no chain transaction is made, and the page
 // says so. LIVE: the same code funds the throwaway account, registers the
 // key with PoP, and submits through /api/tx.
@@ -30,7 +30,7 @@ import { Steps, type Step } from '../components/Steps';
 import { Banner, ByteCounter, LeakPanel, BackLink, TxLink } from '../components/misc';
 import { useJobDoc } from '../lib/jobMeta';
 
-// Public BIP-39 test-vector mnemonic — LAB demo panel keys ONLY. These are
+// Public BIP-39 test-vector mnemonic — LAB sample panel keys ONLY. These are
 // demo keys printed in every BIP-39 test suite; they hold nothing real and
 // are labelled LAB everywhere they are used.
 export const LAB_DEMO_MNEMONIC = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
@@ -81,7 +81,7 @@ export function Apply() {
     if (!isLive) return;
     let off = false;
     loadLiveRecipients(BigInt(id ?? '0'))
-      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members' ML-KEM-1024 keys (${r[0]?.mlkemPublicKey.length.toLocaleString('en-US') ?? '?'} bytes each, read from chain): verified against the chain pins (Coldread-operated keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
+      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members' ML-KEM-1024 keys (${r[0]?.mlkemPublicKey.length.toLocaleString('en-US') ?? '?'} bytes each, read from chain): verified against the chain pins (Coldread-operated keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB sample keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
       .catch((e) => { if (!off) setKeysInfo({ kind: 'error', text: `Panel keys could not be verified: ${e instanceof Error ? e.message : String(e)}. Applying is blocked until they verify.` }); });
     return () => { off = true; };
   }, [isLive, id]);
@@ -158,12 +158,12 @@ export function Apply() {
       if (skillsBytes.length > 6144) throw new Error('Part 1 is over the 6,144-byte limit.');
       const identityPlain = utf8(JSON.stringify({ v: 1, name, contact, payoutAddress: payout || undefined }));
       if (identityPlain.length > 8192) throw new Error('Part 2 is over the 8,192-byte limit.');
-      // LAB (job lab-1) and live LAB smoke jobs (no cards in the meta) seal to the public demo keys.
+      // LAB (job lab-1) and live LAB smoke jobs (no cards in the meta) seal to the public sample keys.
       // A live job with pinned recipient cards seals only to keys verified against the chain pins,
       // and refuses to seal when any check fails.
       const realRecipients = isLab ? null : await loadLiveRecipients(jobId);
       const recipients = realRecipients ?? labDemoRecipients();
-      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (Coldread-operated keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
+      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (Coldread-operated keys)` : `3 reviewers, LAB sample keys, public: the skills part is NOT private`;
       const skillsEnvelope = sealSkills(
         { jobId, appId, recipients, sealMode: 'hybrid' },
         skillsBytes,
@@ -305,7 +305,7 @@ export function Apply() {
       <div className="cr-page" data-testid="apply-page">
         <BackLink to="/jobs">Jobs</BackLink>
         <h1 className="cr-h1--sm">Apply — job {id}</h1>
-        <Banner kind="info">This job is not open for applications here. Pick an open job from the Jobs page, or try the LAB demo job.</Banner>
+        <Banner kind="info">This job is not open for applications here. Pick an open job from the Jobs page, or try the LAB sample job.</Banner>
       </div>
     );
   }
@@ -313,13 +313,13 @@ export function Apply() {
   return (
     <div className="cr-page" data-testid="apply-page">
       <BackLink to="/jobs">{job.title}</BackLink>
-      <p>{isLab ? <><Tag kind="LAB" /> <Tag kind="ILLUSTRATION" title="LAB demo: full local crypto, no chain transaction" /></> : <Tag kind="LIVE" />}</p>
+      <p>{isLab ? <><Tag kind="LAB" /> <Tag kind="ILLUSTRATION" title="LAB sample: full local crypto, no chain transaction" /></> : <Tag kind="LIVE" />}</p>
       <h1 className="cr-h1--sm">Apply cold</h1>
       {!isLab && jobDoc?.title && <p className="cr-lead--sm" data-testid="apply-jobtext"><strong>{jobDoc.title}.</strong> {jobDoc.description}</p>}
       <Banner kind="info">
         Names unlock only after the shortlist is signed on chain. You decide whether to release.
         You apply without a wallet so nobody can link you.{' '}
-        {isLab ? 'This LAB run seals to demo panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. ' + (keysInfo.kind === 'real' ? "The skills part is sealed to the 3 panel members' registered keys, verified against the chain pins." : keysInfo.kind === 'checking' ? 'Checking the panel keys on the chain.' : keysInfo.kind === 'error' ? 'The panel keys could not be verified, so applying is blocked.' : 'The skills part is sealed to the public LAB demo panel keys, not to a real panel.')}
+        {isLab ? 'This LAB run seals to sample panel keys and issues a LAB receipt — no chain transaction is made.' : 'This is a real testnet application: it is funded with a small drip, signed with your throwaway key and sent on chain through the relayer. ' + (keysInfo.kind === 'real' ? "The skills part is sealed to the 3 panel members' registered keys, verified against the chain pins." : keysInfo.kind === 'checking' ? 'Checking the panel keys on the chain.' : keysInfo.kind === 'error' ? 'The panel keys could not be verified, so applying is blocked.' : 'The skills part is sealed to the public LAB sample panel keys, not to a real panel.')}
       </Banner>
       {error && <Banner kind="error">{error}</Banner>}
       {busy && !prog && <Banner kind="info">{busy}</Banner>}
@@ -375,7 +375,7 @@ export function Apply() {
           <ul className="cr-checklist">
             <li><span>Throwaway key made in this browser</span> — done</li>
             <li><span>Funding (0.1 QOR drip) and ML-DSA key registration with proof of possession</span> — {isLive ? <><Tag kind="LIVE" /> on this job the step funds the throwaway account with a 0.1 QOR testnet drip, registers its ML-DSA-87 key with proof of possession and reads it back.</> : <><Tag kind="LAB" /> skipped in LAB mode: no chain, no funds move. On a live job this step funds the throwaway account and registers its key, then reads it back.</>}</li>
-            <li><span>{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes'}</span>{isLive ? '' : ' — LAB demo keys (public BIP-39 test mnemonic)'}</li>
+            <li><span>{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes'}</span>{isLive ? '' : ' — LAB sample keys (public BIP-39 test mnemonic)'}</li>
           </ul>
           <button className="cr-btn cr-btn--primary" onClick={() => setStep(3)} disabled={isLive && keysInfo.kind === 'error'}><span>Write my application</span></button>
         </section>
@@ -408,11 +408,11 @@ export function Apply() {
             <label className="cr-field">Payout address (optional)
               <input value={payout} onChange={(e) => setPayout(e.target.value)} autoComplete="off" />
             </label>
-            <p className="cr-fine">{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes (LAB demo keys).'} Identity is AES-256-GCM under K only you hold.</p>
+            <p className="cr-fine">{isLive ? keysInfo.text : 'Sealing to: 3 reviewers, keys verified: yes (LAB sample keys).'} Identity is AES-256-GCM under K only you hold.</p>
             <label className="cr-field">Optional submit delay, to blur timing (tab must stay open)
               <select value={delayMin} onChange={(e) => setDelayMin(Number(e.target.value))}>
                 <option value={0}>No delay</option>
-                <option value={1}>1 minute (demo)</option>
+                <option value={1}>1 minute (testing)</option>
                 <option value={20}>20 minutes</option>
               </select>
             </label>
@@ -429,7 +429,7 @@ export function Apply() {
           <h2>What will be public</h2>
           <dl className="cr-review__rows">
             <div><dt>Throwaway address</dt><dd className="cr-mono">{master ? privateKeyToAccount(`0x${Buffer.from(keyMaterial(master, 1n).secp).toString('hex')}` as Hex).address : '—'}</dd></div>
-            <div><dt>Skills envelope</dt><dd>{isLive && keysInfo.kind === 'real' ? 'sealed to the 3 panel members (Coldread-operated keys, verified against the chain pins)' : 'sealed to 3 reviewers (LAB demo keys)'} · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
+            <div><dt>Skills envelope</dt><dd>{isLive && keysInfo.kind === 'real' ? 'sealed to the 3 panel members (Coldread-operated keys, verified against the chain pins)' : 'sealed to 3 reviewers (LAB sample keys)'} · {new TextEncoder().encode(skillsPlain).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Identity</dt><dd>locked ciphertext · {new TextEncoder().encode(JSON.stringify({ name, contact })).length.toLocaleString()} bytes of plaintext</dd></div>
             <div><dt>Names</dt><dd>never public unless you release after the shortlist</dd></div>
           </dl>

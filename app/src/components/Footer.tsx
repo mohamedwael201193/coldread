@@ -34,7 +34,7 @@ export function Footer({ block, live }: { block: number; live: boolean }) {
         <div className="cr-footer__col">
           <h3>Product</h3>
           <Link to="/jobs">Jobs</Link>
-          <Link to="/apply/lab-1">Apply — LAB demo</Link>
+          <Link to="/apply/lab-1">Apply — LAB sample</Link>
           <Link to="/proof/lab-1">Proof</Link>
           <Link to="/lab">Lab</Link>
         </div>

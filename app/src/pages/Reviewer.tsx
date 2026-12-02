@@ -1,7 +1,7 @@
 // Reviewer page: REAL on-chain reviewing on the Coldread demo job.
 //
 // Every button here signs with ML-DSA-87 in the browser and sends a real
-// transaction to the Coldread contract through the relayer. The demo job's
+// transaction to the Coldread contract through the relayer. The sample job's
 // panel and employer use PUBLIC demo keys (src/lib/demoPanel.ts), so anyone can
 // act as a reviewer on it; the page says so. Real reviewers use their own keys
 // with tools/reviewer-kit.mjs. The "try a cheat" buttons send the forbidden
@@ -23,7 +23,7 @@ import { DEMO_JOB_ID, DEMO_PANEL_MNEMONICS, DEMO_EMPLOYER_MNEMONIC } from '../li
 import { Banner, ExplorerNote } from '../components/misc';
 import { requestReview } from '../components/SignReviewHost';
 
-// The demo reviewer reads the contract by function name at runtime (getJob,
+// The sample reviewer reads the contract by function name at runtime (getJob,
 // stateOf, scoreStatus, jobAppIds, getApp) and decodes logs from the ABI, so
 // the shapes are dynamic by nature: each use is narrowed where it lands (a
 // tuple cast, Number(), a field read). The rule is switched off for this file
@@ -144,8 +144,8 @@ export function Reviewer() {
     const sig = await mldsaSign(m, digestScoreCommit({ contract: CONTRACT, jobId, memberIdx: idx, member: acc.evm as Address, commitHash, sigDeadline: d }));
     if (!dry) {
       const ok = await requestReview({
-        title: `Commit scores as demo reviewer ${idx + 1} (real transaction)`,
-        rows: [['Commit hash', commitHash], ['Signed with', `ML-DSA-87, demo reviewer ${idx + 1} (public demo key)`], ['Network', 'QoreChain testnet, no value']],
+        title: `Commit scores as sample reviewer ${idx + 1} (real transaction)`,
+        rows: [['Commit hash', commitHash], ['Signed with', `ML-DSA-87, sample reviewer ${idx + 1} (public sample key)`], ['Network', 'QoreChain testnet, no value']],
       });
       if (!ok) return;
       localStorage.setItem(lsKey(jobId, idx), JSON.stringify({ salt, doc }));
@@ -179,7 +179,7 @@ export function Reviewer() {
     const { top, d, sigs } = await shortlist();
     const ok = await requestReview({
       title: 'Commit the shortlist (real transaction)',
-      rows: [['Shortlisted application(s)', top.join(', ')], ['Signatures', 'demo reviewers 1 and 2 (k = 2), ML-DSA-87'], ['Network', 'QoreChain testnet, no value']],
+      rows: [['Shortlisted application(s)', top.join(', ')], ['Signatures', 'sample reviewers 1 and 2 (k = 2), ML-DSA-87'], ['Network', 'QoreChain testnet, no value']],
     });
     if (!ok) return;
     try {
@@ -264,23 +264,23 @@ export function Reviewer() {
   return (
     <div className="cr-page" data-testid="reviewer-page">
       <nav className="cr-modeswitch" aria-label="Reviewer mode">
-        <span className="cr-modeswitch__on" aria-current="page">Public demo panel</span>
+        <span className="cr-modeswitch__on" aria-current="page">Public sample panel</span>
         <Link to="/panel">My QoreX wallet</Link>
       </nav>
       <h1 className="cr-h1--sm">Reviewer</h1>
       <p className="cr-lead--sm">Read only the work. Lock your scores before seeing anyone else’s. Then sign. Every step below is a real transaction on the QoreChain testnet.</p>
       {msg && <Banner kind="info">{msg}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
-      <Banner kind="info">Demo job {String(jobId)} on the live contract. Its three reviewers and the employer use public demo keys, so anyone can act as a reviewer here. The two seeded applications are Coldread-operated demo applications. Testnet only, no value. A real job uses its panel’s own keys (tools/reviewer-kit.mjs).</Banner>
+      <Banner kind="info">Sample job {String(jobId)} on the live contract. Its three reviewers and the employer use public sample keys, so anyone can act as a reviewer here. The two seeded applications are Coldread-operated demo applications. Testnet only, no value. A real job uses its panel’s own keys (tools/reviewer-kit.mjs).</Banner>
 
       <section className="cr-card" data-testid="reviewer-key">
         <h2>1 · Job and reviewer key</h2>
         <p>Job {String(jobId)} state: <strong>{STATES[state] ?? state}</strong>. Applications: {rows.length}. Committed: {committed} of 3. Revealed: {revealedN} of 3.{state === 1 ? ' The apply window is still open, so reviewing starts when it closes.' : ''}</p>
-        <label className="cr-field">Demo reviewer
+        <label className="cr-field">Sample reviewer
           <select value={member} onChange={(e) => setMember(Number(e.target.value))}>
-            <option value={0}>Demo reviewer 1 of 3</option>
-            <option value={1}>Demo reviewer 2 of 3</option>
-            <option value={2}>Demo reviewer 3 of 3</option>
+            <option value={0}>Sample reviewer 1 of 3</option>
+            <option value={1}>Sample reviewer 2 of 3</option>
+            <option value={2}>Sample reviewer 3 of 3</option>
           </select>
         </label>
         <button className="cr-btn cr-btn--ghost" onClick={() => void refresh()}><span>Refresh from chain</span></button>

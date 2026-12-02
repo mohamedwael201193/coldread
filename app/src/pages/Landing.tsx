@@ -98,7 +98,7 @@ export function Landing() {
             <Rise as="h1" className="cr-display" text="Judge the work" muted="cold." breakAfter={2} immediate />
             <p className="cr-hero__deck">Names unlock only after the shortlist is signed on chain.</p>
             <p className="cr-lead">
-              Candidates apply from throwaway keys with their skills sealed to a three-member panel (Coldread-operated demo accounts) and their
+              Candidates apply from throwaway keys with their skills sealed to a three-member panel (Coldread-operated test accounts) and their
               identity locked under a key only they hold. The panel signs a capped shortlist with post-quantum
               signatures; only then can the shortlisted release who they are.
             </p>
@@ -106,7 +106,7 @@ export function Landing() {
               <Link className="cr-btn cr-btn--primary" to={`/apply/${OPEN_JOB_ID}`}><span>Apply to the open job</span><span aria-hidden> →</span></Link>
               <Link className="cr-btn cr-btn--ghost" to={`/proof/${SHOWCASE_JOB_ID}`}><span>See a full round on chain</span><span aria-hidden> →</span></Link>
             </div>
-            <p className="cr-hero__alt"><Link to="/jobs">Browse open jobs</Link> · <Link to="/apply/lab-1">Apply cold — LAB demo, in this browser only</Link></p>
+            <p className="cr-hero__alt"><Link to="/jobs">Browse open jobs</Link> · <Link to="/apply/lab-1">Apply cold — LAB sample, in this browser only</Link></p>
           </div>
           <div className="cr-hero__art">
             <div className="cr-hero-panel cr-hero-panel--dark" data-testid="hero-specimen">
@@ -167,14 +167,14 @@ export function Landing() {
             <p className="cr-strip__note">
               The contract is deployed on Diana and the counts above are read from it on this visit
               {lj ? ` (${lj.readAt})` : ''}. {lj && lj.committedJobs === 0 ? 'No shortlist has been signed and no key has been released yet, so there is nothing of that kind to count. ' : ''}
-              One LAB demo job is open as well — the full local crypto runs in your browser, no chain transaction.
+              One LAB sample job is open as well — the full local crypto runs in your browser, no chain transaction.
               No invented users, no invented counts.
               {localApps > 0 && (
                 <> You have {localAppsText} sealed in this browser — LAB, not on chain yet.</>
               )}{' '}
               {lj ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}
             </p>
-            <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB demo job</span><span aria-hidden> →</span></Link>
+            <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB sample job</span><span aria-hidden> →</span></Link>
           </div>
         </div>
       </section>
@@ -301,7 +301,7 @@ $ node tools/reverify.mjs --job <id>
             </span>
             <Rise as="h2" className="cr-final__h" text="Try it in your browser." />
             <p>No wallet. No sign-up. A throwaway key is made for you, in this tab.</p>
-            <Link className="cr-btn cr-btn--primary" to="/apply/lab-1"><span>Apply cold — LAB demo</span></Link>
+            <Link className="cr-btn cr-btn--primary" to="/apply/lab-1"><span>Apply cold — LAB sample</span></Link>
           </div>
         </div>
       </section>

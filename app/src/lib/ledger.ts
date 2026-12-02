@@ -78,7 +78,7 @@ export function displayBlock(live: number | null, snapshot: number): { block: nu
 
 // Fee, rendered once. The LAB job has no amount and no currency — the old
 // render concatenated amount + currency + status, so the page read
-// "Fee: — LAB demo — no fee set … — LAB demo" (parent finding 2026-11-29).
+// "Fee: — LAB sample — no fee set … — LAB sample" (parent finding 2026-11-29).
 export function feeLine(fee: { amount: string; currency: string; status: string }) {
   const parts: string[] = [];
   if (fee.amount !== '—' && fee.amount !== '') {
