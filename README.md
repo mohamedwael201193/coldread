@@ -18,7 +18,7 @@
 | Try it, no wallet needed | [Apply to job #20](https://coldread-app-sepia.vercel.app/apply/20), open until 15 Dec 2026 22:31 UTC |
 | A full round on chain | [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): posted, reviewed, shortlisted and opened from QoreX wallets. Press **Check job #19 in this tab** to re-verify it in your browser |
 | For judges | https://coldread-app-sepia.vercel.app/judges |
-| Who took part so far | Coldread-operated test accounts, plus one employer test from a wallet outside our listed accounts but funded from a team wallet. On jobs 19 to 22 and 24 to 25 the employer and the three panel seats are accounts Coldread operates, and every application was made from Coldread-operated test accounts or by a reviewer testing for it (the job #20 entry named "Independent Judge Test" is one of those). Job #23 was posted from an employer key generated outside our app's account list and driven by an independent judge, but that wallet (qor1qpp7…) was funded 1 QOR by the team main wallet qor1326uun…, so it is not an independent employer ([post tx `0x8bb546ac…`](https://coldread-app-sepia.vercel.app/check/0x8bb546ac5294b2ae76415b21b139cb149cb505a3e61e786f52ba5ff8de453d14)); its applications close on 3 Dec 02:39 UTC and scores can only be committed after that, so no name has been opened on it yet and the inbox open path rests on unit tests. [`evidence/independence-<job>.json`](evidence/) states who held each role, per job. Job #22 checks the in-browser employer inbox key from a Coldread-operated QoreX test wallet acting as an outside employer; it is not a real opening, and its title is fixed on chain. |
+| Who took part so far | Every completed round (jobs #19, #21 and #25) was run by Coldread-operated test accounts: they show the chain checks working, not outside use. Job #23 was posted from an employer key made outside our account list, but we funded it with 1 QOR, so we do not count it as independent ([post tx `0x8bb546ac…`](https://coldread-app-sepia.vercel.app/check/0x8bb546ac5294b2ae76415b21b139cb149cb505a3e61e786f52ba5ff8de453d14)). Who held each role, per job: [`evidence/independence-<job>.json`](evidence/) |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
 | Cover image, 16:9 | [`docs/media/cover.png`](docs/media/cover.png), 1920 by 1080 · share card `app/public/og.png`, 1200 by 630 |
@@ -28,8 +28,33 @@ Every `0x` link goes to the app's own check page, which reads that transaction s
 
 The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back on every health call and reports `codeMatch: true`.
 
+## Live right now
+
+Read from Diana by [`tools/live-stats.mjs`](tools/live-stats.mjs) at block 11,148,895 (2 Dec 2026, 13:27 UTC). The app's landing page and [/judges](https://coldread-app-sepia.vercel.app/judges) show the same counts, read from the chain in your tab on every visit.
+
+| On chain now | Count | What it means |
+| --- | ---: | --- |
+| Jobs posted | 25 | each signed by its employer with ML-DSA-87 and checked by the `pqcVerify` precompile (0x0A01) |
+| Applications sealed | 31 | 166,224 bytes of ciphertext on chain; no name is stored in plaintext |
+| Blind score commits | 33 | 24 revealed so far; a reveal is accepted only if it re-hashes to its signed commit |
+| Shortlists committed | 8 | 16 panel ML-DSA-87 signatures, k of n, each against the key pinned at job creation |
+| Names opened | 6 | each by its employer, in the browser, in a block after its shortlist |
+| Names still sealed | 24 | no key was released: the chain holds ciphertext and a hash, nothing else |
+| ML-DSA-87 signatures verified by the chain | 127 | every one inside a successful transaction |
+| Attack transactions refused | 21 of 22 | the 22nd (a release with a wrong key) is accepted by design and flagged on chain; [replay them](https://coldread-app-sepia.vercel.app/lab) |
+
+**Check it in 60 seconds, no wallet:**
+
+1. Open https://coldread-app-sepia.vercel.app: the **Live on Diana now** panel counts every contract event from the chain in about 2 seconds.
+2. Open [/proof/19](https://coldread-app-sepia.vercel.app/proof/19) and press **Check job #19 in this tab**: 9 of 9 checks and 11 of 11 ML-DSA-87 signatures, rebuilt from calldata, in about 4 seconds. Press **Change one digit** and it refuses.
+3. Open [/lab](https://coldread-app-sepia.vercel.app/lab) and press **Replay all attacks now**: 21 of 21 stopped at the check each one aimed at.
+4. Terminal (after `npm ci`): `node tools/live-stats.mjs` prints the table above for the current block.
+
+**Why it needs post-quantum crypto:** hiring records are kept for years, and the chain is public forever. A name sealed today with classical key exchange can be copied now and opened after Q-Day. Here the name is AES-256-GCM under a key that leaves the applicant's browser only sealed with ML-KEM-1024 (QoreSeal hybrid), and only after a shortlist that the chain has checked with ML-DSA-87.
+
 ## Contents
 
+1. [Live right now](#live-right-now)
 1. [Verify in 2 minutes](#verify-in-2-minutes)
 2. [A full round from QoreX wallets: job #19](#a-full-round-from-qorex-wallets-job-19)
 3. [Use it with QoreX](#use-it-with-qorex)
