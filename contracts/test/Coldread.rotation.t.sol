@@ -48,4 +48,13 @@ contract RotationTest is Base {
         vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0)));
         cold.commitScores(1, 0, h, COMMIT_END, sig);
     }
+
+    /// One member's rotation does not touch the others: members 1 and 2 still commit.
+    function testOtherMembersUnaffectedByOneRotation() public {
+        _job1Review(6);
+        _rotate(_panelAddr(0), _otherKey(0x03));
+        _commitScore(1, 1);
+        _commitScore(1, 2);
+        assertEq(cold.getJob(1).commitCount, 2);
+    }
 }
