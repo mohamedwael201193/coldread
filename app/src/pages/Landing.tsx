@@ -15,6 +15,7 @@ import heroSignature from '../data/heroSignature.json';
 import { SNAPSHOT, snapshotLabel } from '../lib/ledger';
 import { useLiveBlock } from '../lib/liveBlock';
 import { useLiveJobs } from '../lib/live';
+import { LiveNow } from '../components/LiveNow';
 import { OPEN_JOB_ID, SHOWCASE_JOB_ID } from '../lib/config';
 import { totalLocalApps } from '../lib/progress';
 import { Rise, SvgCheck, Tag } from '../components/bits';
@@ -157,27 +158,14 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="cr-strip" data-testid="live-strip">
-        <div className="cr-wrap cr-strip__grid">
-          <div>
-            <p className="cr-kicker">Read from the chain</p>
-            <p className="cr-strip__lead">{lj ? `${lj.jobs.length} live job${lj.jobs.length === 1 ? '' : 's'}, ${lj.applications} application${lj.applications === 1 ? '' : 's'} on chain.` : liveLine.charAt(0).toUpperCase() + liveLine.slice(1) + '.'}</p>
-          </div>
-          <div>
-            <p className="cr-strip__note">
-              The contract is deployed on Diana and the counts above are read from it on this visit
-              {lj ? ` (${lj.readAt})` : ''}. {lj && lj.committedJobs === 0 ? 'No shortlist has been signed and no key has been released yet, so there is nothing of that kind to count. ' : ''}
-              One LAB sample job is open as well — the full local crypto runs in your browser, no chain transaction.
-              No invented users, no invented counts.
-              {localApps > 0 && (
-                <> You have {localAppsText} sealed in this browser — LAB, not on chain yet.</>
-              )}{' '}
-              {lj ? <Tag kind="LIVE" /> : <Tag kind="SNAPSHOT" title={snapshotLabel(SNAPSHOT)} />}
-            </p>
-            <Link className="cr-btn cr-btn--ghost" to="/apply/lab-1"><span>Open the LAB sample job</span><span aria-hidden> →</span></Link>
-          </div>
-        </div>
-      </section>
+      <div className="cr-wrap" data-testid="live-strip">
+        <LiveNow />
+        <p className="cr-strip__note" style={{ marginTop: 16 }}>
+          One LAB sample job also runs the full crypto in your browser with no chain transaction
+          {localApps > 0 ? <> (you have {localAppsText} sealed here, LAB, not on chain)</> : null}.{' '}
+          <Link to="/apply/lab-1">Open the LAB sample job →</Link>
+        </p>
+      </div>
 
       <section className="cr-story" id="story">
         <div className="cr-wrap">
