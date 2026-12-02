@@ -216,6 +216,22 @@
       "search": "if (!ks.possessionProven) return (KeyCheck.NotProven, pk);",
       "suite": "PqcLibTest",
       "what": "inverted PoP check: proven keys refused, legacy PoP-false keys accepted"
+    },
+    {
+      "file": "src/PqcLib.sol",
+      "id": "M27",
+      "replace": "",
+      "search": "if (pinned != bytes32(0) && keccak256(ks.pubkey) != pinned) return (KeyCheck.KeyMismatch, pk);",
+      "suite": "RotationTest",
+      "what": "pin ignored: whatever key the registry holds after a rotation signs for the seat"
+    },
+    {
+      "file": "src/Coldread.sol",
+      "id": "M28",
+      "replace": "PqcLib.verifyForKey(member, bytes32(0), PqcLib.pqMessage(digest), sig)",
+      "search": "PqcLib.verifyForKey(member, _panelPkHash[jobId][memberIdx], PqcLib.pqMessage(digest), sig)",
+      "suite": "RotationTest",
+      "what": "score commit drops the seat's pinned key hash (follows the registry instead)"
     }
   ],
   "notes": "Each mutation is one exact string replacement in src/ (search must occur exactly once). The runner applies it, runs the named suite, and restores the file. A mutation is KILLED if >=1 test in the suite fails. Accept-all (M00) is run separately against the realcrypto profile and must fail >=10 real-crypto tests (plan 6.2.5)."
