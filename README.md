@@ -167,6 +167,60 @@ The effect is measured, not anecdotal. Bertrand and Mullainathan sent 4,870 fict
 
 Policies do not fix this, because a policy is a promise about what happened inside a room. Coldread moves the ordering into a contract that anyone can audit, and keeps the name encrypted until the shortlist is already fixed.
 
+## Architecture
+
+The chain stores bytes, hashes and signatures; it never sees a name. Every authorising signature is ML-DSA-87 and is verified by the contract through QoreChain's precompiles. The relayer only pays gas: the contract never uses `msg.sender` for authority. The drawn diagrams are in [What it does](#what-it-does), [How a job runs](#how-a-job-runs) and [Where the name lives](#where-the-name-lives).
+
+```mermaid
+flowchart LR
+    subgraph APPL["Applicant's browser"]
+        M["one random master<br/>never leaves the tab"]
+        AK["ML-DSA-87 key<br/>signs the application"]
+        K["K = HKDF(master, job)<br/>AES-256-GCM over the name"]
+    end
+    E["Employer<br/>QoreX or inbox key"]
+    PN["Panel, 3 to 5 members<br/>ML-DSA-87 + ML-KEM-1024 keys"]
+    RL["Coldread API<br/>relayer, drip, REST proxy"]
+    subgraph DIANA["QoreChain Diana testnet"]
+        C["Coldread contract<br/>no owner, no balance"]
+        V["pqcVerify 0x0A01"]
+        S["pqcKeyStatus 0x0A02"]
+        X["x/pqc registry<br/>ML-DSA-87 and ML-KEM-1024 keys"]
+    end
+    M --> AK
+    M --> K
+    AK -->|"register key, proof of possession"| X
+    E -->|"createJob: pins panel key and KEM hashes"| C
+    AK -->|"skills sealed to the panel (QoreSeal)<br/>+ name ciphertext under K"| C
+    PN -->|"blind score commits, k-of-n shortlist"| C
+    K -.->|"release: K sealed to the employer,<br/>only after the shortlist"| C
+    RL -.->|"submits signed calls, pays gas"| C
+    C --> V
+    C --> S
+    S -.-> X
+```
+
+### One job, end to end
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor E as Employer
+    actor A as Applicant (browser)
+    participant P as Panel (k of n)
+    participant C as Coldread contract
+    E->>C: createJob, ML-DSA-87 signed, job document hash and panel keys pinned
+    A->>C: submitApplication: skills sealed to the panel, name encrypted under K
+    P->>C: commitScores, each signed, blind
+    P->>C: revealScores, must reproduce each commit
+    P->>C: commitShortlist with k signatures, each checked by pqcVerify
+    Note over C: every name is still sealed
+    A->>C: release, signed: K sealed to the employer, in a later block
+    E->>E: opens the shortlisted name in the browser
+    E->>C: ackRelease, signed
+    Note over C: names not shortlisted are never released
+```
+
 ## What it does
 
 A job runs with four parties and no administrator.
