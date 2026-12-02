@@ -22,7 +22,7 @@
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
 | Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
 | Cover image, 16:9 | [`docs/media/cover.png`](docs/media/cover.png), 1920 by 1080 · share card `app/public/og.png`, 1200 by 630 |
-| Film | [`docs/media/coldread-demo-film.mp4`](docs/media/coldread-demo-film.mp4), 2:56, with [subtitles](docs/media/coldread-demo-film.srt). Recorded on the live site: a full round on job #25, posted, applied, scored, shortlisted, released and opened, then re-checked 9 of 9 on [/proof/25](https://coldread-app-sepia.vercel.app/proof/25) |
+| Film | [`docs/media/coldread-demo-film.mp4`](docs/media/coldread-demo-film.mp4), 2:55, with [subtitles](docs/media/coldread-demo-film.srt). Recorded on the live site: a full round on job #25, posted, applied, scored, shortlisted, released and opened, then re-checked 9 of 9 on [/proof/25](https://coldread-app-sepia.vercel.app/proof/25) |
 
 Every `0x` link goes to the app's own check page, which reads that transaction straight from the chain RPC (chain 9800). QoreChain's Dashboard explorer also renders them at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is switched to Testnet.
 
