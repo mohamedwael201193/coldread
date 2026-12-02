@@ -1,0 +1,227 @@
+{
+  "jobId": "20",
+  "generatedAt": "2026-12-02T01:10:14.358Z",
+  "roles": [
+    {
+      "role": "employer",
+      "address": "qor1lr0cj8paa8spd8kec24d02hvfc3wapugw025ck",
+      "signals": [
+        {
+          "kind": "ON_CHAIN",
+          "name": "pqKeyRegistered",
+          "value": true,
+          "height": "11109881"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "possessionProven",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemKeyRegistered",
+          "value": true,
+          "height": "11110253"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemRegisteredBeforeJob",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundingSources",
+          "value": [
+            {
+              "sender": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundedByTeam",
+          "value": true
+        },
+        {
+          "kind": "DECLARED",
+          "name": "operatedByTeam",
+          "value": true
+        }
+      ],
+      "operatedBy": "Coldread team",
+      "independentFunding": false,
+      "kemBeforeJob": true
+    },
+    {
+      "role": "panel-0",
+      "address": "qor18gte990kma2u4s3sse0drax6cd0x2tu0jpcefk",
+      "signals": [
+        {
+          "kind": "ON_CHAIN",
+          "name": "pqKeyRegistered",
+          "value": true,
+          "height": "11110298"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "possessionProven",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemKeyRegistered",
+          "value": true,
+          "height": "11110350"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemRegisteredBeforeJob",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundingSources",
+          "value": [
+            {
+              "sender": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundedByTeam",
+          "value": true
+        },
+        {
+          "kind": "DECLARED",
+          "name": "operatedByTeam",
+          "value": true
+        }
+      ],
+      "operatedBy": "Coldread team",
+      "independentFunding": false,
+      "kemBeforeJob": true
+    },
+    {
+      "role": "panel-1",
+      "address": "qor1vn2u4atwxhecpve64ehvup2a80gyfyjwyt75v0",
+      "signals": [
+        {
+          "kind": "ON_CHAIN",
+          "name": "pqKeyRegistered",
+          "value": true,
+          "height": "11110317"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "possessionProven",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemKeyRegistered",
+          "value": true,
+          "height": "11110352"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemRegisteredBeforeJob",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundingSources",
+          "value": [
+            {
+              "sender": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundedByTeam",
+          "value": true
+        },
+        {
+          "kind": "DECLARED",
+          "name": "operatedByTeam",
+          "value": true
+        }
+      ],
+      "operatedBy": "Coldread team",
+      "independentFunding": false,
+      "kemBeforeJob": true
+    },
+    {
+      "role": "panel-2",
+      "address": "qor1t3gxknh8ht0un29n6ekh8z8rm00ykf0k9m83sc",
+      "signals": [
+        {
+          "kind": "ON_CHAIN",
+          "name": "pqKeyRegistered",
+          "value": true,
+          "height": "11110336"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "possessionProven",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemKeyRegistered",
+          "value": true,
+          "height": "11110355"
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "kemRegisteredBeforeJob",
+          "value": true
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundingSources",
+          "value": [
+            {
+              "sender": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ON_CHAIN",
+          "name": "fundedByTeam",
+          "value": true
+        },
+        {
+          "kind": "DECLARED",
+          "name": "operatedByTeam",
+          "value": true
+        }
+      ],
+      "operatedBy": "Coldread team",
+      "independentFunding": false,
+      "kemBeforeJob": true
+    }
+  ],
+  "sharedFunders": [
+    {
+      "sender": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "roles": [
+        "employer",
+        "panel-0",
+        "panel-1",
+        "panel-2"
+      ]
+    }
+  ],
+  "sentence": "These are signals, not proof that each seat is a distinct human.",
+  "applicants": {
+    "count": 3,
+    "operatedBy": "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)"
+  },
+  "summary": "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys in this demo."
+}

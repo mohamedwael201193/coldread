@@ -107,6 +107,36 @@
       "label": "LAB",
       "evm": "0x174F928897B2744D76B4f04BE8D6397b4B137632",
       "qor1": "qor1za8e9zyhkf6y6a457p97343e0d93xa3j4j0tvl"
+    },
+    {
+      "role": "team-main",
+      "label": "TEAM",
+      "evm": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "qor1": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus"
+    },
+    {
+      "role": "employer-qorex",
+      "label": "TEAM",
+      "evm": "0xf8df891c3de9e0169ed9c2aad7aaec4e22ee8788",
+      "qor1": "qor1lr0cj8paa8spd8kec24d02hvfc3wapugw025ck"
+    },
+    {
+      "role": "panel-qorex-1",
+      "label": "TEAM",
+      "evm": "0x3a179295f6df55cac230865ed1f4dac35e652f8f",
+      "qor1": "qor18gte990kma2u4s3sse0drax6cd0x2tu0jpcefk"
+    },
+    {
+      "role": "panel-qorex-2",
+      "label": "TEAM",
+      "evm": "0x64d5caf56e35f380b33aae6ece055d3bd044924e",
+      "qor1": "qor1vn2u4atwxhecpve64ehvup2a80gyfyjwyt75v0"
+    },
+    {
+      "role": "panel-qorex-3",
+      "label": "TEAM",
+      "evm": "0x5c506b4ee7badfc9a8b3d66d7388e3dbde4b25f6",
+      "qor1": "qor1t3gxknh8ht0un29n6ekh8z8rm00ykf0k9m83sc"
     }
   ]
 }

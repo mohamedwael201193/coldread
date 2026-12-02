@@ -53,9 +53,11 @@ async function fundingSources(qor1) {
 
 async function kemInfo(qor1) {
   try {
-    const { fetchKemKey } = await import("@qorechain/sdk");
-    const kem = await fetchKemKey({ rest: REST_URL, address: qor1 });
-    return { registered: Boolean(kem.found), height: null };
+    // Plain REST read of the KEM registry (no SDK import: works on Node 20).
+    const res = await fetch(`${REST_URL.replace(/\/+$/, "")}/qorechain/pqc/v1/kem/${encodeURIComponent(qor1)}`);
+    const body = res.ok ? await res.json() : null;
+    const h = body?.key?.registered_height;
+    return { registered: Boolean(body?.found), height: h ? String(h) : null };
   } catch {
     return { registered: false, height: null };
   }
@@ -76,6 +78,7 @@ async function roleSignals(role, qor1, job, team) {
   const pq = await pqInfo(qor1);
   const funding = await fundingSources(qor1);
   const teamFunded = funding.some((f) => team.includes(String(f.sender).toLowerCase()));
+  const teamOperated = team.includes(qor1.toLowerCase());
   const kemBeforeJob = kem.height !== null && job ? BigInt(kem.height) < BigInt(job.createdBlock) : null;
   return {
     role,
@@ -87,7 +90,9 @@ async function roleSignals(role, qor1, job, team) {
       { kind: "ON_CHAIN", name: "kemRegisteredBeforeJob", value: kemBeforeJob },
       { kind: "ON_CHAIN", name: "fundingSources", value: funding },
       { kind: "ON_CHAIN", name: "fundedByTeam", value: teamFunded },
+      { kind: "DECLARED", name: "operatedByTeam", value: teamOperated },
     ],
+    operatedBy: teamOperated ? "Coldread team" : "not a listed team account",
     independentFunding: !teamFunded,
     kemBeforeJob,
   };
@@ -103,6 +108,7 @@ async function main() {
     return;
   }
   if (!args.job) throw new Error("--job <id> or --check-volunteer <qor1> required");
+  // Run tools/indexer.mjs first so evidence/ledger.json is current.
   const ledger = JSON.parse(readFileSync(join(repo, "evidence", "ledger.json"), "utf8"));
   const job = ledger.jobs?.[args.job];
   if (!job) throw new Error(`job ${args.job} not in evidence/ledger.json — run tools/indexer.mjs first`);
@@ -126,11 +132,18 @@ async function main() {
   }
   out.sharedFunders = [...funders.entries()].filter(([, roles]) => roles.length > 1).map(([sender, roles]) => ({ sender, roles }));
   out.sentence = "These are signals, not proof that each seat is a distinct human.";
+  const apps = job.applications ?? [];
+  out.applicants = { count: apps.length, operatedBy: "DECLARED: every applicant so far was made by the Coldread team or by a reviewer testing for it (the application whose name field reads 'Independent Judge Test' on job 20 is one of those test entries)" };
+  const allTeam = out.roles.every((r) => r.signals.find((x) => x.name === "operatedByTeam").value);
+  out.summary = allTeam
+    ? "Not independent: the employer and all panel seats are wallets the Coldread team holds, and no outside person has taken part yet. The contract enforces the rules the same way for anyone; this file only says who held the keys in this demo."
+    : "At least one role is not a listed team account; see each role's signals.";
   writeFileSync(join(repo, "evidence", "independence.json"), JSON.stringify(out, null, 2) + "\n");
   log("independence", { job: args.job, roles: out.roles.length, sharedFunders: out.sharedFunders.length });
   for (const role of out.roles) {
-    console.log(`${role.role} ${role.address}: independentFunding=${role.independentFunding} kemBeforeJob=${role.kemBeforeJob}`);
+    console.log(`${role.role} ${role.address}: operatedBy=${role.operatedBy} independentFunding=${role.independentFunding} kemBeforeJob=${role.kemBeforeJob}`);
   }
+  console.log(out.summary);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });
