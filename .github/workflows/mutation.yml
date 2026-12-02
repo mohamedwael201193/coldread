@@ -1,0 +1,37 @@
+name: Mutation tests
+# Breaks each contract check one at a time (contracts/script/mutations.json, M01-M28); the named Foundry suite must
+# fail on every mutant. The accept-all mutant (M00) needs the real-crypto FFI profile and stays a local run.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/src/**'
+      - 'contracts/test/**'
+      - 'contracts/script/mutations.json'
+      - '.github/workflows/mutation.yml'
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+        working-directory: contracts
+      - run: node script/mutation-check.mjs --skip-accept-all
+        working-directory: contracts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-results
+          path: contracts/mutations-results.json
