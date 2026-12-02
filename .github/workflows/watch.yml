@@ -29,7 +29,11 @@ jobs:
           node tools/reverify.mjs --quick | tee reverify.txt
           echo "reverify_failed=$([ $(grep -c '^FAIL' reverify.txt) -gt 0 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
         working-directory: .
+      # The status feed is informational: the run's verdict is the reverify above.
+      # A rejected POST (e.g. STATUS_HMAC out of sync with the API's copy) is a
+      # warning, not a failed watch.
       - name: Post status to /api/status (HMAC)
+        continue-on-error: true
         run: |
           node -e "
             const fs=require('fs');
@@ -39,7 +43,7 @@ jobs:
             const body={windowLive:!!(h.relayer&&h.relayer.window&&h.relayer.window.live),relayerBalanceUqor:String(h.relayer?.balanceUqor??'0'),funderBalanceUqor:String(h.funder?.balanceUqor??'0'),lastBlock:String(h.lastBlock??'0'),reverify:{passed:Number(m?m[1]:0),failed:Number(m?m[2]:0)}};
             const text=JSON.stringify(body);
             const sig=require('crypto').createHmac('sha256',process.env.STATUS_HMAC).update(text).digest('hex');
-            fetch(process.env.COLDREAD_API_URL+'/api/status',{method:'POST',headers:{'Content-Type':'application/json','x-coldread-hmac':sig},body:text}).then(r=>{if(!r.ok)throw new Error('status POST '+r.status);console.log('status posted')});
+            fetch(process.env.COLDREAD_API_URL+'/api/status',{method:'POST',headers:{'Content-Type':'application/json','x-coldread-hmac':sig},body:text}).then(r=>{if(!r.ok){console.log('::warning::status POST '+r.status+' (STATUS_HMAC does not match the API copy; re-sync the secret)');process.exitCode=1;return}console.log('status posted')});
           "
       - name: Fail the run if reverify failed
         if: steps.check.outputs.reverify_failed == '1'
