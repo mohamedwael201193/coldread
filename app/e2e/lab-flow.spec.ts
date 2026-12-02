@@ -95,7 +95,7 @@ test.describe.serial('LAB chain', () => {
     await expect(page.getByTestId('me-page')).toBeVisible();
     const card = page.locator('.cr-jobcard', { hasText: appId.slice(0, 18) });
     await expect(card).toBeVisible();
-    await expect(card.getByText(/Job lab-1 · Applied ·/)).toBeVisible();
+    await expect(card.getByText(/Job lab-1 · Applied/)).toBeVisible();
     // Release is honestly gated: no release link until Shortlisted.
     await expect(card.getByRole('link', { name: 'Release my name' })).toHaveCount(0);
     await expect(page.getByText(/Release appears only when an application is Shortlisted/)).toBeVisible();
