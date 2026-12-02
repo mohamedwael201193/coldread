@@ -12,6 +12,8 @@ export interface LocalApp {
   identityHash: Hex;
   kCommit: Hex;
   tx?: string;
+  fundTx?: string;
+  registerTx?: string;
   block?: number;
   mode: 'LIVE' | 'LAB';
   createdAt: string;

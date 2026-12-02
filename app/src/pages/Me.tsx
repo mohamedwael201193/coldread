@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { deleteLocalApp, listLocalApps, updateLocalApp, vaultKeyFor } from '../lib/localApps';
 import { vaultDel, vaultGet } from '../lib/store';
 import { Tag } from '../components/bits';
-import { Banner } from '../components/misc';
+import { Banner, TxLink } from '../components/misc';
 
 /** A stored ISO time, shown in the reader's own time zone. */
 const fmtWhen = (iso: string) => {
@@ -102,8 +102,15 @@ export function Me() {
           <li key={a.appId} className="cr-jobcard">
             <div>
               <h2 className="cr-mono">{a.appId.slice(0, 18)}…</h2>
-              <p>Job {a.jobId} · {passed[a.appId] ? 'Not shortlisted: the shortlist is on chain and your name stays sealed' : a.status} · {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
-              <p className="cr-mono">applicant {a.applicant}<br />applied {fmtWhen(a.createdAt)}{a.tx ? <><br />tx {a.tx}</> : ''}</p>
+              <p>Job {a.jobId} · {passed[a.appId] ? 'Not shortlisted: the shortlist is on chain and your name stays sealed' : a.status} {a.mode === 'LAB' ? <Tag kind="LAB" /> : <Tag kind="LIVE" />}</p>
+              <p className="cr-mono">applicant {a.applicant}<br />applied {fmtWhen(a.createdAt)}</p>
+              {(a.fundTx || a.registerTx || a.tx) && (
+                <p className="cr-mono" data-testid="me-txs">
+                  {a.fundTx && <>funding <TxLink hash={a.fundTx} /><br /></>}
+                  {a.registerTx && <>key registration <TxLink hash={a.registerTx} /><br /></>}
+                  {a.tx && <>application <TxLink hash={a.tx} /></>}
+                </p>
+              )}
             </div>
             <div className="cr-jobcard__end">
               {a.status === 'Shortlisted' && (

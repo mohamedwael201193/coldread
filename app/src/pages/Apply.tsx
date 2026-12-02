@@ -26,7 +26,7 @@ import { vaultSet } from '../lib/store';
 import { saveLocalApp, vaultKeyFor } from '../lib/localApps';
 import { requestReview } from '../components/SignReviewHost';
 import { Tag } from '../components/bits';
-import { Banner, ByteCounter, LeakPanel, BackLink } from '../components/misc';
+import { Banner, ByteCounter, LeakPanel, BackLink, TxLink } from '../components/misc';
 import { useJobDoc } from '../lib/jobMeta';
 
 // Public BIP-39 test-vector mnemonic — LAB demo panel keys ONLY. These are
@@ -79,14 +79,14 @@ export function Apply() {
     if (!isLive) return;
     let off = false;
     loadLiveRecipients(BigInt(id ?? '0'))
-      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (REAL team-held keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
+      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (team-held keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
       .catch((e) => { if (!off) setKeysInfo({ kind: 'error', text: `Panel keys could not be verified: ${e instanceof Error ? e.message : String(e)}. Applying is blocked until they verify.` }); });
     return () => { off = true; };
   }, [isLive, id]);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<null | {
     appId: Hex; applicant: string; skillsHash: Hex; identityHash: Hex; kCommit: Hex;
-    skillsEnvBytes: number; identityCtBytes: number; tx?: string; block?: number;
+    skillsEnvBytes: number; identityCtBytes: number; tx?: string; fundTx?: string; registerTx?: string; block?: number;
   }>(null);
   const leakTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [leaks, setLeaks] = useState<LeakFinding[]>([]);
@@ -161,7 +161,7 @@ export function Apply() {
       // and refuses to seal when any check fails.
       const realRecipients = isLab ? null : await loadLiveRecipients(jobId);
       const recipients = realRecipients ?? labDemoRecipients();
-      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (REAL team-held keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
+      const keysLabel = realRecipients ? `${realRecipients.length} panel members, keys verified against the chain pins (team-held keys)` : `3 reviewers, LAB demo keys, public: the skills part is NOT private`;
       const skillsEnvelope = sealSkills(
         { jobId, appId, recipients, sealMode: 'hybrid' },
         skillsBytes,
@@ -201,6 +201,8 @@ export function Apply() {
         await new Promise((r) => setTimeout(r, delayMin * 60_000));
       }
       let tx: string | undefined;
+      let fundTx: string | undefined;
+      let registerTx: string | undefined;
       if (isLive) {
         const { deriveFromMaster, registerKey, keyStatus } = await import('../lib/recipient');
         const acct = await deriveFromMaster(master);
@@ -212,7 +214,7 @@ export function Apply() {
         if (!(await hasBalance())) {
           setBusy('Funding the throwaway address (proof of work, then a 0.1 QOR drip)…');
           const { fundThrowaway } = await import('../lib/api');
-          await fundThrowaway(jobId, applicant);
+          fundTx = (await fundThrowaway(jobId, applicant)).tx;
           let landed = false;
           for (let i = 0; i < 20 && !landed; i++) {
             landed = await hasBalance();
@@ -222,7 +224,7 @@ export function Apply() {
         }
         setBusy('Registering your signing key with proof of possession…');
         const st = await keyStatus(acct.evm as Hex);
-        if (!st.registered) await registerKey(acct);
+        if (!st.registered) registerTx = await registerKey(acct);
         setBusy('Submitting through the relayer…');
         const { encodeFunctionData } = await import('viem');
         const { COLDREAD_ABI } = await import('../lib/contract');
@@ -244,14 +246,14 @@ export function Apply() {
       }
       saveLocalApp({
         appId, jobId: id ?? 'lab-1', applicant, skillsHash, identityHash, kCommit: kc,
-        tx, mode: isLab ? 'LAB' : 'LIVE', createdAt: new Date().toISOString(), status: 'Applied',
+        tx, fundTx, registerTx, mode: isLab ? 'LAB' : 'LIVE', createdAt: new Date().toISOString(), status: 'Applied',
       });
       // Local roundtrip proof for the receipt (decrypt identity with K).
       const back = await decryptIdentity(K, (deployed ? contractAddress : '0x0000000000000000000000000000000000000000') as Hex, jobId, applicant, identityCt);
       if (new TextDecoder().decode(back) !== new TextDecoder().decode(identityPlain)) {
         throw new Error('Local identity roundtrip failed — refusing to issue a receipt.');
       }
-      setReceipt({ appId, applicant, skillsHash, identityHash, kCommit: kc, skillsEnvBytes: skillsEnvelope.length, identityCtBytes: identityCt.length, tx });
+      setReceipt({ appId, applicant, skillsHash, identityHash, kCommit: kc, skillsEnvBytes: skillsEnvelope.length, identityCtBytes: identityCt.length, tx, fundTx, registerTx });
       setStep(5);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -412,7 +414,9 @@ export function Apply() {
             <div><dt>kCommit</dt><dd className="cr-mono">{receipt.kCommit}</dd></div>
             <div><dt>Skills envelope</dt><dd>{receipt.skillsEnvBytes.toLocaleString()} bytes</dd></div>
             <div><dt>Identity ciphertext</dt><dd>{receipt.identityCtBytes.toLocaleString()} bytes</dd></div>
-            {receipt.tx && <div><dt>Transaction</dt><dd className="cr-mono">{receipt.tx}</dd></div>}
+            {receipt.fundTx && <div><dt>Funding drip</dt><dd><TxLink hash={receipt.fundTx} /></dd></div>}
+            {receipt.registerTx && <div><dt>Key registration</dt><dd><TxLink hash={receipt.registerTx} /></dd></div>}
+            {receipt.tx && <div><dt>Application</dt><dd><TxLink hash={receipt.tx} /></dd></div>}
           </dl>
           <p>Keep your 24 recovery words — they are the only way to release your name if you are shortlisted. This receipt is also saved under <strong>My applications</strong>.</p>
           <a className="cr-btn cr-btn--ghost" href={`data:application/json,${encodeURIComponent(JSON.stringify({ ...receipt, label: isLab ? 'LAB' : 'LIVE', jobId: id }, null, 2))}`} download={`coldread-receipt-${receipt.appId.slice(0, 10)}.json`}><span>Download receipt (JSON)</span></a>
