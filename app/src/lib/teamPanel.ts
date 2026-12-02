@@ -1,5 +1,5 @@
 // The default review panel for jobs posted from QoreX: three QoreX wallets
-// the Coldread team runs on the Diana testnet. Each has an ML-DSA-87 key
+// the Coldread builder runs on the Diana testnet. Each has an ML-DSA-87 key
 // registered with proof of possession, an ML-KEM-1024 key, and a signed
 // recipient card at /cards/<qor1>.json. Public addresses only.
 export const WALLET_PANEL = [
