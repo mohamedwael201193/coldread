@@ -117,4 +117,21 @@ contract RotationTest is Base {
         cold.ackRelease(_appId(1, 2), 3, true, T0 + 30000, _bytes(string.concat(base, ".ackSig")));
         assertEq(cold.acks(_appId(1, 2), 3), 0);
     }
+
+
+    /// A panel member rotating after the release blocks only that member's acknowledgement.
+    function testPanelRotationAfterReleaseBlocksOnlyThatAck() public {
+        _job1Committed();
+        _release(1, 2);
+        _rotate(_panelAddr(1), _otherKey(0x08));
+        string memory base = "acks/j1_a2_s1_true";
+        _allowFixture(_panelPkPath(1), string.concat(base, ".ackSig"), _b32(string.concat(base, ".ackDigest")));
+        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(1)));
+        cold.ackRelease(_appId(1, 2), 1, true, T0 + 30000, _bytes(string.concat(base, ".ackSig")));
+        _ack(1, 2, 0, true);
+        _ack(1, 2, 2, true);
+        assertEq(cold.acks(_appId(1, 2), 0), 1);
+        assertEq(cold.acks(_appId(1, 2), 2), 1);
+        assertEq(cold.acks(_appId(1, 2), 1), 0);
+    }
 }
