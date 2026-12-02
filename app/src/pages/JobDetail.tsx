@@ -5,7 +5,7 @@ import { LAB_JOB, SNAPSHOT, feeLine, normalizeJobId } from '../lib/ledger';
 import { Tag } from '../components/bits';
 import { Banner, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
-import { addrUrl } from '../lib/config';
+import { addrUrl, TITLE_NOTES } from '../lib/config';
 import { useJobDoc } from '../lib/jobMeta';
 
 const when = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
@@ -18,6 +18,7 @@ function LiveJobView({ j }: { j: LiveJob }) {
       <BackLink to="/jobs">Jobs</BackLink>
       <p><Tag kind="LIVE" /></p>
       <h1 className="cr-h1--sm">{doc?.title ?? `On-chain job #${j.jobId}`}</h1>
+      {doc?.title && TITLE_NOTES[String(j.jobId)] && <p className="cr-fine" data-testid="title-note">{TITLE_NOTES[String(j.jobId)]}</p>}
       {doc?.description && <p className="cr-lead--sm" data-testid="job-description">{doc.description}</p>}
       <p className="cr-fine">Job #{j.jobId} · state {j.state} · read from the contract on this visit.{doc ? ' The text above is the job meta; its keccak256 hash is pinned on chain and checked before it is shown.' : ' This job pins a meta hash; its text carries no title.'}</p>
       {doc?.skillsSchema && doc.skillsSchema.length > 0 && (

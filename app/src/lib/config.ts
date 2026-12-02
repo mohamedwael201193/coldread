@@ -66,3 +66,8 @@ export const LIMITS = {
   maxShortlistCeiling: 10,
   maxApplicationsCeiling: 250,
 } as const;
+
+/** Notes shown under an on-chain job title that cannot be edited. */
+export const TITLE_NOTES: Record<string, string> = {
+  '21': 'This is the title exactly as stored on chain. A test script typed into a field that already held an example title, so two titles ran together ("Cut a 40-second product film" and "Edit a 60-second launch film"). Chain data cannot be edited; the job form now starts empty.',
+};

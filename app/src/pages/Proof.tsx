@@ -12,7 +12,7 @@ import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
-import { addrUrl, contractAddress, dashTxUrl } from '../lib/config';
+import { addrUrl, contractAddress, dashTxUrl, TITLE_NOTES } from '../lib/config';
 import { useLedger } from '../lib/jobLedger';
 import { useJobDoc } from '../lib/jobMeta';
 import { ProofRecheck } from '../components/ProofRecheck';
@@ -28,6 +28,7 @@ function LiveProof({ j }: { j: LiveJob }) {
       <p><Tag kind="LIVE" /></p>
       <h1 className="cr-h1--sm cr-h1--long">Proof — on-chain job #{j.jobId}</h1>
       {doc?.title && <p className="cr-lead--sm"><strong>{doc.title}</strong>{doc.postedWith ? ` · posted and signed from ${doc.postedWith}` : ''}</p>}
+      {doc?.title && TITLE_NOTES[String(j.jobId)] && <p className="cr-fine" data-testid="title-note">{TITLE_NOTES[String(j.jobId)]}</p>}
       <p className="cr-lead--sm">Every row is read from the contract on this visit. A step that has not happened on chain says so.</p>
       <Timeline
         rows={[
