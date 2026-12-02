@@ -22,7 +22,7 @@ without a source: live facts carry a date and a command/output reference.
 | PR-12 | Faucet behaviour + funding trace | BLOCKED — OWNER ACTION | See below |
 | PR-13 | KEM holders (panel recruitment) | NOT BUILDER 1 | Real-user program (Phase 6) |
 | PR-14 | Multisig (panelMultisig) | PENDING | Likely Mode C fallback (address 0); decided at real-job creation |
-| PR-15 | QCAI Stage 1+2 | BLOCKED — OWNER ACTION | Dashboard sign-in is owner-gated; flatten + support files ready when the owner signs in |
+| PR-15 | QCAI Stage 1+2 | DONE | Stage 1 82/100 (30 Nov) and Stage 2 78/100 (2 Dec), both MEDIUM, 0 critical, public dashboard reports; every finding triaged against code and tests in `docs/AUDIT.md`, PDFs in `docs/audit/` |
 | PR-16 | Submission form | PENDING | Check `https://build.qorechain.io` when the form opens |
 | PR-17 | Timestamps | DONE (contract) | Deadlines are unix seconds; tests cover ±1 s boundaries; block.timestamp used for ordering only (lint triage in `contracts/SECURITY.md`) |
 | PR-18 | Legacy PoP-false key | DONE (unit) | KeyStatusVectors: PoP-false key → `NotProven`, refused fail-closed |
