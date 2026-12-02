@@ -295,7 +295,7 @@ These are invariants in `contracts/test/Coldread.invariant.t.sol`, checked after
 
 Around those invariants, the contract has no owner, no proxy, no pause, no upgrade path and no value handling. It cannot be pointed at a new implementation, and it cannot hold funds. Authorisation never uses `msg.sender`: the relayer's identity is irrelevant, and a stolen relayer key still cannot sign a shortlist.
 
-**Audit:** an AI contract audit of the deployed contract scored 82/100 (MEDIUM, no critical issues); the PDF is in [`docs/audit/`](docs/audit/). Read the triage in [`docs/AUDIT.md`](docs/AUDIT.md) next to it: the PDF was run with the Ethereum setting and lists one High, and every finding is mapped there to the code and tests as a false positive, real but harmless, or handled.
+**Audit:** two AI contract audits of the deployed contract (Stage 1: 82/100 on 30 Nov; Stage 2: 78/100 on 2 Dec, [dashboard report](https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0)), both MEDIUM with no critical issue; the PDFs are in [`docs/audit/`](docs/audit/). Read the triage in [`docs/AUDIT.md`](docs/AUDIT.md) next to them: both runs used the Ethereum setting and list one High (a false positive, because authority is an ML-DSA-87 signature and not `msg.sender`), and every finding is mapped there to the code and tests as a false positive, real but harmless, or handled. Stage 2 raised the withdrawal timing window; four new tests show that no shortlist or release breaks, and one narrow real effect (a withdrawal can push the applicant count under the minimum before k reveals) is documented there with its mitigation. The contract was not changed.
 
 ## Evidence
 
@@ -342,7 +342,7 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 
 | Layer | Size | What it covers |
 | --- | --- | --- |
-| Unit, mock precompiles | `forge test` (2026-11-30) prints `Ran 14 test suites in 10.09s: 211 tests passed, 0 failed, 0 skipped (211 total tests)`; the 8 fuzz and 2 invariant tests sit inside that run | Every function and every custom error, per action |
+| Unit, mock precompiles | `forge test` (2026-12-02) prints `Ran 16 test suites: 219 tests passed, 0 failed, 0 skipped (219 total tests)`; the 8 fuzz and 2 invariant tests sit inside that run | Every function and every custom error, per action |
 | Fuzz | 8 tests | Shortlist subsets, signer sets, reveal orderings, timestamps, deadlines, envelope sizes |
 | Invariants | I1 to I13, 64 runs at depth 30 by default and 256 runs at depth 50 under the `ci` profile | The properties listed above, after every handler call |
 | Real crypto | 15 lifecycle tests and 2 fuzz tests, real ML-DSA-87 through FFI | Genuine keys and signatures, including 12 contract-level rejection cases |
