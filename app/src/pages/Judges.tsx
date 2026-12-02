@@ -10,6 +10,7 @@ import { useLiveJobs, type LiveStats } from '../lib/live';
 import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
 import { Banner, ExplorerNote } from '../components/misc';
+import { LiveNow } from '../components/LiveNow';
 
 // Encrypted Apps requirements, from the prizes page, each with where it runs and how to check it.
 const REQUIREMENTS: [string, string, string][] = [
@@ -65,6 +66,8 @@ export function Judges() {
           {deployed && !live.isError ? 'Reading the contract…' : 'The live chain read did not answer, so no live count is shown.'} Nothing on this page claims a live result it could not read.
         </Banner>
       )}
+
+      <LiveNow compact />
 
       <section className="cr-card" data-testid="judges-path">
         <h2>Three minutes</h2>
