@@ -20,7 +20,7 @@ import { digestScoreCommit, digestShortlist, digestAck, scoreCommitHash, scoresR
 import { bytesToHex, hexToBytes, decryptIdentity } from '../lib/identity';
 import { keyMaterial } from '../lib/keyderive';
 import { DEMO_JOB_ID, DEMO_PANEL_MNEMONICS, DEMO_EMPLOYER_MNEMONIC } from '../lib/demoPanel';
-import { Banner } from '../components/misc';
+import { Banner, ExplorerNote } from '../components/misc';
 import { requestReview } from '../components/SignReviewHost';
 
 // The demo reviewer reads the contract by function name at runtime (getJob,
@@ -368,6 +368,7 @@ export function Reviewer() {
               <li key={t.hash}>{t.label}: <Link to={`/check/${t.hash}`}>{t.hash.slice(0, 20)}…</Link> · <a href={explorerTxUrl(t.hash)} target="_blank" rel="noreferrer">explorer</a></li>
             ))}
           </ul>
+          <ExplorerNote />
         </section>
       )}
     </div>

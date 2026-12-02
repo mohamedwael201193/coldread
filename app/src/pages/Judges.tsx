@@ -9,7 +9,7 @@ import { SOURCE_URL, contractAddress, deployed } from '../lib/config';
 import { useLiveJobs, type LiveStats } from '../lib/live';
 import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
-import { Banner } from '../components/misc';
+import { Banner, ExplorerNote } from '../components/misc';
 
 // Encrypted Apps requirements, from the prizes page, each with where it runs and how to check it.
 const REQUIREMENTS: [string, string, string][] = [
@@ -153,6 +153,8 @@ export function Judges() {
       <h2>Reverify</h2>
       <p>In the browser: every live proof page has a <em>Re-check it here</em> panel (<Link to="/proof/19">job 19</Link>, <Link to="/proof/21">job 21</Link>). It reads the chain, verifies every signature in the tab, and lets you download the evidence file and open it again offline. From a terminal, key-less and read-only:</p>
       <pre className="cr-receipt">COLDREAD_ADDRESS={contractAddress} node tools/reverify.mjs --job &lt;id&gt;   # Node 20.19+, must end "0 failed"</pre>
+
+      <ExplorerNote />
 
       <h2>AI contract audit</h2>
       <p>

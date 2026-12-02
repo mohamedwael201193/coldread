@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 import { LAB_JOB, SNAPSHOT, normalizeJobId } from '../lib/ledger';
 import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
-import { Banner, IndependencePanel, Timeline, BackLink } from '../components/misc';
+import { Banner, ExplorerNote, IndependencePanel, Timeline, BackLink } from '../components/misc';
 import { useLiveJobs, type LiveJob } from '../lib/live';
 import { addrUrl, contractAddress, explorerTxUrl, TITLE_NOTES } from '../lib/config';
 import { useLedger } from '../lib/jobLedger';
@@ -58,6 +58,7 @@ function LiveProof({ j }: { j: LiveJob }) {
             </table>
           </div>
         )}
+        {ledger.data && <ExplorerNote />}
       </section>
       <section className="cr-card">
         <h2>Panel</h2>

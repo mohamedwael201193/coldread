@@ -21,6 +21,16 @@ export function TxLink({ hash, label }: { hash: string; label?: string }) {
   );
 }
 
+/** One sentence for readers who follow an explorer link and see a "not quantum-safe" label on the transaction. */
+export function ExplorerNote() {
+  return (
+    <p className="cr-fine" data-testid="explorer-note">
+      The explorer may label these transactions &ldquo;not quantum-safe&rdquo;. That label is about the outer EVM-lane envelope, which the relayer
+      signs with a classical key. The ML-DSA-87 signature that authorises each action is in the calldata, and the contract checks it with precompile 0x0A01.
+    </p>
+  );
+}
+
 export function Banner({ kind, children }: { kind: 'info' | 'warn' | 'error'; children: ReactNode }) {
   return (
     <div className={`cr-banner cr-banner--${kind}`} role={kind === 'error' ? 'alert' : 'status'} data-testid={`banner-${kind}`}>

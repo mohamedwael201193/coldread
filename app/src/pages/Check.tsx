@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { addrUrl, contractAddress, explorerTxUrl, isEvmHash } from '../lib/config';
 import { useTx } from '../lib/live';
 import { Tag } from '../components/bits';
-import { Banner, BackLink } from '../components/misc';
+import { Banner, BackLink, ExplorerNote } from '../components/misc';
 
 export function Check() {
   const { hash = '' } = useParams();
@@ -48,6 +48,7 @@ export function Check() {
             The details above are read straight from the chain RPC (chain 9800) on this visit. The explorer is run by
             QoreChain, not by this site, so it is an independent second view of the same transaction.
           </p>
+          <ExplorerNote />
         </section>
       )}
     </div>
