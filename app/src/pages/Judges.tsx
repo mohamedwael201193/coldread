@@ -143,6 +143,7 @@ export function Judges() {
       <ul className="cr-plainlist" data-testid="judges-caveats">
         <li>Jobs 1 and 2 are smoke jobs sealed to public LAB demo keys: they prove the contract and signatures, not private sealing.</li>
         <li>Jobs 3 to 18 are team test runs. Job 5's old panel keys are not on hand to review it, so new applications belong on job 20.</li>
+        <li>Job 20 holds test applications made by the team and by a reviewer testing for it, including one whose name field reads &ldquo;Independent Judge Test&rdquo;. They are test entries, not candidates; that one&rsquo;s keys are gone, so it stays on chain as Applied.</li>
         <li>The default panel is three QoreX wallets the Coldread team runs. Any employer can name their own panel on the employer desk.</li>
         <li>QoreX does not let a website register an ML-KEM key, so a wallet's KEM key and seal-key file come from <code>tools/qorex-kit.mjs</code>, run locally with the same recovery phrase. The phrase never reaches a page.</li>
         <li>The chain proves the order of events, who signed, and how many names can ever unlock. It does not prove the panel was unbiased.</li>

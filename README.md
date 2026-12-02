@@ -12,8 +12,9 @@
 | Try it, no wallet needed | [Apply to job #20](https://coldread-app-sepia.vercel.app/apply/20), open until 15 Dec 2026 22:31 UTC |
 | A full round on chain | [Proof of job #19](https://coldread-app-sepia.vercel.app/proof/19): posted, reviewed, shortlisted and opened from QoreX wallets. Press **Check job #19 in this tab** to re-verify it in your browser |
 | For judges | https://coldread-app-sepia.vercel.app/judges |
+| Who took part so far | The Coldread team only. The employer and the three panel seats are wallets the team holds, and every application was made by the team or by a reviewer testing for it (the job #20 entry named "Independent Judge Test" is one of those). [`evidence/independence.json`](evidence/independence.json) states this per role. |
 | API (health re-checks the deployed code hash on every call) | https://coldread-api.onrender.com/api/health |
-| Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
+| Contract | [`0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133`](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet) · deploy [`0x92980a9f…65f42d30`](https://coldread-app-sepia.vercel.app/check/0x92980a9fb85fe867ba3dc303acb90be8c1ee00e73b1d6960528cea0165f42d30) · block 10,993,242 |
 | Cover image, 16:9 | [`app/public/cover.png`](app/public/cover.png), 1920 by 1080 · share card `app/public/og.png`, 1200 by 630 |
 | Demo film | <!-- FILM --> |
 
@@ -37,7 +38,7 @@ COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.
 
 On 2 Dec 2026 that printed `10 passed, 0 failed, 2 skipped` on both Node versions (`11 passed, 0 failed, 1 skipped` with `COLDREAD_API_URL=https://coldread-api.onrender.com` set). The two skips are check 10 (no multisig anchor in this mode) and check 12 (relayer status needs the API URL).
 
-4. Every transaction link in this README opens the app's `/check/<hash>` page, which reads that transaction from the chain RPC on that visit.
+4. Every transaction link in this README opens the app's `/check/<hash>` page, which reads that transaction from the chain RPC on that visit. In the app, every transaction link also has an **explorer** link beside it to the same hash on QoreChain's own explorer (`https://explore.qore.network/tx/<hash>?network=testnet`), which this site does not run.
 
 ## A full round from QoreX wallets: job #19
 
