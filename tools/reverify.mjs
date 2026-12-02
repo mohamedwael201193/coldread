@@ -391,15 +391,19 @@ async function main() {
   }
   check("8", nr.fails ? "FAIL" : "PASS", `never-revealed: ${nr.neverCount} application(s) never revealable, ${nr.fails} violation(s)`);
 
-  // 9. Independence file consistent (network only; offline: schema check)
-  const indPath = join(repo, "evidence", "independence.json");
-  if (!existsSync(indPath)) {
-    check("9", "SKIP", "independence: evidence/independence.json not present yet");
+  // 9. Independence file for THIS job (one file per job; no file means SKIP, never a pass).
+  const indPath = args.job ? join(repo, "evidence", `independence-${args.job}.json`) : "";
+  if (!args.job) {
+    check("9", "SKIP", "independence: pass --job <id> to read that job's independence file");
+  } else if (!existsSync(indPath)) {
+    check("9", "SKIP", `independence: no evidence/independence-${args.job}.json for job ${args.job}`);
   } else {
     try {
       const ind = JSON.parse(readFileSync(indPath, "utf8"));
-      const ok = ind && typeof ind === "object" && Array.isArray(ind.roles);
-      check("9", ok ? "PASS" : "FAIL", `independence: file present, ${ok ? `${ind.roles.length} role(s)${String(ind.summary ?? "").startsWith("Not independent") ? ", and it states every role is held by the team" : ""}` : "bad schema"}`);
+      const ok = ind && typeof ind === "object" && Array.isArray(ind.roles) && String(ind.jobId) === String(args.job);
+      const teamOnly = String(ind.summary ?? "").startsWith("Not independent");
+      const mixed = Array.isArray(ind.nonTeamRoles) && ind.nonTeamRoles.length > 0;
+      check("9", ok ? "PASS" : "FAIL", `independence: job ${args.job} file present, ${ok ? `${ind.roles.length} role(s)${teamOnly ? ", and it states every role is held by the team" : mixed ? `, and it states ${ind.nonTeamRoles.join(", ")} ${ind.nonTeamRoles.length === 1 ? "is" : "are"} not a listed team account` : ""}` : "bad schema or wrong job"}`);
     } catch {
       check("9", "FAIL", "independence: file unparsable");
     }
