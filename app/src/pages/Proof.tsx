@@ -176,7 +176,7 @@ export function Proof() {
           { label: 'Panel keys registered before the job', kind: 'ON_CHAIN', detail: 'Checked at job creation from pqcKeyStatus; read live on the on-chain job pages.' },
           { label: 'Distinct panel addresses, ML-DSA key hashes and KEM hashes', kind: 'ON_CHAIN', detail: 'Enforced by the contract at creation.' },
           { label: 'Reviewers are distinct humans', kind: 'DECLARED', detail: 'The chain cannot prove this. Public identities with attestations are optional and labelled DECLARED.' },
-          { label: 'Employer funded and keyed independently of the team', kind: 'DECLARED', detail: 'Funding source traced by tools/independence.mjs once the job exists.' },
+          { label: 'Employer funded and keyed independently of Coldread-operated accounts', kind: 'DECLARED', detail: 'Funding source traced by tools/independence.mjs once the job exists.' },
         ]}
       />
       <section className="cr-card">
