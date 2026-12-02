@@ -67,7 +67,7 @@ test.describe.serial('application counts', () => {
     await page.goto('/jobs');
     const start = page.getByTestId('start-here');
     await expect(start).toContainText('0 OF 3 DONE');
-    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job — 40-second film' });
+    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB sample job — 40-second film' });
     await expect(card).toContainText('0 on-chain applications');
     await expect(card).toContainText('0 local applications (LAB, not on chain yet)');
 
@@ -84,7 +84,7 @@ test.describe.serial('application counts', () => {
     const start = page.getByTestId('start-here');
     await expect(start).toContainText('1 OF 3 DONE');
     await expect(start).toContainText('Done — application sealed in this browser');
-    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB demo job — 40-second film' });
+    const card = page.locator('[data-testid="jobs-list"] .cr-jobcard', { hasText: 'LAB sample job — 40-second film' });
     // On-chain stays 0 (contract not deployed); the local application is
     // counted separately and labelled LAB — never folded into the on-chain
     // number.

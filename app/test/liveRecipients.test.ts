@@ -94,7 +94,7 @@ describe('Apply copy follows the verified key result', () => {
   it('the live consent text and sealing line depend on keysInfo, not a hard-coded LAB claim', () => {
     expect(src).toContain("keysInfo.kind === 'real'");
     expect(src).toContain("registered keys, verified against the chain pins");
-    expect(src).not.toMatch(/Sealing to: 3 reviewers, keys verified: yes \(LAB demo keys\)\. Identity/);
+    expect(src).not.toMatch(/Sealing to: 3 reviewers, keys verified: yes \(LAB sample keys\)\. Identity/);
   });
   it('a live job does not inherit the LAB fee text', () => {
     expect(src).toContain("status: 'No fee set by the owner'");

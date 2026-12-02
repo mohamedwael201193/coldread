@@ -301,7 +301,7 @@ test.describe('jobs + job detail', () => {
   test('job detail: Apply cold, back link, unknown job state', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/job/lab-1');
-    await expect(page.locator('h1')).toContainText('LAB demo job');
+    await expect(page.locator('h1')).toContainText('LAB sample job');
     await page.getByRole('link', { name: /Apply cold/ }).click();
     await expect(page).toHaveURL(/\/apply\/lab-1$/);
     await page.goto('/job/lab-1');
@@ -427,7 +427,7 @@ test.describe('apply states', () => {
 });
 
 test.describe('reviewer desks', () => {
-  // /reviewer is the public demo panel on the live demo job (public keys);
+  // /reviewer is the public sample panel on the live demo job (public keys);
   // /panel is the same desk with the visitor's own QoreX wallet.
   test.setTimeout(180_000);
   test('demo panel: job state from chain, three demo seats, skills decrypt in the browser', async ({ page }) => {
@@ -445,7 +445,7 @@ test.describe('reviewer desks', () => {
     await page.getByRole('navigation', { name: 'Reviewer mode' }).getByRole('link', { name: 'My QoreX wallet' }).click();
     await expect(page).toHaveURL(/\/panel$/);
     await expect(page.getByText('QoreX is not in this browser', { exact: false })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Reviewer mode' }).getByRole('link', { name: 'Public demo panel' }).click();
+    await page.getByRole('navigation', { name: 'Reviewer mode' }).getByRole('link', { name: 'Public sample panel' }).click();
     await expect(page).toHaveURL(/\/reviewer$/);
     expectClean(c);
   });
@@ -471,7 +471,7 @@ test.describe('proof, judges, lab, me', () => {
   test('proof page: timeline, never-revealed table, verify and honesty boxes', async ({ page }) => {
     const c = collectErrors(page);
     await page.goto('/proof/lab-1');
-    await expect(page.locator('h1')).toContainText('Proof — LAB demo job');
+    await expect(page.locator('h1')).toContainText('Proof — LAB sample job');
     await expect(page.getByTestId('proof-page')).toContainText('LAB');
     // toContainText is case-sensitive; the heading is capitalised.
     await expect(page.getByTestId('proof-page')).toContainText('Never revealed');

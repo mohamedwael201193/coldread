@@ -4,7 +4,7 @@ import { signRecipientCard, verifyRecipientCard, deriveSealKeys } from '@qorecha
 import { classicalKeyFromPrivate } from '@qorechain/qoresign';
 import { hexToBytes } from 'viem';
 
-// Same public BIP-39 test vector the LAB demo uses. A card for a unified account must be signed with the
+// Same public BIP-39 test vector the LAB sample uses. A card for a unified account must be signed with the
 // eth_secp256k1 key type; the default secp256k1 type signs fine but fails verification (ADDRESS_MISMATCH).
 const MNEMONIC = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 const sign = async (type?: 'eth_secp256k1') => {

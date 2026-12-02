@@ -70,7 +70,7 @@ test.describe('routing (D2)', () => {
     const c = collectErrors(page);
     await page.goto('/jobs/lab-1');
     await expect(page.getByTestId('job-page')).toBeVisible();
-    await expect(page.getByText('LAB demo job').first()).toBeVisible();
+    await expect(page.getByText('LAB sample job').first()).toBeVisible();
     expect(page.url()).toContain('/jobs/lab-1');
     expectClean(c);
   });

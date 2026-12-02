@@ -40,7 +40,7 @@ async function doApply(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Check my words' }).click();
 
   await expect(page.getByTestId('apply-fund')).toBeVisible();
-  await expect(page.getByText('LAB demo keys (public BIP-39 test mnemonic)')).toBeVisible();
+  await expect(page.getByText('LAB sample keys (public BIP-39 test mnemonic)')).toBeVisible();
   await page.getByRole('button', { name: 'Write my application' }).click();
 
   await expect(page.getByTestId('apply-form')).toBeVisible();
@@ -57,7 +57,7 @@ async function doApply(page: Page): Promise<string> {
 
   // Sign-review sheet: read it, approve.
   await expect(page.getByText('Review your application')).toBeVisible();
-  await expect(page.getByText(/sealed to 3 reviewers \(LAB demo keys\)/).first()).toBeVisible();
+  await expect(page.getByText(/sealed to 3 reviewers \(LAB sample keys\)/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Seal and issue LAB receipt' }).click();
 
   await expect(page.getByTestId('apply-receipt')).toBeVisible();
