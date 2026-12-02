@@ -94,6 +94,18 @@ function isTextFile(p) {
   return false;
 }
 
+// Explicit allowlist: one exact file + one exact line start each. Nothing
+// else in the repo is exempt, and no pattern is loosened.
+// - app/src/lib/demoPanel.ts DEMO_EMPLOYER_MNEMONIC: the demo job's employer
+//   phrase is PUBLIC on purpose (see the header comment in that file). It
+//   holds only testnet gas, and publishing it lets a visitor run the real
+//   reviewer/employer flow without a wallet. It is not a secret.
+const ALLOW = [
+  { file: "app/src/lib/demoPanel.ts", lineStart: "export const DEMO_EMPLOYER_MNEMONIC =" },
+];
+const isAllowed = (rel, line) =>
+  ALLOW.some((a) => a.file === rel && line.trimStart().startsWith(a.lineStart));
+
 function scanFile(path) {
   let content;
   try {
@@ -110,6 +122,7 @@ function scanFile(path) {
     const isPublicTestVector = line.includes(
       "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
     );
+    if (isAllowed(relative(root, path), line)) continue;
     for (const [re, label] of PATTERNS) {
       if (isPublicTestVector) continue;
       // A fuzz seed is a 64-hex test value, not a secret.
