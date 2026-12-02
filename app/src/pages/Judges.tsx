@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchHealth } from '../lib/api';
-import { contractAddress, deployed } from '../lib/config';
+import { SOURCE_URL, contractAddress, deployed } from '../lib/config';
 import { useLiveJobs, type LiveStats } from '../lib/live';
 import { markStartStep } from '../lib/progress';
 import { Tag } from '../components/bits';
@@ -33,6 +33,14 @@ const JOB19: [string, string, string][] = [
   ['Shortlisted applicant releases their key', '11,111,736', '0xc71cc672426a1f26cbf0e016bf285aef4487f409b2266f445503e9a5a5408e7f'],
   ['Employer opens the name and acks (QoreX)', '11,111,763', '0xe486358cec7d427a438fe7cb28318ac19812e2ec81d3e1b50f12ea7c3c7994c6'],
   ['Panel 1 opens the name and acks (QoreX)', '11,111,777', '0x5a63d0a7d26157ef920cc3957cebef21358bee87e221c04b36e6afb436b92ebb'],
+];
+
+const SECRETS: [string, string, string][] = [
+  ['Applicant master and K', 'The applicant\u2019s browser (IndexedDB, AES-256-GCM under a non-extractable WebCrypto key) and their 24 words', 'Never sent or sealed to anyone. If the applicant is not shortlisted, K never exists on chain in encrypted form, only its hash'],
+  ['Released K', 'On chain, sealed to the panel and the employer', 'QoreSeal hybrid ML-KEM-1024 + X25519: both halves are needed'],
+  ['Sealed answers', 'On chain, sealed to the panel', 'QoreSeal hybrid, as above'],
+  ['Panel and employer KEM secret keys', 'A seal-key file on the owner\u2019s own machine (mode 0600), read into page memory, never stored by the site', 'Only that machine. The file is not encrypted: a copy opens everything sealed to that member'],
+  ['Score sheet and salt before reveal', 'The panel member\u2019s browser (localStorage)', 'The browser profile only; the scores become public at reveal'],
 ];
 
 export function Judges() {
@@ -80,6 +88,20 @@ export function Judges() {
         </tbody>
       </table>
       </div>
+
+      <h2>What protects each secret</h2>
+      <p><strong>ML-DSA-87 gives authorship, not confidentiality:</strong> every signature here proves who decided something and hides nothing. Sealed answers, identity ciphertexts and released keys are public chain data, recorded forever, so the harvest-now-decrypt-later claim applies to them by construction. No path seals with X25519 alone: every seal uses QoreSeal&rsquo;s hybrid mode.</p>
+      <div className="cr-scrollx cr-status-cards">
+      <table className="cr-table" data-testid="secrets-table">
+        <thead><tr><th>Secret</th><th>Where it lives</th><th>What protects it</th></tr></thead>
+        <tbody>
+          {SECRETS.map(([a, b, c]) => (
+            <tr key={a}><td data-label="Secret">{a}</td><td data-label="Where">{b}</td><td data-label="Protection">{c}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+      <p className="cr-fine">The combiner is QoreSeal&rsquo;s: SHA3-256 over both shared secrets and both X25519 public values, then HKDF-SHA256 to the key-encryption key; the ML-KEM ciphertext is bound as AEAD data on the key wrap. Order comes from block height, never from timestamps. Full threat model, plaintext map and failure cases: <a href={`${SOURCE_URL}#threat-model-and-failure-cases`} target="_blank" rel="noreferrer">README</a>.</p>
 
       <h2>Job 19, step by step <Tag kind="RECORDED" /></h2>
       <p>Posted, reviewed and opened from QoreX wallets on the live site, 1 to 2 December 2026. The applicants are team test runs; the chain checks are the same for anyone. <Link to="/proof/19">The proof page</Link> reads the same list live from the contract.</p>
