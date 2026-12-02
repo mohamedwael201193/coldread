@@ -100,7 +100,7 @@ export function Jobs() {
                 </ul>
               ) : (
                 <ul className="cr-chips">
-                  <li><b>{j.applicationCount}</b> applications</li>
+                  <li><b>{j.applicationCount}</b> application{j.applicationCount === 1 ? '' : 's'}</li>
                   <li><b>{j.activeCount}</b> active</li>
                 </ul>
               )}

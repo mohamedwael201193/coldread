@@ -275,7 +275,7 @@ export function Panel() {
         )}
         {connErr && <p className="cr-err" role="alert">{connErr}</p>}
         {snap && (
-          <p className="cr-mono cr-fine">Job #{snap.jobId.toString()} · <Tag kind="LIVE" /> {snap.state} · {snap.apps.length} application(s) · commits {snap.commits.filter(isSet).length}/{snap.n} · reveals {snap.docs.filter(isSet).length}/{snap.n} · {snap.k} of {snap.n} sign the shortlist{doc.data?.title ? ` · ${doc.data.title}` : ''}</p>
+          <p className="cr-mono cr-fine">Job #{snap.jobId.toString()} · <Tag kind="LIVE" /> {snap.state} · {snap.apps.length} application{snap.apps.length === 1 ? '' : 's'} · commits {snap.commits.filter(isSet).length}/{snap.n} · reveals {snap.docs.filter(isSet).length}/{snap.n} · {snap.k} of {snap.n} sign the shortlist{doc.data?.title ? ` · ${doc.data.title}` : ''}</p>
         )}
         {acct && snap && memberIdx < 0 && <Banner kind="warn">The connected wallet is not on job #{snap.jobId.toString()}'s panel. It can read, not act.</Banner>}
       </section>

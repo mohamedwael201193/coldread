@@ -48,6 +48,13 @@ function ReadyRow({ who, r }: { who: string; r: AccountReadiness }) {
   );
 }
 
+const EXAMPLE = {
+  title: 'Cut a 40-second product film',
+  desc: 'We need an editor to cut a 40-second film from 12 minutes of screen recording. Tell us how you would shape it. Your name stays sealed until the panel signs the shortlist on chain.',
+  q1: 'In one paragraph, how would you cut this film?',
+  q2: 'List the tools you would use, one per line.',
+};
+
 export function Employer() {
   const [acct, setAcct] = useState<QorexAccount | null>(null);
   const [connErr, setConnErr] = useState('');
@@ -55,10 +62,10 @@ export function Employer() {
   const [checks, setChecks] = useState<{ employer: AccountReadiness; panel: AccountReadiness[] } | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkErr, setCheckErr] = useState('');
-  const [title, setTitle] = useState('Cut a 40-second product film');
-  const [desc, setDesc] = useState('We need an editor to cut a 40-second film from 12 minutes of screen recording. Tell us how you would shape it. Your name stays sealed until the panel signs the shortlist on chain.');
-  const [q1, setQ1] = useState('In one paragraph, how would you cut this film?');
-  const [q2, setQ2] = useState('List the tools you would use, one per line.');
+  const [title, setTitle] = useState('');
+  const [desc, setDesc] = useState('');
+  const [q1, setQ1] = useState('');
+  const [q2, setQ2] = useState('');
   const [preset, setPreset] = useState<PresetKey>('day');
   const [phase, setPhase] = useState<TxPhase>('idle');
   const [txHash, setTxHash] = useState('');
@@ -210,10 +217,14 @@ export function Employer() {
 
       <section className="cr-card" data-testid="employer-job">
         <h2>3 · Write the job</h2>
-        <label className="cr-field">Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} /></label>
-        <label className="cr-field">What the job is<textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} /></label>
-        <label className="cr-field">Question 1 (sealed answer)<input value={q1} onChange={(e) => setQ1(e.target.value)} maxLength={200} /></label>
-        <label className="cr-field">Question 2 (optional)<input value={q2} onChange={(e) => setQ2(e.target.value)} maxLength={200} /></label>
+        <p className="cr-fine">
+          <button type="button" className="cr-btn cr-btn--ghost cr-btn--sm" data-testid="job-example-btn"
+            onClick={() => { setTitle(EXAMPLE.title); setDesc(EXAMPLE.desc); setQ1(EXAMPLE.q1); setQ2(EXAMPLE.q2); }}><span>Fill in the example job</span></button>
+        </p>
+        <label className="cr-field">Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder={EXAMPLE.title} data-testid="job-title" /></label>
+        <label className="cr-field">What the job is<textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={1500} placeholder={EXAMPLE.desc} /></label>
+        <label className="cr-field">Question 1 (sealed answer)<input value={q1} onChange={(e) => setQ1(e.target.value)} maxLength={200} placeholder={EXAMPLE.q1} /></label>
+        <label className="cr-field">Question 2 (optional)<input value={q2} onChange={(e) => setQ2(e.target.value)} maxLength={200} placeholder={EXAMPLE.q2} /></label>
         <label className="cr-field">Timing
           <select value={preset} onChange={(e) => setPreset(e.target.value as PresetKey)}>
             {(Object.keys(PRESETS) as PresetKey[]).map((k) => <option key={k} value={k}>{PRESETS[k].label}</option>)}
