@@ -32,4 +32,5 @@ Testnet only. Every figure in this app is labelled LIVE (read from chain or API 
 ## Source
 
 - [Repository](https://github.com/mohamedwael201193/coldread): MIT. The README has the evidence tables.
+- Re-check a job in the browser: open /proof/19 and press "Check job #19 in this tab". Nine checks, every ML-DSA-87 signature rebuilt from calldata and verified in the tab, a one-digit tamper drill, and a downloadable evidence file that re-verifies offline.
 - Re-verify a job from chain logs: COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19
