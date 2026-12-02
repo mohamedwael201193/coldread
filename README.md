@@ -21,6 +21,22 @@ Every `0x` link goes to the app's own check page, which reads that transaction s
 
 The deployed runtime is 17,282 bytes with keccak `0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a`. The API reads that code back on every health call and reports `codeMatch: true`.
 
+## Verify in 2 minutes
+
+Nothing below needs a wallet, a key or an account.
+
+1. Open [/proof/19](https://coldread-app-sepia.vercel.app/proof/19) and press **Check job #19 in this tab**. Nine checks run against Diana in your browser, including all 11 ML-DSA-87 signatures rebuilt from calldata. Then press **Change one digit and check again** and watch the signature refuse.
+2. Open [/lab](https://coldread-app-sepia.vercel.app/lab) and press **Replay all attacks now**: 22 recorded attacks re-sent as free `eth_call`s against the latest block.
+3. From a terminal, read-only:
+
+```
+git clone https://github.com/mohamedwael201193/coldread && cd coldread && npm ci --ignore-scripts
+curl -s https://coldread-api.onrender.com/api/health          # codeMatch: true
+COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 node tools/reverify.mjs --job 19   # must end "0 failed"
+```
+
+4. Any `0x` hash in this README opens on the app's `/check/<hash>` page, which reads it from the chain RPC on that visit.
+
 ## A full round from QoreX wallets: job #19
 
 One job, run end to end through this app from four QoreX wallets on the Diana testnet (an employer and three panel members) and two applicants with throwaway keys. QoreX signed every employer and panel action: its `signArbitrary` produces an ML-DSA-87 signature over `qorechain-msg-v1|qorechain-diana|0x<digest>`, the exact bytes the contract checks with `pqcVerify`, against the key QoreX registered for the account with proof of possession. The applicants are team test runs; the chain checks are the same for anyone.
@@ -60,7 +76,7 @@ The four QoreX wallets, public addresses only:
 | Panel member | [/panel](https://coldread-app-sepia.vercel.app/panel) | Signs the score commitment, the shortlist vote and the release ack | Your seat on the job (`panelOf`), the sealed answers (event logs), the revealed scores the shortlist is computed from |
 | Applicant | [/apply/20](https://coldread-app-sepia.vercel.app/apply/20) | Nothing: applicants use a throwaway key made in the tab, so no wallet links them to the application | The panel's pinned keys and cards; sealing is refused on any mismatch |
 
-QoreX registers the account's ML-DSA-87 key on its first send. It does not let a website register an ML-KEM key ("managed by the wallet itself"), so the KEM key, the recipient card and the decryption-only seal-key file come from one local command run with the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
+QoreX registers the account's ML-DSA-87 key on its first send. By design it does not let a website register or replace an ML-KEM key ("managed by the wallet itself"; see [the threat model](#the-ml-kem-key-is-set-by-the-wallets-owner-never-by-a-page)), so the KEM key, the recipient card and the decryption-only seal-key file come from one local command run with the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
 
 The [attack lab](https://coldread-app-sepia.vercel.app/lab) has a **Replay all attacks now** button: it re-sends every recorded attack transaction as a free `eth_call` against the latest block (same sender, same calldata, nothing signed). On 2 Dec 2026 at block 11,114,816 it reported 22 of 22 refused. Six give the same error as the recorded run; the rest now stop at an earlier gate, because the deadlines have passed and the shortlists are on chain since.
 
@@ -129,6 +145,102 @@ One random 32-byte master is created per application, in the browser, and never 
 - The 24-word BIP-39 phrase is the only copy of the master that leaves the tab.
 
 Skills take a different path. They are sealed to the panel's registered cards with QoreSeal, hybrid ML-KEM-1024 and X25519, under an AAD that names the job and the application. Sealing refuses when a recipient card does not match the KEM hash pinned in the job, so an application cannot be sealed to a key the employer swapped in later. On job #2 the recipients are the LAB demo panel, whose keys are public by design, so skills sealed to that job are readable by anyone; the identity ciphertext is unaffected, because it opens only with K.
+
+## Threat model and failure cases
+
+**ML-DSA-87 gives authorship, not confidentiality.** Every signature in Coldread (the employer's job, the panel's score commits and shortlist votes, the applicant's release, the acks, the recipient cards) proves who decided something. None of them hides anything, and none carries a harvest-now-decrypt-later claim. Confidentiality comes from ML-KEM-1024 and AES-256-GCM alone.
+
+**The harvest claim applies here, by construction.** Sealed answers, identity ciphertexts and released key envelopes are calldata and event data on a public chain. They are recorded forever, by anyone who runs a node. So the question is not whether an attacker will hold the ciphertext later: they will. The question is what it takes to open it.
+
+### What protects each secret at rest
+
+| Secret | Where it lives | What protects it at rest | Rides on X25519 alone? |
+| --- | --- | --- | --- |
+| Applicant master (32 bytes, one per application) | The applicant's browser: IndexedDB, AES-256-GCM under a non-extractable WebCrypto key in the same database (`app/src/lib/store.ts`). Also the 24 recovery words the applicant writes down | The browser profile and the device. The wrap key stops anything that reads the stored bytes, not code running in that profile. The words are only as safe as where they are kept | No. It is never sent anywhere and never sealed to anyone |
+| K, the identity key (32 bytes, derived from the master with HKDF-SHA256) | Nowhere until release: it is recomputed from the master. The chain holds only `kCommit = keccak256("coldread/kcommit/v1" ‖ appId ‖ K)` | For an applicant who is not shortlisted, K never exists on chain in any encrypted form, so there is no key exchange to harvest. The identity ciphertext (AES-256-GCM under K) is all that is public | No |
+| The released K | On chain, inside the release envelope sealed to every panel member and the employer | QoreSeal hybrid: each recipient entry needs both the ML-KEM-1024 and the X25519 shared secret | No. Breaking X25519 alone does not open it |
+| Sealed answers (skills) | On chain, sealed to the panel | QoreSeal hybrid, as above | No |
+| Panel member's or employer's ML-KEM-1024 and X25519 secret keys | The seal-key file made by `tools/qorex-kit.mjs seal-file` on their own machine, written with mode 0600. The site reads it into page memory when loaded and never stores it | Only the file system of that machine. The file is not encrypted. Whoever copies it can open everything sealed to that member, past and future, until the member rotates the key and employers pin the new one | No, but a leaked file is a full compromise of that member's reading rights, whichever algorithm |
+| A panel member's score sheet and salt, between commit and reveal | That member's browser, `localStorage` | Nothing beyond the browser profile. The scores are made public at reveal anyway; the salt only keeps them hidden until then | Not encrypted |
+| ML-DSA-87 signing keys | QoreX for employer and panel; the applicant's browser vault for the throwaway applicant key | The wallet; the vault above | Not applicable: signing keys, not encryption |
+
+No path in Coldread seals with X25519 alone. Every `seal()` call uses QoreSeal's `hybrid` mode (`app/src/lib/seal.ts`, `app/src/pages/Apply.tsx`, `app/src/lib/applicantOps.ts`), and QoreSeal has no X25519-only mode.
+
+### The KEM combiner
+
+The combiner is QoreSeal's (`@qorechain/qoreseal` 0.1.0), not ours. Per recipient, it:
+
+1. encapsulates to the ML-KEM-1024 key, giving a shared secret and a 1,568-byte ciphertext;
+2. runs X25519 with a fresh ephemeral key;
+3. hashes `SHA3-256("qorechain-qoreseal-hybrid-v1" ‖ ss_ML-KEM ‖ ss_X25519 ‖ X25519 ephemeral public key ‖ recipient X25519 public key)`;
+4. derives the key-encryption key with `HKDF-SHA256(ikm = that hash, salt = the envelope salt, info = "qorechain-kem-v1|qorechain-diana|<purpose>")`;
+5. wraps a random 32-byte data key with AES-256-GCM, with the envelope header, the recipient hint, the ML-KEM ciphertext and the X25519 ephemeral key as additional data.
+
+The ML-KEM ciphertext is not an input to the hash in step 3. It is bound by the AEAD in step 5, so a changed ciphertext fails to unwrap. The data key encrypts the plaintext with AES-256-GCM, under the AAD Coldread adds: `coldread/skills/v1|<jobId>|<appId>` for answers and `coldread/key/v1|<appId>` for a released key.
+
+### Where plaintext exists
+
+| Place | What it sees in plaintext | What it never sees |
+| --- | --- | --- |
+| Applicant's browser | Their own name, contact and answers, before sealing; the master and K | Anyone else's data |
+| Panel member's browser | Answers, after opening them with the seal-key file, in the tab only. The name, only if that applicant is shortlisted and releases | Any name before release |
+| Employer's browser | A shortlisted applicant's name, after they release | Answers, because they are sealed to the panel only. Any name the applicant did not release |
+| Relayer and API | Ciphertexts, hashes and signatures, already sealed when they arrive. The funder sees the throwaway address and the requesting IP, which it keeps only as a salted hash in memory for the daily limit | Any plaintext and any key |
+| Chain | Bytes, hashes, signatures and block order | Any plaintext and any key |
+
+The panel reads the answers as people and decides. The chain holds only the commitment to what they decided. Coldread makes the order of decisions checkable; it does not make the reading fair.
+
+### Failure cases
+
+| What goes wrong | What happens | Shown where |
+| --- | --- | --- |
+| An applicant loses their browser data and their 24 words | Their name can never be released, by them or by anyone. This is the design: no one else ever holds K | `/me`, "Check my backup" |
+| A panel member loses their seal-key file | It can be made again from their recovery phrase with `tools/qorex-kit.mjs seal-file`. Without the phrase, that member cannot open answers; the other members still can, and the shortlist needs only k of n | `app/src/pages/Panel.tsx` |
+| A seal-key file is copied | The copier reads everything sealed to that member. The answers' confidentiality is only as strong as the weakest member's machine | This table |
+| The relayer key is stolen | The thief can pay gas, not authorise. The contract never uses `msg.sender` for authority, so no shortlist, release or withdrawal can be forged. Anyone can submit a signed call from any funded address, so a relayer that goes silent stops convenience, not the protocol | Attack lab, A-rows on forged signatures |
+| A panel or employer key is rotated after the job is created | Fails closed. The key hashes are pinned at creation, so the old job refuses the new key | Attack lab; invariant I9 |
+| An employer swaps a recipient card | Sealing refuses: the card must match the KEM hash pinned in the job | `app/src/lib/seal.ts`, `verifyCard` |
+| A shortlisted applicant releases a wrong key | Accepted by design, because the contract cannot see inside a ciphertext. Openers record `ok=false` on chain | Attack lab, A17 |
+| A call fails or a deadline passes | The transaction reverts with a named error and the state does not move. A job that misses its review deadline can be marked expired, and its applications can never be revealed | Attack lab; `neverRevealable` |
+| k panel members collude | They can shortlist anyone. They still cannot see any name before release, and the shortlist cap bounds how many names can ever unlock | Invariant I2 |
+
+### What binds content, authorship and order
+
+| Property | What provides it |
+| --- | --- |
+| Content | Hashes: `metaHash` for the job document, `skillsHash` and `identityHash` for each application, `shortlistHash`, `envHash`, and score commitments |
+| Authorship | ML-DSA-87 signatures, verified by the contract through `pqcVerify` against keys whose possession was proven (`pqcKeyStatus`) |
+| Order | Block height. A release must land in a block strictly after the commit block, and a reveal is refused unless its commit is already on chain. Timestamps set only the deadlines (apply, commit window, review, reveal), and a block producer can move those by seconds, so no ordering claim rests on them |
+
+### Assumptions
+
+ML-KEM-1024 rests on the Module-LWE problem; ML-DSA-87 on Module-LWE and Module-SIS. The X25519 half of the hybrid is the classical hedge: if a flaw is found in the ML-KEM implementation, opening an envelope still needs X25519 broken too. A large quantum computer breaks X25519, which is why the post-quantum half has to carry the harvest claim alone. Nothing here assumes either lattice problem is harder than the published parameter sets state.
+
+If Module-LWE weakens, the formats can move without guessing: QoreSeal envelopes carry a version byte and algorithm and KDF ids, the chain's key registry carries an algorithm id, and every Coldread digest and AAD carries a `v1` domain string. The contract has no upgrade path, so a change means a new deployment and new jobs. Ciphertexts already on chain stay as strong as the scheme they were sealed with.
+
+### The ML-KEM key is set by the wallet's owner, never by a page
+
+QoreX does not let a website register or replace an ML-KEM key. That is a design decision, and the right one: a page that could replace your encryption key could redirect everything sealed to you. Coldread follows the same rule. The KEM key is registered from the owner's own machine with `tools/qorex-kit.mjs register-kem`, which checks that the key it derives matches the account QoreX controls before it signs, and the recovery phrase never reaches a page.
+
+### Measured sizes
+
+Read from the job #21 transactions on Diana:
+
+| Item | Bytes |
+| --- | --- |
+| ML-DSA-87 signature | 4,627 |
+| ML-DSA-87 public key | 2,592 |
+| ML-KEM-1024 public key, and its ciphertext | 1,568 each |
+| Sealed answers, 3 recipients | 5,326 and 5,404 |
+| Identity ciphertext | 83 and 87 |
+| Release envelope, 4 recipients (3 panel members and the employer) | 6,744 |
+| `submitApplication` calldata | 10,404 and 10,468 (about 525,000 to 540,000 gas) |
+| `commitShortlist` calldata, 2 signatures | 9,764 (493,333 gas) |
+| `release` calldata | 11,588 (448,759 gas) |
+| `createJob` calldata | 7,172 (846,155 gas) |
+| Deployed runtime | 17,282 of the 24,576-byte limit |
+
+The shortlist carries k signatures, and k is at most 5, the panel ceiling, so its calldata stays below about 25 KB. The largest call measured here used under 0.2% of Diana's 500,000,000 block gas limit. Envelope sizes are bounded by the contract (`BadSize`), so no call can grow without limit.
 
 ## Built on QoreChain
 
