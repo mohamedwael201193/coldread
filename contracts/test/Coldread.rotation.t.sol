@@ -37,4 +37,15 @@ contract RotationTest is Base {
         cold.commitScores(1, 0, h, COMMIT_END, sig);
         assertEq(cold.getJob(1).commitCount, 0);
     }
+
+    /// The new key B, which x/pqc now holds, signs for the seat: refused, because the job pinned A's hash.
+    function testNewRegistryKeyCannotTakeThePinnedSeat() public {
+        _job1Review(6);
+        bytes memory pkB = _otherKey(0x02);
+        _rotate(_panelAddr(0), pkB);
+        (bytes32 h, bytes memory sig) = _commitArgs(0);
+        _allow(pkB, sig, PqcLib.pqMessage(_digest(0))); // B's signature would verify
+        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0)));
+        cold.commitScores(1, 0, h, COMMIT_END, sig);
+    }
 }
