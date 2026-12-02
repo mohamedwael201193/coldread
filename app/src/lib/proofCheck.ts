@@ -14,6 +14,19 @@ import { logsFor, rd } from './jobOps';
 import * as d from './digests';
 
 export const RUNTIME_CODE_KECCAK = '0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a';
+
+/** Honest KEM-pin wording: unreadable keys are not reported as pin mismatches. */
+export function kemKeyDetail(ok: number, total: number, unread: number, appCount: number): string {
+  const base = appCount === 0
+    ? `N/A: no application has sealed to these keys yet. The pins themselves are valid: ${ok} of ${total} registered ML-KEM-1024 keys hash to the pins stored with the job.`
+    : `${ok} of ${total} registered ML-KEM-1024 keys hash to the pins the applicants sealed to.`;
+  const notes: string[] = [];
+  if (unread > 0) notes.push(unread === 1 ? '1 key was unreadable (the gateway did not return it).' : `${unread} keys were unreadable (the gateway did not return them).`);
+  const changed = total - ok - unread;
+  if (changed > 0) notes.push(changed === 1 ? '1 key does not hash to its pin.' : `${changed} keys do not hash to their pins.`);
+  return notes.length ? `${base} ${notes.join(' ')}` : base;
+}
+
 const CONTRACT = COLDREAD_ADDRESS as Address;
 const abi = COLDREAD_ABI as any;
 const KS_ABI = parseAbi(['function pqcKeyStatus(address) view returns (bool, uint8, bytes, bool)']);
@@ -164,7 +177,7 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
   put({ id: 'pins', title: 'Signing keys pinned at creation', status: pinBad ? 'fail' : 'pass', detail: pinBad ? pinRows.join('; ') : `Employer and ${panel.length} panel keys still hash to the values pinned when the job was created.` });
 
   // 5. KEM pins
-  let kemBad = 0; let kemOk = 0;
+  let kemBad = 0; let kemOk = 0; let kemUnread = 0;
   // Inbox-key jobs (lib/inbox.ts) seal to the inbox address named in the meta; the meta is bound by metaHash.
   let employerKemAddr: string = job.employer;
   try {
@@ -176,15 +189,13 @@ export async function runProofCheck(jobIdNum: number, onRow: (r: CheckRow) => vo
   } catch { /* not an inbox job */ }
   const kpairs: [string, Hex][] = [[employerKemAddr, job.employerKemHash], ...panel.map((p, i) => [p, kemHash[i]] as [string, Hex])];
   for (const [addr, pin] of kpairs) {
-    try { const k = await withRetry(() => fetchMlkemPublicKey({ rest: COSMOS_REST, address: addr })); if (sha256(k).toLowerCase() === pin.toLowerCase()) kemOk++; else kemBad++; } catch { kemBad++; }
+    try { const k = await withRetry(() => fetchMlkemPublicKey({ rest: COSMOS_REST, address: addr })); if (sha256(k).toLowerCase() === pin.toLowerCase()) kemOk++; else kemBad++; } catch { kemUnread++; kemBad++; }
   }
   const appCount = ev.ApplicationSubmitted.length;
   put({
     id: 'kem', title: 'ML-KEM-1024 recipient keys',
     status: kemBad ? 'fail' : appCount === 0 ? 'na' : 'pass',
-    detail: appCount === 0
-      ? `N/A: no application has sealed to these keys yet. The pins themselves are valid: ${kemOk} of ${kpairs.length} registered ML-KEM-1024 keys hash to the pins stored with the job.`
-      : `${kemOk} of ${kpairs.length} registered ML-KEM-1024 keys hash to the pins the applicants sealed to.`,
+    detail: kemKeyDetail(kemOk, kpairs.length, kemUnread, appCount),
   });
 
   // 6. Blind scoring: every reveal opens its earlier commit
