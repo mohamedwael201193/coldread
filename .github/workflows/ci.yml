@@ -44,7 +44,7 @@ jobs:
       - run: node reverify.mjs --offline ../evidence/ledger.json
         working-directory: tools
   contracts:
-    # The 224 Foundry tests (unit, fuzz, invariants, rotation) with the mock precompiles; via_ir per foundry.toml.
+    # The 225 Foundry tests (unit, fuzz, invariants, rotation) with the mock precompiles; via_ir per foundry.toml.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

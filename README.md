@@ -10,7 +10,7 @@
 [![Chain: Diana testnet 9800](https://img.shields.io/badge/chain-Diana%20testnet%209800-1E7A4C)](https://explore.qore.network/address/0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133?network=testnet)
 [![Track: Encrypted Apps](https://img.shields.io/badge/track-Encrypted%20Apps-1B1815)](https://build.qorechain.io)
 [![QCAI: 78/100](https://img.shields.io/badge/QCAI-78%2F100%20MEDIUM-a16207)](https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0)
-[![Foundry: 224 tests](https://img.shields.io/badge/foundry-224%20tests%20pass-4b5563)](#contract-test-layers)
+[![Foundry: 225 tests](https://img.shields.io/badge/foundry-225%20tests%20pass-4b5563)](#contract-test-layers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 | What | Where |
@@ -394,7 +394,7 @@ An earlier deployment, before the withdraw lock was added, is recorded at `0xff1
 
 | Layer | Size | What it covers |
 | --- | --- | --- |
-| Unit, mock precompiles | `forge test` (2026-12-02) prints `Ran 17 test suites: 224 tests passed, 0 failed, 0 skipped (224 total tests)`; the 9 fuzz and 2 invariant tests sit inside that run | Every function and every custom error, per action |
+| Unit, mock precompiles | `forge test` (2026-12-02) prints `Ran 17 test suites: 225 tests passed, 0 failed, 0 skipped (225 total tests)`; the 9 fuzz and 2 invariant tests sit inside that run | Every function and every custom error, per action |
 | Fuzz | 8 tests | Shortlist subsets, signer sets, reveal orderings, timestamps, deadlines, envelope sizes |
 | Invariants | I1 to I13, 64 runs at depth 30 by default and 256 runs at depth 50 under the `ci` profile | The properties listed above, after every handler call |
 | Real crypto | 15 lifecycle tests and 2 fuzz tests, real ML-DSA-87 through FFI | Genuine keys and signatures, including 12 contract-level rejection cases |
