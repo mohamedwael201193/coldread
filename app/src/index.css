@@ -652,3 +652,17 @@ section[id], .cr-page { scroll-margin-top: 88px; }
   .cr-recheck__row.is-run .cr-recheck__dot { animation: none; }
   .cr-recheck__bar > span { transition: none; }
 }
+
+/* Live on Diana now (components/LiveNow.tsx) */
+.cr-livenow { padding: 36px 0 28px; border-top: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); }
+.cr-livenow__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+.cr-livenow__src { font-size: 12px; color: var(--cr-muted); }
+.cr-livenow__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--cr-line); border: 1px solid var(--cr-line); }
+.cr-livenow__tile { background: var(--cr-bg); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cr-livenow__num { font-family: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 48px); line-height: 1; font-variant-numeric: tabular-nums; }
+.cr-livenow__label { font-weight: 600; font-size: 15px; }
+.cr-livenow__sub { font-size: 13px; color: var(--cr-muted); line-height: 1.45; }
+.cr-livenow__foot { margin-top: 14px; font-size: 13px; color: var(--cr-muted); }
+.cr-livenow__foot code { font-size: 12px; }
+.cr-livenow--compact { padding: 20px 0 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { .cr-livenow__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-livenow__tile { padding: 14px 12px; } }
