@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.28;
+
+import "./Base.t.sol";
+
+/// @notice Key rotation on x/pqc (MsgRotatePQCKey) after a job pinned the panel's keys. Mirrors the live
+///         job 26 run (evidence/rotation-pin.json) with the mock precompiles: the seat stays tied to the key
+///         hash pinned at creation, so neither the new registry key nor the retired key can act for it.
+contract RotationTest is Base {
+    function _rotate(address account, bytes memory newPk) internal {
+        _setKey(account, newPk);
+    }
+
+    function _otherKey(bytes1 tag) internal pure returns (bytes memory k) {
+        k = new bytes(2592);
+        k[0] = tag;
+        k[1] = 0x52;
+    }
+
+    function _commitArgs(uint256 m) internal view returns (bytes32 h, bytes memory sig) {
+        string memory base = string.concat("scores/j1_m", vm.toString(m));
+        h = _b32(string.concat(base, ".commitHash"));
+        sig = _bytes(string.concat(base, ".commitSig"));
+    }
+
+    function _digest(uint256 m) internal view returns (bytes32) {
+        return _b32(string.concat("scores/j1_m", vm.toString(m), ".commitDigest"));
+    }
+
+    /// The retired key A signs a valid commit for its seat: refused, because x/pqc no longer holds A.
+    function testRetiredKeyCannotCommitAfterRotation() public {
+        _job1Review(6);
+        _rotate(_panelAddr(0), _otherKey(0x01));
+        _allowFixture(_panelPkPath(0), "scores/j1_m0.commitSig", _digest(0));
+        (bytes32 h, bytes memory sig) = _commitArgs(0);
+        vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0)));
+        cold.commitScores(1, 0, h, COMMIT_END, sig);
+        assertEq(cold.getJob(1).commitCount, 0);
+    }
+}
