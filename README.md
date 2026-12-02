@@ -565,7 +565,7 @@ FOUNDRY_PROFILE=ci forge test               # 10,000 fuzz runs, 256 x 50 invaria
 FOUNDRY_PROFILE=realcrypto forge test       # real ML-DSA-87 via FFI
 FOUNDRY_PROFILE=live forge test             # live Diana precompiles, read-only
 node script/coverage-map.mjs                # every function and error mapped to a test
-node script/mutation-check.mjs              # 26 mutants, each must be killed
+node script/mutation-check.mjs              # 28 mutants plus accept-all, each must be killed
 node script/deploy.mjs --check              # on-chain runtime vs local build
 cd ..
 
