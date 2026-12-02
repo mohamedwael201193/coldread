@@ -30,6 +30,14 @@ README; each entry states the impact and the plan.
 
 ## Accepted limitations (by design)
 
+- **A panel member who rotates their key mid-job loses that job's seat.** A job pins each member's
+  ML-DSA-87 key hash at creation. After `MsgRotatePQCKey` the registry holds a different key, so
+  neither the new key nor the retired one can sign for that seat (`BadSignature`, live on job 26,
+  `evidence/rotation-pin.json`; `test/Coldread.rotation.t.sol`). This is deliberate: a stolen key
+  rotated by the thief cannot take a seat. The job continues if the other members still reach the
+  threshold `k` (the contract requires `k > n/2`, so one lost seat in a panel of 3 leaves exactly
+  `k = 2`). If too many seats are lost, the job reaches `reviewDeadline` without a shortlist and
+  becomes `Expired`; no name is ever released. Rotating back to the pinned key restores the seat.
 - **Withdrawals close once k scores are revealed.** The signed shortlist digest
   carries `activeCount`, so a late withdrawal could invalidate collected panel
   signatures. `withdraw` now reverts with `WithdrawLocked` once `revealCount >= k`.
