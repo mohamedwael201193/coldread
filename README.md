@@ -79,7 +79,10 @@ The four QoreX wallets, public addresses only:
 | Panel member | [/panel](https://coldread-app-sepia.vercel.app/panel) | Signs the score commitment, the shortlist vote and the release ack | Your seat on the job (`panelOf`), the sealed answers (event logs), the revealed scores the shortlist is computed from |
 | Applicant | [/apply/20](https://coldread-app-sepia.vercel.app/apply/20) | Nothing: applicants use a throwaway key made in the tab, so no wallet links them to the application | The panel's pinned keys and cards; sealing is refused on any mismatch |
 
-QoreX registers the account's ML-DSA-87 key on its first send. By design it does not let a website register or replace an ML-KEM key ("managed by the wallet itself"; see [the threat model](#the-ml-kem-key-is-set-by-the-wallets-owner-never-by-a-page)), so the KEM key, the recipient card and the decryption-only seal-key file come from one local command run with the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
+QoreX registers the account's ML-DSA-87 key on its first send. By design it does not let a website register or replace an ML-KEM key ("managed by the wallet itself"; see [the threat model](#a-page-never-sets-the-wallets-ml-kem-key)). An employer whose wallet has no KEM key has two paths:
+
+- **In the browser (inbox key).** The employer desk makes a separate inbox account in the tab from 24 new words (typed back to confirm, plus a downloadable seal-key file). QoreX sends it 0.25 QOR for fees in one transfer it shows you. The inbox then registers its own ML-DSA-87 key and its own ML-KEM-1024 key, each signed in the tab by the inbox account, never by the wallet. The job meta names the inbox address and its X25519 key, `employerKemHash` pins sha256 of the inbox's ML-KEM key, and QoreX signs `D_CREATE` over both, so the contract's `pqcVerify` binds the inbox to the employer. QoreX still signs every ack.
+- **On your machine.** Register the KEM key for the wallet itself, with the recipient card and the decryption-only seal-key file, from the same recovery phrase: `node tools/qorex-kit.mjs register-kem | card | seal-file --phrase-file <file>`. The kit checks that the key it derives equals the one QoreX registered before it signs anything, and the phrase never reaches a page.
 
 The [attack lab](https://coldread-app-sepia.vercel.app/lab) has a **Replay all attacks now** button. It re-sends every recorded attack transaction as a free `eth_call` at the block just before that attack originally landed (same sender, same calldata, nothing signed), where the check it was aimed at is still reachable. It then replays the honest transactions of the same run (one per event type, found from the contract's logs) the same way as controls. Result on 2 Dec 2026: 21 of 21 stopped by the check each was aimed at; A17 accepted, by design, because the chain cannot see inside a ciphertext; 6 of 6 controls accepted.
 
@@ -221,9 +224,11 @@ ML-KEM-1024 rests on the Module-LWE problem; ML-DSA-87 on Module-LWE and Module-
 
 If Module-LWE weakens, the formats can move without guessing: QoreSeal envelopes carry a version byte and algorithm and KDF ids, the chain's key registry carries an algorithm id, and every Coldread digest and AAD carries a `v1` domain string. The contract has no upgrade path, so a change means a new deployment and new jobs. Ciphertexts already on chain stay as strong as the scheme they were sealed with.
 
-### The ML-KEM key is set by the wallet's owner, never by a page
+### A page never sets the wallet's ML-KEM key
 
-QoreX does not let a website register or replace an ML-KEM key. That is a design decision, and the right one: a page that could replace your encryption key could redirect everything sealed to you. Coldread follows the same rule. The KEM key is registered from the owner's own machine with `tools/qorex-kit.mjs register-kem`, which checks that the key it derives matches the account QoreX controls before it signs, and the recovery phrase never reaches a page.
+QoreX does not let a website register or replace an ML-KEM key. That is a design decision, and the right one: a page that could replace your encryption key could redirect everything sealed to you. Coldread follows the same rule for the wallet. The wallet's own KEM key is registered from the owner's machine with `tools/qorex-kit.mjs register-kem`, which checks that the key it derives matches the account QoreX controls before it signs, and the recovery phrase never reaches a page.
+
+The one KEM registration the app can make is for an inbox account the page created itself (`app/src/lib/inbox.ts`), signed by that account, and it refuses if the inbox address equals the wallet's. Where it can point employer mail is decided by the employer's QoreX signature over the job, not by the page: an inbox the employer did not sign into a job receives nothing. The trade-off: the inbox's words live in this browser's encrypted vault and in whatever backup the employer made, not in QoreX.
 
 ### Measured sizes
 
@@ -460,7 +465,7 @@ node tools/reviewer-kit.mjs register-kem --secret reviewer.json
 node tools/reviewer-kit.mjs card --secret reviewer.json
 ```
 
-KEM registration lives only in this kit. The browser can sign exactly one native message type, the PQ key registration, and the built bundle is grepped in CI to prove the KEM registration path never reaches it.
+KEM registration lives in this kit, `tools/qorex-kit.mjs`, and one app module, `app/src/lib/inbox.ts`, which registers only an inbox account's own key (see above). The wallet is never asked to sign a KEM message: the page asks QoreX for exactly one native message type, a bank transfer that funds the inbox, and the allowlist the app uses to sign key registrations for its own throwaway and inbox accounts still rejects every KEM message; the inbox's KEM message is built only in that module. Source and bundle are grepped in tests and CI, and the KEM type URL may appear only in that module and its own chunk.
 
 ## Repository map
 

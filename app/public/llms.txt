@@ -26,7 +26,7 @@ Testnet only. Every figure in this app is labelled LIVE (read from chain or API 
 
 - Contract: 0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 (no owner, no proxy, no balance). It has 17,282 bytes of runtime code, keccak 0x50f58cf500e4bbb80c9b1d6a93c7e180a8d5aafc1d3527fa560af4afdd42895a.
 - Signature checks: pqcVerify at 0x0000000000000000000000000000000000000a01, over "qorechain-msg-v1|qorechain-diana|0x<digest>". Key pins: pqcKeyStatus at 0x...0a02.
-- QoreX's native signArbitrary output is accepted by the contract as is. ML-KEM keys are registered with tools/qorex-kit.mjs, because QoreX does not let websites register KEM keys.
+- QoreX's native signArbitrary output is accepted by the contract as is. QoreX does not let websites register KEM keys, so a wallet's ML-KEM key is registered with tools/qorex-kit.mjs; or the employer desk makes a separate in-browser inbox key, funded by QoreX, that registers its own keys, and the QoreX-signed job names that inbox.
 - API: https://coldread-api.onrender.com/api/health. It relays an allowlisted set of contract calls and re-checks the deployed code hash on every call.
 
 ## Source
