@@ -334,10 +334,17 @@ async function main() {
     const labPins = new Set(
       LAB_ROLES.map((r) => keccak256(toHex(new TextEncoder().encode(`coldread-kem/${r}`))).toLowerCase()),
     );
+    // Disclosed inert jobs: created by an attack-lab attempt, never usable, and
+    // named on /lab (app/src/data/labAttacks.json, A13 accidentalNote). Their
+    // panel seats are lab accounts that never registered a KEM key, so their
+    // pins cannot resolve. Each one is printed as INFO with its reason; any
+    // other job with an unresolvable pin still FAILs this check.
+    const INERT = { "17": "created by the first A13 attack attempt; unused, the app refuses to seal to it (see /lab)" };
     let fails = 0;
     let checked = 0;
     let labels = 0;
     for (const job of jobsOf(ledger, args.job)) {
+      if (INERT[String(job.jobId)]) { console.log(`INFO kem-pins job=${job.jobId} skipped: ${INERT[String(job.jobId)]}`); continue; }
       // A job posted with an in-browser inbox key (app/src/lib/inbox.ts) names the
       // inbox address in its meta, which metaHash binds and the employer signed.
       const addrs = [...job.panel, inboxAddressOf(job) ?? job.employer];
