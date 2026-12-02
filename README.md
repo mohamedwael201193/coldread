@@ -28,7 +28,7 @@ Nothing below needs a wallet, a key or an account.
 
 1. Open [/proof/19](https://coldread-app-sepia.vercel.app/proof/19) and press **Check job #19 in this tab**. Nine checks run against Diana in your browser, including all 11 ML-DSA-87 signatures rebuilt from calldata. Then press **Change one digit and check again** and watch the signature refuse.
 2. Open [/lab](https://coldread-app-sepia.vercel.app/lab) and press **Replay all attacks now**: each recorded attack is re-sent as a free `eth_call` at the block just before it landed, so it meets the check it was aimed at. A17 (accepted by design) is shown separately, and the honest transactions of the same run are replayed as controls.
-3. From a terminal, read-only (Node 20.19 or newer; tested on 20.19 and 22.23):
+3. From a terminal, read-only (Node 20.19 or newer; tested on 20.19 and 22.23. The app's own tests and build need Node 22 or newer):
 
 ```
 git clone https://github.com/mohamedwael201193/coldread && cd coldread && npm ci --ignore-scripts
@@ -411,7 +411,7 @@ node script/mutation-check.mjs              # 26 mutants, each must be killed
 node script/deploy.mjs --check              # on-chain runtime vs local build
 cd ..
 
-# app and API
+# app and API (the app's unit tests need Node 22 or newer: on Node 20.19 three files fail with ERR_REQUIRE_CYCLE_MODULE)
 npm test -w ./app
 npm test -w ./api
 npm run build -w ./app
