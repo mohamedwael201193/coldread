@@ -87,7 +87,7 @@ curl -s https://coldread-api.onrender.com/api/health          # codeMatch: true
 COLDREAD_ADDRESS=0x86910dcb5dcb22a2baf5ac4f2e672ba76d99c133 COLDREAD_DEPLOY_BLOCK=10993242 node tools/reverify.mjs --job 19   # must end "0 failed"
 ```
 
-On 2 Dec 2026 that printed `9 passed, 0 failed, 3 skipped` on Node 20.19 and 22.23 (`10 passed, 0 failed, 2 skipped` with `COLDREAD_API_URL=https://coldread-api.onrender.com` set). The three skips are check 9 (job 19 has no `evidence/independence-19.json`: its employer and panel are Coldread-operated accounts), check 10 (no multisig anchor in this mode) and check 12 (relayer status needs the API URL).
+On 2 Dec 2026 that printed `10 passed, 0 failed, 3 skipped` on Node 22.23 (`11 passed, 0 failed, 2 skipped` with `COLDREAD_API_URL=https://coldread-api.onrender.com` set). The three skips are check 9 (job 19 has no `evidence/independence-19.json`: its employer and panel are Coldread-operated accounts), check 10 (no multisig anchor in this mode) and check 12 (relayer status needs the API URL). Check 13 re-reads `contracts/mutations-results.json`: every mutant killed and each one still applies to the current source.
 
 4. Every transaction link in this README opens the app's `/check/<hash>` page, which reads that transaction from the chain RPC on that visit. In the app, every transaction link also has an **explorer** link beside it to the same hash on QoreChain's own explorer (`https://explore.qore.network/tx/<hash>?network=testnet`), which this site does not run.
 
