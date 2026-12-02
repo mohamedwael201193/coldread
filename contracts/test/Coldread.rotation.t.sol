@@ -79,4 +79,27 @@ contract RotationTest is Base {
         vm.expectRevert(abi.encodeWithSelector(Coldread.BadSignature.selector, _panelAddr(0)));
         cold.commitScores(1, 0, h, COMMIT_END, sig);
     }
+
+
+    /// One member rotates mid-job; the other two (k = 2 of 3) still commit, reveal and sign the shortlist,
+    /// once the commit window ends, so the job completes without the closed seat (contracts/KNOWN_ISSUES.md).
+    function testJobCompletesWithoutTheRotatedSeat() public {
+        vm.roll(100);
+        _createJob(1);
+        _applyMany(1, 12);
+        vm.warp(APPLY_END + 1);
+        _rotate(_panelAddr(2), _otherKey(0x06));
+        _commitScore(1, 0);
+        _commitScore(1, 1);
+        // The closed seat cannot commit, so reveals wait for the commit window to end.
+        vm.expectRevert(Coldread.RevealNotOpen.selector);
+        cold.revealScores(1, 0, _bytes("scores/j1_m0.doc"), _b32("scores/j1_m0.salt"));
+        vm.warp(COMMIT_END + 1);
+        _revealScore(1, 0);
+        _revealScore(1, 1);
+        vm.roll(200);
+        _commitShortlistFixture("j1_two_reveal");
+        assertTrue(cold.getJob(1).committed);
+        assertEq(cold.getJob(1).revealCount, 2);
+    }
 }
