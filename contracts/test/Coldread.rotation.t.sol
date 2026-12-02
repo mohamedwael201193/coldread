@@ -57,4 +57,14 @@ contract RotationTest is Base {
         _commitScore(1, 2);
         assertEq(cold.getJob(1).commitCount, 2);
     }
+
+    /// Rotating back to the pinned key makes the seat usable again: the pin is on the key, not the account.
+    function testRotatingBackToThePinnedKeyRestoresTheSeat() public {
+        _job1Review(6);
+        address m0 = _panelAddr(0);
+        _rotate(m0, _otherKey(0x04));
+        _rotate(m0, _bytes(_panelPkPath(0)));
+        _commitScore(1, 0);
+        assertEq(cold.getJob(1).commitCount, 1);
+    }
 }
