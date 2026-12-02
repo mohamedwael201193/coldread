@@ -154,6 +154,19 @@ export function Judges() {
       <p>In the browser: every live proof page has a <em>Re-check it here</em> panel (<Link to="/proof/19">job 19</Link>, <Link to="/proof/21">job 21</Link>). It reads the chain, verifies every signature in the tab, and lets you download the evidence file and open it again offline. From a terminal, key-less and read-only:</p>
       <pre className="cr-receipt">COLDREAD_ADDRESS={contractAddress} node tools/reverify.mjs --job &lt;id&gt;   # Node 20.19+, must end "0 failed"</pre>
 
+      <h2>AI contract audit</h2>
+      <p>
+        The deployed contract was run through the QoreChain AI auditor twice, both times on the flattened source with the Ethereum setting
+        (so quantum readiness reads &ldquo;not scored&rdquo;). Stage 1, 30 Nov 2026: <strong>82/100</strong>, MEDIUM. Stage 2, 2 Dec 2026:{' '}
+        <strong>78/100</strong>, MEDIUM, {' '}
+        <a href="https://dashboard.qorechain.io/audits/QCAIA-1796177899325-808EA7B0" target="_blank" rel="noreferrer">public dashboard report</a>.
+        Neither run found a critical issue. The one High in both is a false positive: authority is an ML-DSA-87 signature, not <code>msg.sender</code>.
+        Every finding is checked against the code and a named test in{' '}
+        <a href={`${SOURCE_URL}/blob/main/docs/AUDIT.md`} target="_blank" rel="noreferrer">docs/AUDIT.md</a>. Stage 2 raised the withdrawal timing window:
+        tests show no shortlist or release breaks, and one narrow real effect (a withdrawal before k reveals can push the applicant count under the minimum) is documented with its
+        mitigation. The contract was not changed. The auditor reads pasted source only; it is a second look, not a formal audit.
+      </p>
+
       <p>
         Threat model: <Link to="/lab">attack lab</Link>. One-line departure from the founder’s vault demo:
         Coldread <strong>pins</strong> key hashes at job creation, so a rotated key fails closed instead of
