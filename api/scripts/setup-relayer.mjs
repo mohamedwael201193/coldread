@@ -46,7 +46,7 @@ async function main() {
     made.push(info);
     log("setup-account", { role, evm: info.evm, cosmos: info.cosmos });
   }
-  // Append addresses (only) to the team registry.
+  // Append addresses (only) to the project account registry.
   const registryPath = join(process.cwd(), "..", "ops", "team-accounts.json");
   let registry = { accounts: [] };
   if (existsSync(registryPath)) registry = JSON.parse(readFileSync(registryPath, "utf8"));

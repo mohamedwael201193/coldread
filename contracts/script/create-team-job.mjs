@@ -21,7 +21,7 @@ import {
   EXPL,
 } from "./deploy-lib.mjs";
 
-// Create a job whose panel and employer ML-KEM keys are REAL, team-held testnet keys.
+// Create a job whose panel and employer ML-KEM keys are REAL, builder-held testnet keys.
 //   COLDREAD_TEAM_DIR=<0600 dir with employer.json, panel1..3.json, pass>
 //   node script/create-team-job.mjs --label "TEAM TEST" --apply-minutes 30 --max-shortlist 1 --min-applicants 2
 // The KEM hashes pinned on chain are sha256 of the ML-KEM-1024 public keys READ BACK FROM THE CHAIN
@@ -35,7 +35,7 @@ import { fetchMlkemPublicKey } from "@qorechain/qoreseal/network";
 const sarg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : d; };
 const LABEL = sarg("--label", "TEAM TEST");
 const PURPOSE = sarg("--purpose",
-  "Job with real, team-held ML-KEM keys. Every transaction on it is a labelled team test, not an outside participant.");
+  "Job with real, team-held ML-KEM keys. Every transaction on it is a labelled builder test, not an outside participant.");
 const APPLY_MIN = Number(sarg("--apply-minutes", "30"));
 const SCORE_WIN = Number(sarg("--commit-window-seconds", "900"));
 const REVIEW_MIN = Number(sarg("--review-minutes", "90"));

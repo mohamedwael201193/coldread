@@ -13,7 +13,7 @@ values take them from their own inline params (see
 | --- | --- | --- |
 | `CONTACT_FOR_REMOVAL` | `TBD by owner` | Not set yet — the owner must name a contact before any removal flow. |
 | `DRIP_UQOR` | 100000 | Throwaway-account drip, in uQOR. |
-| `EMPLOYER_MODE` | `external` | The employer is an outside party, not the team. |
+| `EMPLOYER_MODE` | `external` | The employer is an outside party, not the builder. |
 | `FUNDER_DAILY_CAP_UQOR` | 6000000 | Daily funder cap, in uQOR. |
 | `GIG_FEE_AMOUNT` | `0` | See below. |
 | `GIG_FEE_CURRENCY` | `QOR (testnet, no monetary value)` | The fee currency, if a fee is ever set. |

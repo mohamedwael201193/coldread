@@ -376,7 +376,7 @@ async function stageCreate() {
   const meta = buildMeta(
     s,
     "LAB — attack lab",
-    "Attack lab job with shortened timings. Every transaction on it is a team-run attack attempt, not an outside participant.",
+    "Attack lab job with shortened timings. Every transaction on it is a builder-run attack attempt, not an outside participant.",
   );
   const p = { ...base, metaHash: keccak256(toHex(meta)) };
   const data = encodeCreate(p, meta, employer.acc);
@@ -427,7 +427,7 @@ async function stageCreate() {
     await mk("A13", "Create a job with a reused ML-DSA key hash", "PanelKeyReuse", {
       panel: [base.panel[0], s.dupKey.evm, base.panel[2]],
       panelKemHash: [base.panelKemHash[0], base.panelKemHash[1], base.panelKemHash[2]],
-    }, `panel[0] is the team's panel 1 account (${base.panel[0]}); panel[1] (${s.dupKey.evm}) is a second address where that same ML-DSA-87 key was registered (tx ${s.dupKey.note.replace(/^.*?(0x)?/, "").slice(0, 66)}). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.`);
+    }, `panel[0] is the builder's panel 1 account (${base.panel[0]}); panel[1] (${s.dupKey.evm}) is a second address where that same ML-DSA-87 key was registered (tx ${s.dupKey.note.replace(/^.*?(0x)?/, "").slice(0, 66)}). keccak256 of the two registered keys is equal, so the contract refuses the duplicate key before it looks at any KEM hash.`);
   } else {
     s.rows.A13 = {
       id: "A13",
