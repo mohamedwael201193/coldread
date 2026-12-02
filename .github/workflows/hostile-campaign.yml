@@ -1,0 +1,40 @@
+# Every hour: 200 hostile calls against the live Coldread contract, built from its own
+# accepted ML-DSA-87-signed calls with one hostile change each, replayed as free eth_calls.
+# Keyless and read-only. A red run means the chain did something the oracle did not predict.
+name: Hostile campaign (hourly)
+on:
+  schedule:
+    - cron: '29 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hostile-campaign
+  cancel-in-progress: false
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: 200 hostile calls, fresh random seed
+        working-directory: tools
+        run: node hostile-campaign.mjs --n 200 --seed $(( $(date +%s) % 2147483647 )) --out ../campaign.json | tee ../campaign.txt
+      - name: Summary
+        if: always()
+        run: |
+          echo '### Hostile campaign against the live Coldread contract' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat campaign.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hostile-campaign
+          path: campaign.json
