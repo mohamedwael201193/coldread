@@ -81,7 +81,7 @@ export function Apply() {
     if (!isLive) return;
     let off = false;
     loadLiveRecipients(BigInt(id ?? '0'))
-      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members: keys verified against the chain pins (Coldread-operated keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
+      .then((r) => { if (!off) setKeysInfo(r ? { kind: 'real', text: `Sealing to ${r.length} panel members' ML-KEM-1024 keys (${r[0]?.mlkemPublicKey.length.toLocaleString('en-US') ?? '?'} bytes each, read from chain): verified against the chain pins (Coldread-operated keys)` } : { kind: 'lab', text: 'Sealing to 3 reviewers: LAB demo keys, public. This job is a LAB smoke job, so the skills part is NOT private' }); })
       .catch((e) => { if (!off) setKeysInfo({ kind: 'error', text: `Panel keys could not be verified: ${e instanceof Error ? e.message : String(e)}. Applying is blocked until they verify.` }); });
     return () => { off = true; };
   }, [isLive, id]);
